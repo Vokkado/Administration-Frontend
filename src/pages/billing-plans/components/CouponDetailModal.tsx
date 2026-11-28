@@ -5,6 +5,7 @@ import { endOfDayMontevideo } from '../hooks/useNutritionists';
 import type { BillingPlan, Coupon, CouponDetail } from '../types';
 import { formatDate, montevideoDay } from './accessFormat';
 import { couponCapacity, couponState, couponTerms, downloadCodesCsv, planNames, redemptionStatusLabel } from './couponFormat';
+import { CouponCodeChip } from './CouponCodeChip';
 import { ModalTabs } from './ModalTabs';
 import { modalTabPanelProps } from './modalTabHelpers';
 
@@ -221,12 +222,9 @@ export function CouponDetailModal({ coupon, plans, fetchDetail, onUpdate, onAddC
             {detail && (
               <ul className="coupon-codes">
                 {detail.codes.slice(0, 200).map((k) => (
-                  <li key={k.id}>
-                    <code>{k.code}</code>
-                    <span className="plan-code">{k.redemptions === 0 ? 'sin usar' : `${k.redemptions} uso(s)`}</span>
-                  </li>
+                  <CouponCodeChip key={k.id} code={k} singleUse={c.codeMode === 'unique'} />
                 ))}
-                {detail.codes.length > 200 && <li className="plan-code">… y {detail.codes.length - 200} más (están en el CSV)</li>}
+                {detail.codes.length > 200 && <li className="coupon-codes-more plan-code">… y {detail.codes.length - 200} más (están en el CSV)</li>}
               </ul>
             )}
             {c.codeMode === 'unique' && (

@@ -2,7 +2,8 @@
   .plan-table-container {
     background: #fff;
     border-radius: 12px;
-    overflow: hidden;
+    /* Scroll horizontal cuando la tabla no entra (como el resto de las tablas del admin); también recorta las esquinas. */
+    overflow-x: auto;
     border: 1px solid #eadfd0;
   }
 
@@ -511,12 +512,6 @@
     line-height: 1.4;
   }
 
-  .coupon-toolbar {
-    display: flex;
-    justify-content: flex-end;
-    margin-bottom: 16px;
-  }
-
   .coupon-detail h4 {
     margin: 8px 0;
     font-size: 15px;
@@ -538,19 +533,112 @@
   .coupon-codes {
     list-style: none;
     margin: 0 0 8px;
-    padding: 0;
+    padding: 2px;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-    gap: 6px 12px;
-    max-height: 200px;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 8px;
+    max-height: 240px;
     overflow-y: auto;
     font-size: 13px;
   }
 
-  .coupon-codes li {
+  .coupon-codes-more {
+    grid-column: 1 / -1;
+  }
+
+  /* Cada código en su casilla: se nota que son individuales. */
+  .coupon-code {
+    position: relative;
     display: flex;
-    justify-content: space-between;
+    align-items: center;
     gap: 8px;
+    min-width: 0;
+    padding: 6px 6px 6px 10px;
+    border: 1px solid var(--color-border-light);
+    border-radius: 8px;
+    background: var(--color-surface);
+  }
+
+  .coupon-code-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .coupon-code-value {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--color-text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .coupon-code-usage {
+    font-size: 11px;
+    color: var(--color-text-muted);
+  }
+
+  /* Código único ya canjeado: tachado y apagado, ya no sirve. */
+  .coupon-code.is-used {
+    background: var(--color-grey-50);
+    border-style: dashed;
+  }
+
+  .coupon-code.is-used .coupon-code-value {
+    text-decoration: line-through;
+    text-decoration-thickness: 2px;
+    color: var(--color-text-muted);
+    font-weight: 500;
+  }
+
+  .coupon-code-copy {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--color-primary);
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+  }
+
+  .coupon-code-copy:hover:not(:disabled) {
+    background: var(--color-success-light);
+    border-color: var(--color-primary-light);
+  }
+
+  .coupon-code-copy:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 1px;
+  }
+
+  .coupon-code-copy.is-copied {
+    color: var(--color-success-darker);
+    background: var(--color-success-light);
+  }
+
+  .coupon-code-copy:disabled {
+    color: var(--color-grey-300);
+    cursor: not-allowed;
+  }
+
+  .coupon-code-live {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
   }
 
   .coupon-add-codes {

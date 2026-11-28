@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, DataTable, NotificationBanner, StatusBadge } from '../../../components/ui';
+import { DataTable, NotificationBanner, StatusBadge } from '../../../components/ui';
 import type { DataTableColumn } from '../../../components/ui';
 import { useCoupons } from '../hooks/useCoupons';
 import type { BillingConfig, BillingPlan, Coupon } from '../types';
@@ -8,10 +8,17 @@ import { CouponDetailModal } from './CouponDetailModal';
 import { CouponModal } from './CouponModal';
 import { couponCapacity, couponState, couponTerms, planNames } from './couponFormat';
 
+interface CouponsTabProps {
+  plans: BillingPlan[];
+  billingConfig: BillingConfig | null;
+  /** El alta se abre con "+ Nuevo cupón", que está en el encabezado de la página como "+ Nuevo plan". */
+  creating: boolean;
+  onCloseCreate: () => void;
+}
+
 /** Pestaña "Cupones" de Planes: los cupones de descuento, crearlos y ver cada uno. */
-export function CouponsTab({ plans, billingConfig }: { plans: BillingPlan[]; billingConfig: BillingConfig | null }) {
+export function CouponsTab({ plans, billingConfig, creating, onCloseCreate }: CouponsTabProps) {
   const { coupons, loading, error, createCoupon, updateCoupon, addCodes, fetchDetail } = useCoupons();
-  const [creating, setCreating] = useState(false);
   const [viewing, setViewing] = useState<Coupon | null>(null);
 
   const columns: DataTableColumn<Coupon>[] = [
@@ -55,11 +62,6 @@ export function CouponsTab({ plans, billingConfig }: { plans: BillingPlan[]; bil
 
   return (
     <>
-      <div className="coupon-toolbar">
-        <Button variant="primary" onClick={() => setCreating(true)}>
-          + Nuevo cupón
-        </Button>
-      </div>
       <NotificationBanner type="error" message={error} />
       <DataTable<Coupon>
         columns={columns}
@@ -77,7 +79,7 @@ export function CouponsTab({ plans, billingConfig }: { plans: BillingPlan[]; bil
           </button>
         )}
       />
-      <CouponModal show={creating} plans={plans} billingConfig={billingConfig} onClose={() => setCreating(false)} onCreate={createCoupon} />
+      <CouponModal show={creating} plans={plans} billingConfig={billingConfig} onClose={onCloseCreate} onCreate={createCoupon} />
       <CouponDetailModal
         coupon={viewing}
         plans={plans}

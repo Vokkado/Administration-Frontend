@@ -66,6 +66,7 @@ export function BillingPlansPage() {
   const [formData, setFormData] = useState<PlanFormData>(EMPTY_FORM);
   const [isSaving, setIsSaving] = useState(false);
   const [historyPlan, setHistoryPlan] = useState<BillingPlan | null>(null);
+  const [creatingCoupon, setCreatingCoupon] = useState(false);
 
   const openCreateModal = () => {
     if (!billingConfig) return;
@@ -123,6 +124,10 @@ export function BillingPlansPage() {
             <Button variant="primary" onClick={openCreateModal} disabled={!billingConfig}>
               + Nuevo plan
             </Button>
+          ) : tab === 'coupons' ? (
+            <Button variant="primary" onClick={() => setCreatingCoupon(true)}>
+              + Nuevo cupón
+            </Button>
           ) : undefined
         }
       />
@@ -158,7 +163,7 @@ export function BillingPlansPage() {
       ) : tab === 'nutritionists' ? (
         <NutritionistsTab plans={plans} />
       ) : tab === 'coupons' ? (
-        <CouponsTab plans={plans} billingConfig={billingConfig} />
+        <CouponsTab plans={plans} billingConfig={billingConfig} creating={creatingCoupon} onCloseCreate={() => setCreatingCoupon(false)} />
       ) : (
         <ReviewsTab
           plans={plans}
