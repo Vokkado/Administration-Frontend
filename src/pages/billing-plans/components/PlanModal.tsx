@@ -39,12 +39,23 @@ export function PlanModal({ show, editingPlan, formData, error, loading = false,
   }
 
   const price = Number(formData.priceAmount);
+  // Precio anterior (promoción): opcional; si se carga, mayor que el precio (el backend valida lo mismo).
+  const compareAt = formData.compareAtAmount.trim() === '' ? null : Number(formData.compareAtAmount);
+  const compareAtError =
+    compareAt === null
+      ? undefined
+      : !Number.isFinite(compareAt) || compareAt <= 0
+        ? 'Tiene que ser un monto mayor a 0'
+        : Number.isFinite(price) && compareAt <= price
+          ? 'Tiene que ser mayor que el precio por mes'
+          : undefined;
   const incomplete: Record<Section, boolean> = {
     general: (!editingPlan && !CODE_PATTERN.test(formData.code)) || !formData.name.trim(),
     pricing:
       formData.priceAmount.trim() === '' ||
       !Number.isFinite(price) ||
       price < 0 ||
+      compareAtError !== undefined ||
       (!formData.unlimited && !(isWhole(formData.maxPatients) && Number(formData.maxPatients) >= 0)),
     visibility: formData.sortOrder.trim() !== '' && !isWhole(formData.sortOrder),
   };
@@ -164,6 +175,28 @@ export function PlanModal({ show, editingPlan, formData, error, loading = false,
                 {/* La de la cuenta de pagos (la configura el backend): no se elige. */}
                 <Input id="plan-currency" label="Moneda" value={formData.currency} readOnly disabled fullWidth />
               </div>
+
+              {!isFree && (
+                <>
+                  <div className="plan-row plan-pair-row">
+                    <Input
+                      type="number"
+                      label="Precio anterior (opcional)"
+                      min={0}
+                      step="0.01"
+                      placeholder="Sin promoción"
+                      value={formData.compareAtAmount}
+                      onChange={(e) => onChange({ compareAtAmount: e.target.value })}
+                      error={compareAtError}
+                      fullWidth
+                    />
+                  </div>
+                  <p className="plan-note">
+                    Para mostrar una promoción: la web lo muestra tachado al lado del precio por mes. Se cobra el precio por mes;
+                    dejalo vacío para sacar la promoción.
+                  </p>
+                </>
+              )}
 
               <div className="plan-row plan-pair-row">
                 <Input

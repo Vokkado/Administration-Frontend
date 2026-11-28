@@ -29,7 +29,18 @@ const columns: DataTableColumn<BillingPlan>[] = [
   {
     key: 'price',
     header: 'Precio / mes',
-    render: (plan) => formatPrice(plan.priceAmount, plan.currency),
+    render: (plan) =>
+      plan.compareAtAmount === null ? (
+        formatPrice(plan.priceAmount, plan.currency)
+      ) : (
+        // Como lo ve el nutricionista: el anterior tachado y el que se cobra.
+        <span className="plan-price-promo">
+          <s className="plan-compare-at" aria-label={`Antes ${formatPrice(plan.compareAtAmount, plan.currency)}`}>
+            {formatPrice(plan.compareAtAmount, plan.currency)}
+          </s>
+          <span>{formatPrice(plan.priceAmount, plan.currency)}</span>
+        </span>
+      ),
   },
   {
     key: 'maxPatients',

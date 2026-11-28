@@ -14,6 +14,7 @@ const LABELS: Record<string, string> = {
   description: 'Descripción',
   maxPatients: 'Pacientes activos',
   priceAmount: 'Precio',
+  compareAtAmount: 'Precio anterior',
   currency: 'Moneda',
   // Ya no existe (un plan solo define el límite de pacientes); queda para leer cambios viejos.
   features: 'Características',

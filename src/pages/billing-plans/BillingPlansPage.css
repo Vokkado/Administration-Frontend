@@ -73,6 +73,19 @@
     scrollbar-gutter: stable;
   }
 
+  /* Precio con promoción: el anterior tachado, más chico y apagado, y el que se cobra. */
+  .plan-price-promo {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .plan-compare-at {
+    color: var(--color-text-muted);
+    font-size: 0.9em;
+  }
+
   .plan-note {
     margin: 0;
     padding: 10px 12px;

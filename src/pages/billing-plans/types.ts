@@ -5,6 +5,8 @@ export interface BillingPlan {
   /** null = sin límite de pacientes activos. */
   maxPatients: number | null;
   priceAmount: number;
+  /** Precio anterior que la web muestra tachado (promoción). Solo para mostrar: se cobra priceAmount. null = sin promoción. */
+  compareAtAmount: number | null;
   currency: string;
   billingInterval: 'month';
   /** Visible en la web de nutricionistas para contratar. Los internos (beta, promos) se asignan como concesión. */
@@ -33,6 +35,8 @@ export interface PlanFormData {
   unlimited: boolean;
   maxPatients: string;
   priceAmount: string;
+  /** Vacío = sin promoción. */
+  compareAtAmount: string;
   currency: string;
   isPublic: boolean;
   isActive: boolean;

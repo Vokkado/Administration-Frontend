@@ -15,6 +15,7 @@ export function toPayload(form: PlanFormData) {
     description: form.description.trim() || null,
     maxPatients: form.unlimited ? null : Number(form.maxPatients),
     priceAmount: Number(form.priceAmount),
+    compareAtAmount: form.compareAtAmount.trim() === '' ? null : Number(form.compareAtAmount),
     currency: form.currency,
     isPublic: form.isPublic,
     isActive: form.isActive,
