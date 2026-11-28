@@ -1,7 +1,7 @@
 import { DataTable, StatusBadge } from '../../../components/ui';
 import type { DataTableColumn } from '../../../components/ui';
 import editIcon from '../../../../assets/icons/brownPencil.png';
-import type { BillingPlan } from '../types';
+import { FREE_PLAN_CODE, type BillingPlan } from '../types';
 
 interface PlanTableProps {
   plans: BillingPlan[];
@@ -53,7 +53,16 @@ const columns: DataTableColumn<BillingPlan>[] = [
     render: (plan) => (
       <div className="plan-badges">
         {plan.isActive ? <StatusBadge variant="active">Activo</StatusBadge> : <StatusBadge variant="inactive">Inactivo</StatusBadge>}
-        {plan.isPublic ? (
+        {plan.code === FREE_PLAN_CODE ? (
+          // Free no se contrata: se ofrece o está oculto (y entonces sin plan hay que contratar uno).
+          plan.isPublic ? (
+            <StatusBadge variant="info">Se ofrece</StatusBadge>
+          ) : (
+            <StatusBadge variant="pending" title="No aparece en la web: quien no tenga plan tiene que contratar uno">
+              Oculto
+            </StatusBadge>
+          )
+        ) : plan.isPublic ? (
           <StatusBadge variant="info">Contratable</StatusBadge>
         ) : (
           <StatusBadge variant="pending" title="No aparece en la web: se asigna como concesión (beta, promociones)">

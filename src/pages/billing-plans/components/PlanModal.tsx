@@ -106,8 +106,8 @@ export function PlanModal({ show, editingPlan, formData, termsNoticeDays, error,
           )}
           {isFree && (
             <p className="plan-note">
-              Free es el plan que rige cuando alguien no tiene suscripción: tiene que ser gratis, activo y visible. Su límite de pacientes
-              sí se puede cambiar.
+              Free es el plan que rige cuando alguien no tiene suscripción: tiene que ser gratis y activo. Su límite de pacientes sí se
+              puede cambiar, y se puede ocultar (en Visibilidad).
             </p>
           )}
 
@@ -259,16 +259,24 @@ export function PlanModal({ show, editingPlan, formData, termsNoticeDays, error,
           {section === 'visibility' && (
             <>
               <div className="plan-checks">
-                <label className="plan-check">
-                  <input
-                    type="checkbox"
-                    checked={formData.isPublic}
-                    disabled={isFree}
-                    onChange={(e) => onChange({ isPublic: e.target.checked })}
-                  />
-                  Contratable desde la web de nutricionistas
-                  <span className="plan-check-hint">Si no, es interno: solo se asigna como concesión (beta, promociones).</span>
-                </label>
+                {isFree ? (
+                  // Free no se contrata: se ofrece o no (decisión 2026-11-28).
+                  <label className="plan-check">
+                    <input type="checkbox" checked={formData.isPublic} onChange={(e) => onChange({ isPublic: e.target.checked })} />
+                    Se ofrece en la web de nutricionistas
+                    <span className="plan-check-hint">
+                      Oculto, deja de aparecer al registrarse y en Plan y facturación, y quien no tenga un plan vigente tiene que contratar uno
+                      para usar el panel (no se borra nada; cuando los límites están prendidos y se puede pagar). Su límite sigue rigiendo para
+                      quien no tenga plan.
+                    </span>
+                  </label>
+                ) : (
+                  <label className="plan-check">
+                    <input type="checkbox" checked={formData.isPublic} onChange={(e) => onChange({ isPublic: e.target.checked })} />
+                    Contratable desde la web de nutricionistas
+                    <span className="plan-check-hint">Si no, es interno: solo se asigna como concesión (beta, promociones).</span>
+                  </label>
+                )}
                 <label className="plan-check">
                   <input
                     type="checkbox"
