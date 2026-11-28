@@ -412,6 +412,13 @@
     padding: 0;
   }
 
+  /* Cuántos tienen hoy el plan, debajo de la pregunta (dato del momento en que se abrió el modal). */
+  .plan-apply-count {
+    margin: 0 0 4px;
+    font-size: 13px;
+    color: var(--color-text-muted);
+  }
+
   .access-duration .plan-check-inline {
     height: auto;
   }

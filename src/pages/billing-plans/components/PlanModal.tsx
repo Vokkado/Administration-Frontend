@@ -218,14 +218,20 @@ export function PlanModal({ show, editingPlan, formData, termsNoticeDays, error,
                 </div>
               </div>
 
-              {/* Solo precio y límite llegan a quienes ya lo tienen. Free no tiene suscripciones: su límite rige para todos. */}
-              {editingPlan && hasSubscribers && !isFree && (
+              {/*
+                Siempre al editar (aunque hoy nadie lo tenga): quién lo tiene se decide al guardar, y alguien puede
+                contratarlo mientras se edita. Solo precio y límite llegan a quienes ya lo tienen. Free no tiene
+                suscripciones: su límite rige para todos.
+              */}
+              {editingPlan && !isFree && (
                 <fieldset className="access-duration plan-apply-to">
-                  <legend>
-                    {editingPlan.liveSubscriptions === 1
-                      ? '1 suscripción vigente usa este plan. ¿A quiénes les llega el cambio de precio o de límite?'
-                      : `${editingPlan.liveSubscriptions} suscripciones vigentes usan este plan. ¿A quiénes les llega el cambio de precio o de límite?`}
-                  </legend>
+                  <legend>¿A quiénes les llega el cambio de precio o de límite?</legend>
+                  <p className="plan-apply-count">
+                    {hasSubscribers
+                      ? `Ahora ${editingPlan.liveSubscriptions === 1 ? 'lo tiene 1 suscripción vigente' : `lo tienen ${editingPlan.liveSubscriptions} suscripciones vigentes`}.`
+                      : 'Ahora no lo tiene nadie.'}{' '}
+                    Lo que elijas vale para quienes lo tengan al guardar, incluido alguien que lo contrate mientras editás.
+                  </p>
                   <label className="plan-check-inline">
                     <input type="radio" name="applyToExisting" checked={!formData.applyToExisting} onChange={() => onChange({ applyToExisting: false })} />
                     Solo a contrataciones nuevas
