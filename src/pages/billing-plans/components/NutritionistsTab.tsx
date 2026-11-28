@@ -95,8 +95,8 @@ function impactNotes(impact: AccessImpact, action: 'grant' | 'extend' | 'revoke'
 }
 
 /**
- * Pestaña "Nutricionistas" de Planes: qué plan rige para cada uno, de dónde sale (pago, acceso de
- * Vokkado o Free) y la gestión de sus accesos.
+ * Lista de nutricionistas (página Nutricionistas): qué plan rige para cada uno, de dónde sale (pago,
+ * acceso de Vokkado o Free) y la gestión de sus accesos.
  */
 export function NutritionistsTab({ plans }: { plans: BillingPlan[] }) {
   const [filters, setFilters] = useState<NutritionistFilters>(EMPTY_FILTERS);

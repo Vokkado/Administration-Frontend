@@ -19,6 +19,24 @@
   min-height: 48px;
 }
 
+/* Contenido de la página en el header (las pestañas del dashboard): una fila propia debajo del logo y
+   el usuario, pegada al borde de abajo de la barra para que el subrayado de la pestaña activa lo toque.
+   En una sola línea con el email, el rol y los botones no entra. */
+.navbar-content--with-center {
+  flex-wrap: wrap;
+}
+
+.navbar-center {
+  order: 3;
+  flex-basis: 100%;
+  min-width: 0;
+  margin: 8px 0 -16px;
+}
+
+.navbar-center .page-tabs {
+  margin: 0;
+}
+
 .navbar-brand {
   display: flex;
   align-items: center;
@@ -130,6 +148,15 @@
 
   .navbar-brand h1 {
     font-size: 1.1rem;
+  }
+
+  .navbar-center {
+    margin-bottom: -12px;
+  }
+
+  /* Las tres pestañas del dashboard entran en un celular sin tener que deslizar. */
+  .navbar-center .page-tab {
+    padding: 10px 12px;
   }
 
   .navbar-logo {

@@ -6,7 +6,6 @@ import { getApiMessage } from '../../services/apiError';
 import { PlanHistoryModal } from './components/PlanHistoryModal';
 import { PlanModal } from './components/PlanModal';
 import { PlanTable } from './components/PlanTable';
-import { NutritionistsTab } from './components/NutritionistsTab';
 import { CouponsTab } from './components/CouponsTab';
 import { ReviewsTab } from './components/ReviewsTab';
 import { usePlans } from './hooks/usePlans';
@@ -47,11 +46,11 @@ function toForm(plan: BillingPlan, currency: string): PlanFormData {
 /**
  * Catálogo de planes de la web de nutricionistas. Los cambios valen para contrataciones nuevas:
  * cada suscripción existente conserva el precio y el límite con que se contrató. Los planes no se
- * borran (los referencian suscripciones): se desactivan. La pestaña "Nutricionistas" muestra qué rige
- * para cada uno y gestiona los accesos de Vokkado (pruebas y accesos gratis). "Revisiones" lista los cobros
+ * borran (los referencian suscripciones): se desactivan. Qué rige para cada nutricionista y sus
+ * accesos de Vokkado están en su propia página (Nutricionistas). "Revisiones" lista los cobros
  * que el backend marcó para que una persona los mire.
  */
-type Tab = 'plans' | 'nutritionists' | 'coupons' | 'reviews';
+type Tab = 'plans' | 'coupons' | 'reviews';
 
 export function BillingPlansPage() {
   const [tab, setTab] = useState<Tab>('plans');
@@ -119,7 +118,6 @@ export function BillingPlansPage() {
       onChange={setTab}
       tabs={[
         { key: 'plans', label: 'Planes' },
-        { key: 'nutritionists', label: 'Nutricionistas' },
         { key: 'coupons', label: 'Cupones' },
         { key: 'reviews', label: reviews.openCount > 0 ? `Revisiones (${reviews.openCount})` : 'Revisiones' },
       ]}
@@ -154,8 +152,6 @@ export function BillingPlansPage() {
           {!showModal && <NotificationBanner type="error" message={error || configError} />}
           <PlanTable plans={plans} loading={loading} onEdit={openEditModal} onHistory={setHistoryPlan} />
         </>
-      ) : tab === 'nutritionists' ? (
-        <NutritionistsTab plans={plans} />
       ) : tab === 'coupons' ? (
         <CouponsTab plans={plans} billingConfig={billingConfig} creating={creatingCoupon} onCloseCreate={() => setCreatingCoupon(false)} />
       ) : (

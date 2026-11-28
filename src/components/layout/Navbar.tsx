@@ -9,7 +9,12 @@ import { ROLE_LABELS } from '../../modules/auth/types';
 import vokkadoIcon from '../../../assets/images/icon.png';
 import './Navbar.css';
 
-export function Navbar() {
+interface NavbarProps {
+  /** Contenido de la página entre el logo y el usuario (en celular, debajo de los dos). */
+  center?: React.ReactNode;
+}
+
+export function Navbar({ center }: NavbarProps) {
   const { user, signOut } = useAuthContext();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -29,11 +34,13 @@ export function Navbar() {
 
   return (
     <nav className="navbar">
-      <div className="navbar-content">
+      <div className={center ? 'navbar-content navbar-content--with-center' : 'navbar-content'}>
         <div className="navbar-brand" onClick={handleBrandClick}>
           <img src={vokkadoIcon} alt="Vokkado" className="navbar-logo" />
           <h1>Vokkado</h1>
         </div>
+
+        {center && <div className="navbar-center">{center}</div>}
 
         {/* Hamburger button — mobile only */}
         <button

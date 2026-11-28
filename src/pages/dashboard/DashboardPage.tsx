@@ -144,7 +144,8 @@ const DASHBOARD_SECTIONS: DashboardSectionConfig[] = [
         color: 'var(--color-grey)',
         colorEnd: 'var(--color-border)',
         cards: [
-          { title: 'Planes', description: 'Precios y límites de pacientes de la web de nutricionistas', path: '/billing-plans', buttonLabel: 'Ver Planes' },
+          { title: 'Nutricionistas', description: 'Qué plan rige para cada nutricionista y los accesos sin costo que les da Vokkado', path: '/nutritionists', buttonLabel: 'Ver Nutricionistas' },
+          { title: 'Planes', description: 'Precios y límites de pacientes, cupones y revisiones de cobros', path: '/billing-plans', buttonLabel: 'Ver Planes' },
           { title: 'Verificaciones profesionales', description: 'Verificá la matrícula de los nutricionistas para que vinculen pacientes con la app', path: '/professional-verifications', buttonLabel: 'Ver Verificaciones' },
         ],
       },
@@ -204,15 +205,20 @@ export function DashboardPage() {
   };
 
   return (
-    <AdminLayout className="page-dashboard">
-      {active && sections.length > 1 && (
-        <PageTabs<SectionKey>
-          label="Secciones del panel"
-          active={active.key}
-          onChange={selectSection}
-          tabs={sections.map(({ key, label }) => ({ key, label }))}
-        />
-      )}
+    <AdminLayout
+      className="page-dashboard"
+      headerContent={
+        // Las pestañas van en el header de arriba (decisión 2026-11-28).
+        active && sections.length > 1 ? (
+          <PageTabs<SectionKey>
+            label="Secciones del panel"
+            active={active.key}
+            onChange={selectSection}
+            tabs={sections.map(({ key, label }) => ({ key, label }))}
+          />
+        ) : undefined
+      }
+    >
 
       <div className="dashboard-groups" key={active?.key}>
         {active?.groups.map((group) => (
