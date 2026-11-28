@@ -91,8 +91,11 @@ export function IngredientTable({
       render: (ingredient) => (
         <span className="td-name-cell">
           <span className="td-name" title={ingredient.name}>{ingredient.name}</span>
-          {ingredient.createdByAi && !ingredient.isInspected && (
+          {ingredient.createdByAi && !ingredient.isInspected && !ingredient.inValidatedProduct && (
             <span className="badge-ai" title="Lo creó la IA al cargar un producto y nadie lo aprobó todavía">IA</span>
+          )}
+          {ingredient.createdByAi && !ingredient.isInspected && ingredient.inValidatedProduct && (
+            <span className="badge-ai is-approved" title="Lo creó la IA y está en un producto validado: aprobado por personas, falta validarlo (restricciones y atributos)">IA ✓</span>
           )}
         </span>
       ),
@@ -208,6 +211,23 @@ export function IngredientTable({
       render: (ingredient) => (
         <ProductCountCell count={ingredient.productCount} onClick={() => onViewProducts(ingredient)} />
       ),
+    },
+    {
+      key: 'variantCount',
+      header: 'Variantes',
+      sortable: true,
+      align: 'center',
+      width: '110px',
+      render: (ingredient) => ingredient.variantCount === undefined
+        ? <span className="product-count is-empty">—</span>
+        : (
+          <span
+            className={`product-count${ingredient.variantCount === 0 ? ' is-empty' : ''}`}
+            title={ingredient.variantCount === 0 ? 'No tiene variantes' : `${ingredient.variantCount} forma${ingredient.variantCount === 1 ? '' : 's'} de escribirlo en las etiquetas`}
+          >
+            {ingredient.variantCount.toLocaleString('es-UY')}
+          </span>
+        ),
     },
     {
       key: 'createdAt',

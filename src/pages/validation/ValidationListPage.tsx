@@ -4,6 +4,7 @@
  */
 import { useCallback, useState } from 'react';
 import { UploaderFilter } from './UploaderFilter';
+import { ValidatorCountsModal } from './ValidatorCountsModal';
 import { validatedByText } from '../../utils/validatedBy';
 import { useNavigate } from 'react-router-dom';
 import { AdminLayout } from '../../components/layout/AdminLayout';
@@ -44,11 +45,11 @@ export function ValidationListPage() {
   // Orden: lo resuelve el backend, porque la cola está paginada del lado del servidor
   // (ordenar solo la página visible daría un resultado engañoso).
   //
-  // Por defecto se ordena por ÚLTIMA MODIFICACIÓN, no por creación: un producto que
-  // venía del catálogo de referencia conserva la fecha de creación del día que se
-  // importó, así que al enriquecerlo quedaría enterrado al fondo de la cola en vez de
-  // arriba, que es donde lo busca quien acaba de enriquecerlo.
-  const [sort, setSort] = useState<DataTableSort>({ key: 'updatedAt', direction: 'desc' });
+  // Por defecto, los creados más recientemente primero (pedido del equipo, 2026-11-25): la última
+  // modificación los movía arriba con cualquier guardado. Ojo: un producto que venía del catálogo de
+  // referencia conserva la fecha del día que se importó, así que queda más abajo; "Actualizado" sigue
+  // a un clic en el encabezado.
+  const [sort, setSort] = useState<DataTableSort>({ key: 'createdAt', direction: 'desc' });
   // Filtro "info insuficiente": todos / solo esperando fotos / sin esa marca.
   const [needsFilter, setNeedsFilter] = useState<'all' | 'yes' | 'no' | 'rejected' | 'validated' | 'scorePhotos'>(
     () => (new URLSearchParams(window.location.search).get('filtro') === 'fotos-tabla' ? 'scorePhotos' : 'all'),
@@ -57,6 +58,8 @@ export function ValidationListPage() {
   const [uploader, setUploader] = useState('');
   const [uploaderExact, setUploaderExact] = useState(false);
   const pickUploader = (email: string, exact: boolean) => { setUploader(email); setUploaderExact(exact); setCurrentPage(1); };
+  // "Cuántos" (solo en Validados): cuántos validó cada persona.
+  const [showCounts, setShowCounts] = useState(false);
   const fetchFn = useCallback(
     (params: PaginatedFetchParams) =>
       ValidationService.getQueue(
@@ -192,6 +195,12 @@ export function ValidationListPage() {
               <option value="validated">✅ Validados</option>
               <option value="scorePhotos">📷 Foto de tabla nueva</option>
             </select>
+            {needsFilter === 'validated' && (
+              <button type="button" className="vq-filter vq-counts-btn" onClick={() => setShowCounts(true)}
+                title="Cuántos productos validó cada persona">
+                📊 Cuántos
+              </button>
+            )}
             <UploaderFilter value={uploader} exact={uploaderExact} onChange={pickUploader} />
             <div className="header-search">
               <SearchInput
@@ -220,6 +229,7 @@ export function ValidationListPage() {
         renderActions={(p) => <Button variant="primary" onClick={() => navigate(`/validation/${p.id}`)}>Revisar →</Button>}
       />
       <Pagination currentPage={currentPage} totalPages={totalPages} onPageChange={setCurrentPage} />
+      <ValidatorCountsModal show={showCounts} onClose={() => setShowCounts(false)} />
     </AdminLayout>
   );
 }

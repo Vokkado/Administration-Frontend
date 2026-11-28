@@ -38,16 +38,19 @@ import './ValidationWizardPage.css';
 /** Mismo texto por defecto que el Backend (ProductValidationService.DEFAULT_APPROVAL_MESSAGE). */
 const DEFAULT_APPROVAL_MESSAGE = 'Vokkado validó tu producto. ¡Gracias por ayudar a las personas a elegir mejor!';
 
-type Tab = 'portada' | 'ingredientes' | 'tabla' | 'etiquetas' | 'mas';
+type Tab = 'portada' | 'ingredientes' | 'alergenos' | 'tabla' | 'octogonos' | 'etiquetas' | 'mas';
 /**
  * Pestañas en el orden en que se valida. `photo`: la foto del usuario que conviene tener al lado
- * (la portada para nombre y etiquetas; la lista de ingredientes también para "Más datos", porque
- * el registro y la razón social suelen estar impresos al lado).
+ * (la portada para nombre y etiquetas; la lista de ingredientes también para los alérgenos y "Más
+ * datos", porque los alérgenos, el registro y la razón social suelen estar impresos al lado).
  */
 const TABS: Array<{ key: Tab; label: string; photo: SourcePhotoKey }> = [
   { key: 'portada', label: 'Portada', photo: 'cover' },
   { key: 'ingredientes', label: 'Ingredientes', photo: 'ingredients' },
+  { key: 'alergenos', label: 'Alérgenos', photo: 'ingredients' },
   { key: 'tabla', label: 'Tabla nutricional', photo: 'nutritionFacts' },
+  // Los octógonos se marcan mirando el frente del envase (el decreto los calcula con la tabla).
+  { key: 'octogonos', label: 'Sellos', photo: 'cover' },
   { key: 'etiquetas', label: 'Etiquetas', photo: 'cover' },
   { key: 'mas', label: 'Más datos', photo: 'ingredients' },
 ];
@@ -246,9 +249,11 @@ export function ValidationWizardPage() {
         toast.success('Producto validado', `${name} salió de la cola.`);
       }
       navigate('/validation');
-    } catch {
+    } catch (err: unknown) {
       setShowValidate(false);
-      toast.error('No se pudo validar', 'Revisá tu conexión e intentá de nuevo.');
+      // El backend explica por qué no deja validar (ej. falta el tipo de producto o el puntaje no lo reconoce).
+      const reason = (err as { response?: { data?: { message?: unknown } } })?.response?.data?.message;
+      toast.error('No se pudo validar', typeof reason === 'string' && reason ? reason : 'Revisá tu conexión e intentá de nuevo.');
     } finally { setBusy(false); }
   };
 
@@ -323,6 +328,9 @@ export function ValidationWizardPage() {
 
   const p = detail.product;
   const blindIngredients = detail.ingredients.filter((i) => i.hasVerdictData === false);
+  // Tipo de producto obligatorio: sin él, el puntaje cae en "Sin clasificar" (vara genérica, puntaje ≈).
+  const productTypes = (detail.tags ?? []).filter((t) => t.tagGroupName === 'Tipo de producto');
+  const missingType = productTypes.length === 0;
   // La portada no puede ser la foto que sacó el usuario (es privada, R41).
   const userCover = p.labelSources?.userPhotos?.cover ?? null;
   const isUserPhoto = !!meta.image && (meta.image === userCover || meta.image.includes(`/products/${id}/cover`));
@@ -335,13 +343,18 @@ export function ValidationWizardPage() {
       hint: 'Portada del usuario o sin portada, y avisos sobre el nombre',
     },
     ingredientes: {
-      n: detail.ingredients.filter((i) => i.color !== 'green').length + detail.allergens.filter((a) => a.color !== 'green').length,
-      hint: 'Ingredientes y alérgenos para revisar',
+      n: detail.ingredients.filter((i) => i.color !== 'green').length,
+      hint: 'Ingredientes para revisar',
+    },
+    alergenos: {
+      n: detail.allergens.filter((a) => a.color !== 'green').length,
+      hint: 'Alérgenos para revisar',
     },
     tabla: {
       n: detail.nutrition.filter((n) => n.color !== 'green').length + (meta.servingSizeAmount && meta.servingSizeUnit ? 0 : 1),
       hint: 'Valores para revisar y porción sin cargar',
     },
+    octogonos: { n: 0, hint: 'Octógonos que el decreto da por seguros y no están marcados' },
     etiquetas: { n: meta.categoryId ? 0 : 1, hint: 'Falta la categoría' },
     mas: { n: 0, hint: '' },
   };
@@ -358,6 +371,7 @@ export function ValidationWizardPage() {
   });
   const suggestedOctagons: Partial<Record<MspOctagon, boolean>> = {};
   for (const f of decree.findings) if (f.status === 'exceso') suggestedOctagons[OCTAGON_OF[f.key]] = true;
+  pending.octogonos.n = (Object.keys(suggestedOctagons) as MspOctagon[]).filter((o) => !meta[OCTAGON_FIELD[o]]).length;
 
   const status = p.isRejected
     ? { text: 'Rechazado', cls: 'vw-status--rejected', title: 'No aparece en la cola ni en la app' }
@@ -597,7 +611,7 @@ export function ValidationWizardPage() {
               </div>
             )}
 
-            {/* INGREDIENTES (con la propuesta de la IA y los alérgenos) */}
+            {/* INGREDIENTES (con la propuesta de la IA, que también propone los alérgenos) */}
             {tab === 'ingredientes' && (
               // La leyenda va dentro de la card para que ésta arranque a la misma altura que las fotos.
               <div className="vw-card">
@@ -606,7 +620,15 @@ export function ValidationWizardPage() {
               </div>
             )}
 
-            {/* TABLA NUTRICIONAL (porción, tabla, octógonos y ultraprocesado) */}
+            {/* ALÉRGENOS (contiene y puede contener) */}
+            {tab === 'alergenos' && (
+              <div className="vw-card">
+                <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 12 }}><Legend /></div>
+                <CompositionStep part="allergens" productId={id} detail={detail} busy={busy} setBusy={setBusy} onChanged={loadDetail} />
+              </div>
+            )}
+
+            {/* TABLA NUTRICIONAL (porción, tabla y chequeo de calorías) */}
             {tab === 'tabla' && (
               <div className="vw-card">
                 <CompositionStep
@@ -648,6 +670,13 @@ export function ValidationWizardPage() {
                     </div>
                   }
                 />
+                <KcalPanel detail={detail} />
+              </div>
+            )}
+
+            {/* SELLOS (octógonos MSP con el chequeo del decreto, sellos argentinos y ultraprocesado) */}
+            {tab === 'octogonos' && (
+              <div className="vw-card">
                 <section className="vp-section">
                   <div className="vp-section-head">
                     <h3 className="vp-section-title">Octógonos (MSP)</h3>
@@ -661,7 +690,6 @@ export function ValidationWizardPage() {
                         suggested={suggestedOctagons}
                       />
                     </div>
-                    <KcalPanel detail={detail} />
                     <DecreePanel
                       detail={detail}
                       name={meta.name}
@@ -688,10 +716,10 @@ export function ValidationWizardPage() {
                   </div>
                   <div className="vp-section-body">
                     <div className="vw-checks">
-                      <Check label="Es ultraprocesado (NOVA 4)" hint={NOVA4_HINT} v={meta.isUltraProcessed} on={(v) => set('isUltraProcessed', v)} />
+                      <Check label="Respaldo: ultraprocesado según la etiqueta" hint={NOVA4_HINT} v={meta.isUltraProcessed} on={(v) => set('isUltraProcessed', v)} />
                     </div>
                     <NovaPanel
-                      ingredientNames={detail.ingredients.map((i) => i.variantName || i.ingredientName)}
+                      ingredients={detail.ingredients}
                       value={meta.isUltraProcessed}
                       onSet={(v) => set('isUltraProcessed', v)}
                     />
@@ -805,6 +833,17 @@ export function ValidationWizardPage() {
           Se guardan los cambios y el producto sale de la cola: pasa a usar las tablas estructuradas y quien lo cargó recibe sus puntos.
           Los ingredientes sin validar siguen así hasta que alguien les cargue restricciones y atributos en Ingredientes.
         </p>
+        {missingType && (
+          <div className="vw-blind" role="alert">
+            <strong>Falta el "Tipo de producto".</strong>
+            {' '}Es obligatorio: sin él, el puntaje usa una vara genérica ("Sin clasificar") y sale aproximado. Elegilo en
+            Más info → Tags (por ejemplo Aderezo, Jugo, Galleta, Plato preparado) y volvé a validar.
+          </div>
+        )}
+        {!missingType && detail.typeWarning && (
+          // Solo avisa: un tipo que el puntaje no reconoce no frena la validación.
+          <div className="vw-blind" role="note">{detail.typeWarning}</div>
+        )}
         {blindIngredients.length > 0 && (
           <div className="vw-blind" role="alert">
             <strong>Ojo: {blindIngredients.length === 1 ? 'este ingrediente no tiene' : 'estos ingredientes no tienen'} restricciones ni atributos.</strong>
@@ -851,7 +890,7 @@ export function ValidationWizardPage() {
         </div>
         <div className="vw-dialog-actions">
           <Button variant="outline" onClick={() => setShowValidate(false)} disabled={busy}>Cancelar</Button>
-          <Button variant="primary" onClick={onValidate} disabled={busy || (blindIngredients.length > 0 && !validateAnyway)}>Validar</Button>
+          <Button variant="primary" onClick={onValidate} disabled={busy || missingType || (blindIngredients.length > 0 && !validateAnyway)}>Validar</Button>
         </div>
         </div>
       </Modal>

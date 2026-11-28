@@ -16,6 +16,24 @@ export interface UploaderSummary {
   validated: number;
 }
 
+/**
+ * Cuántos validó y cuántos marcó como "Falta información" cada persona. `reviewed` = productos distintos entre las dos
+ * cosas. `unknown` = validados antes de que se guardara quién (sin persona ni fecha).
+ */
+export interface ValidatorCounts {
+  totals: { validated: number; needsPhotos: number; reviewed: number; unknown: number };
+  items: Array<{
+    userId: string; email: string; name: string | null;
+    validated: number; needsPhotos: number; reviewed: number; lastAt: string | null;
+  }>;
+}
+
+/** Un producto que validó o marcó una persona. `at` es null en los validados antes del 9/11/2026. */
+export interface ValidatorProduct {
+  id: string; name: string; brand: string | null; image: string | null;
+  kind: 'validated' | 'needsPhotos'; at: string | null; stillNeedsPhotos: boolean; isRejected: boolean;
+}
+
 export interface ValidationQueueItem {
   /** Mail de quien lo cargó desde la app (null = importado o del equipo). */
   uploaderEmail?: string | null;
@@ -252,6 +270,8 @@ export interface ValidationDetail {
   tags: ValidationTag[];
   /** Fotos de la tabla que mandaron usuarios porque el puntaje quedó aproximado (pendientes primero). */
   scorePhotos?: ScorePhotoLite[];
+  /** Aviso (no frena): el tipo elegido no lo reconoce el puntaje y el producto cae en "Sin clasificar". */
+  typeWarning?: string | null;
 }
 
 export interface CategoryOption { id: string; name: string }
@@ -266,6 +286,24 @@ export class ValidationService {
     if (search) params.append('search', search);
     const res: any = await apiService.get(`${BASE}/uploaders?${params.toString()}`);
     return res?.data?.data ?? res?.data ?? [];
+  }
+
+  /** Cuántos validó y marcó como "Falta información" cada persona; con rango, por fecha de cada acción. */
+  static async validatorCounts(from?: Date, to?: Date): Promise<ValidatorCounts> {
+    const params = new URLSearchParams();
+    if (from) params.append('from', from.toISOString());
+    if (to) params.append('to', to.toISOString());
+    const res = await apiService.get<{ data?: ValidatorCounts }>(`${BASE}/validators?${params.toString()}`);
+    return res?.data ?? { totals: { validated: 0, needsPhotos: 0, reviewed: 0, unknown: 0 }, items: [] };
+  }
+
+  static async validatorProducts(userId: string, kind?: ValidatorProduct['kind'], from?: Date, to?: Date): Promise<ValidatorProduct[]> {
+    const params = new URLSearchParams();
+    if (kind) params.append('kind', kind);
+    if (from) params.append('from', from.toISOString());
+    if (to) params.append('to', to.toISOString());
+    const res = await apiService.get<{ data?: ValidatorProduct[] }>(`${BASE}/validators/${encodeURIComponent(userId)}/products?${params.toString()}`);
+    return res?.data ?? [];
   }
 
   static async getQueue(
