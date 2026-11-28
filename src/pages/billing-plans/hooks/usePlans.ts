@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { apiService } from '../../../services/api.service';
 import { getApiMessage } from '../../../services/apiError';
-import type { BillingPlan, PlanChange, PlanFormData } from '../types';
+import type { BillingPlan, PlanChange, PlanFormData, TermsRollout } from '../types';
 
 interface ApiResponse<T> {
   success: boolean;
@@ -20,6 +20,7 @@ export function toPayload(form: PlanFormData) {
     isPublic: form.isPublic,
     isActive: form.isActive,
     sortOrder: Number(form.sortOrder || 0),
+    applyToExisting: form.applyToExisting,
   };
 }
 
@@ -50,9 +51,14 @@ export function usePlans() {
     await fetchPlans();
   };
 
-  const updatePlan = async (code: string, form: PlanFormData) => {
-    await apiService.put(`/admin/billing/plans/${encodeURIComponent(code)}`, toPayload(form));
+  /** Devuelve a cuántas suscripciones les llegó el cambio (solo con applyToExisting). */
+  const updatePlan = async (code: string, form: PlanFormData): Promise<TermsRollout | null> => {
+    const response = await apiService.put<ApiResponse<BillingPlan & { appliedTo?: TermsRollout }>>(
+      `/admin/billing/plans/${encodeURIComponent(code)}`,
+      toPayload(form)
+    );
     await fetchPlans();
+    return response.data?.appliedTo ?? null;
   };
 
   // Estable entre renders: el modal de historial la usa como dependencia de su efecto.

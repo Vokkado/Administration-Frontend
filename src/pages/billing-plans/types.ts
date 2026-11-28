@@ -41,6 +41,8 @@ export interface PlanFormData {
   isPublic: boolean;
   isActive: boolean;
   sortOrder: string;
+  /** Al editar: que el cambio también llegue a quienes ya contrataron el plan (con aviso previo). */
+  applyToExisting: boolean;
 }
 
 export const FREE_PLAN_CODE = 'free';
@@ -176,6 +178,18 @@ export interface CouponFormData {
 export interface BillingConfig {
   currency: string;
   minimumCharge: number;
+  /** Días de aviso antes de que rija una suba de precio o una baja de límite para quien ya contrató. */
+  termsNoticeDays: number;
+}
+
+/** A cuántas suscripciones les llegó la edición de un plan ("también a quienes ya lo tienen"). */
+export interface TermsRollout {
+  subscriptions: number;
+  priceUp: number;
+  priceDown: number;
+  limitUp: number;
+  limitDown: number;
+  cancelled: number;
 }
 
 /** Una suba de plan que fue a revisión manual (GET /admin/billing/upgrade-reviews). */

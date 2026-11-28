@@ -8,6 +8,8 @@ interface PlanModalProps {
   show: boolean;
   editingPlan: BillingPlan | null;
   formData: PlanFormData;
+  /** Días de aviso para quien ya contrató (de la configuración del backend); null mientras carga. */
+  termsNoticeDays: number | null;
   error?: string;
   loading?: boolean;
   onClose: () => void;
@@ -26,7 +28,7 @@ const isWhole = (value: string) => value.trim() !== '' && Number.isInteger(Numbe
  * Crear o editar un plan, en pestañas: datos generales, precio y límite de pacientes, y visibilidad.
  * Solo se ve la pestaña abierta, así que lo obligatorio se valida acá (y se marca en la pestaña).
  */
-export function PlanModal({ show, editingPlan, formData, error, loading = false, onClose, onSubmit, onChange }: PlanModalProps) {
+export function PlanModal({ show, editingPlan, formData, termsNoticeDays, error, loading = false, onClose, onSubmit, onChange }: PlanModalProps) {
   const [section, setSection] = useState<Section>('general');
   const isFree = (editingPlan?.code ?? formData.code) === FREE_PLAN_CODE;
   const hasSubscribers = (editingPlan?.liveSubscriptions ?? 0) > 0;
@@ -96,11 +98,34 @@ export function PlanModal({ show, editingPlan, formData, error, loading = false,
 
         <div className="plan-modal-body modal-tab-panel" {...modalTabPanelProps('plan-form', section)}>
           {/* Avisos que importan en cualquier pestaña. */}
-          {editingPlan && hasSubscribers && (
-            <p className="plan-note">
-              {editingPlan.liveSubscriptions} suscripción(es) vigente(s) usan este plan. Los cambios valen para contrataciones nuevas:
-              quienes ya lo tienen conservan el precio y el límite que contrataron.
-            </p>
+          {/* Free no tiene suscripciones: su límite rige siempre para todos. */}
+          {editingPlan && hasSubscribers && !isFree && (
+            <fieldset className="access-duration plan-apply-to">
+              <legend>
+                {editingPlan.liveSubscriptions === 1
+                  ? '1 suscripción vigente usa este plan. ¿A quiénes les llega este cambio?'
+                  : `${editingPlan.liveSubscriptions} suscripciones vigentes usan este plan. ¿A quiénes les llega este cambio?`}
+              </legend>
+              <label className="plan-check-inline">
+                <input type="radio" name="applyToExisting" checked={!formData.applyToExisting} onChange={() => onChange({ applyToExisting: false })} />
+                Solo a contrataciones nuevas
+              </label>
+              <label className="plan-check-inline">
+                <input type="radio" name="applyToExisting" checked={formData.applyToExisting} onChange={() => onChange({ applyToExisting: true })} />
+                También a quienes ya lo tienen
+              </label>
+              <p className="plan-note">
+                {formData.applyToExisting ? (
+                  <>
+                    Se les avisa por mail. Una suba de precio o una baja del límite rige desde su primera renovación después de{' '}
+                    {termsNoticeDays ?? '…'} días; una baja de precio, desde la próxima renovación; una suba del límite, en el momento. A
+                    los accesos de Vokkado solo les llega el límite.
+                  </>
+                ) : (
+                  'Quienes ya lo tienen conservan el precio y el límite que contrataron.'
+                )}
+              </p>
+            </fieldset>
           )}
           {editingPlan && editingPlan.currency !== formData.currency && (
             <p className="plan-note plan-note-warning">

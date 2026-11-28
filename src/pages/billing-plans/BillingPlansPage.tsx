@@ -11,7 +11,7 @@ import { ReviewsTab } from './components/ReviewsTab';
 import { usePlans } from './hooks/usePlans';
 import { useBillingConfig } from './hooks/useBillingConfig';
 import { useReviews } from './hooks/useReviews';
-import type { BillingPlan, PlanFormData } from './types';
+import type { BillingPlan, PlanFormData, TermsRollout } from './types';
 import './BillingPlansPage.css';
 
 const EMPTY_FORM: PlanFormData = {
@@ -26,7 +26,25 @@ const EMPTY_FORM: PlanFormData = {
   isPublic: true,
   isActive: true,
   sortOrder: '0',
+  applyToExisting: false,
 };
+
+/** ". Llegó a 3 suscripciones (2 suben de precio, 1 baja de límite); se les avisa por mail." */
+function rolloutSummary(r: TermsRollout | null): string {
+  if (!r) return '';
+  const parts = [
+    r.priceUp && `${r.priceUp} suben de precio`,
+    r.priceDown && `${r.priceDown} bajan de precio`,
+    r.limitUp && `${r.limitUp} suben de límite`,
+    r.limitDown && `${r.limitDown} bajan de límite`,
+  ].filter(Boolean);
+  const reached =
+    r.subscriptions === 0
+      ? '. A quienes ya lo tenían no les cambia nada'
+      : `. Llegó a ${r.subscriptions} ${r.subscriptions === 1 ? 'suscripción' : 'suscripciones'} (${parts.join(', ')}); se les avisa por mail`;
+  const cancelled = r.cancelled ? `. Se anularon ${r.cancelled} cambios que todavía no regían` : '';
+  return `${reached}${cancelled}.`;
+}
 
 /** Al guardar, el plan queda en la moneda de la cuenta de pagos (la única que acepta el backend). */
 function toForm(plan: BillingPlan, currency: string): PlanFormData {
@@ -42,6 +60,7 @@ function toForm(plan: BillingPlan, currency: string): PlanFormData {
     isPublic: plan.isPublic,
     isActive: plan.isActive,
     sortOrder: String(plan.sortOrder),
+    applyToExisting: false,
   };
 }
 
@@ -98,8 +117,8 @@ export function BillingPlansPage() {
     setIsSaving(true);
     try {
       if (editingPlan) {
-        await updatePlan(editingPlan.code, formData);
-        crud.showSuccess(`Plan ${formData.name} actualizado`);
+        const appliedTo = await updatePlan(editingPlan.code, formData);
+        crud.showSuccess(`Plan ${formData.name} actualizado${rolloutSummary(appliedTo)}`);
       } else {
         await createPlan(formData);
         crud.showSuccess(`Plan ${formData.name} creado`);
@@ -172,6 +191,7 @@ export function BillingPlansPage() {
         show={showModal}
         editingPlan={editingPlan}
         formData={formData}
+        termsNoticeDays={billingConfig?.termsNoticeDays ?? null}
         error={error}
         loading={isSaving}
         onClose={closeModal}
