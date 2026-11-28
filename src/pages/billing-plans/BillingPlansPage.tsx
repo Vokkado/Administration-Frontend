@@ -111,9 +111,35 @@ export function BillingPlansPage() {
     }
   };
 
+  // Pestañas arriba del título, dentro del header (como en Ingredientes).
+  const tabs = (
+    <div className="billing-tabs" role="tablist" aria-label="Planes">
+      {(
+        [
+          ['plans', 'Planes'],
+          ['nutritionists', 'Nutricionistas'],
+          ['coupons', 'Cupones'],
+          ['reviews', reviews.openCount > 0 ? `Revisiones (${reviews.openCount})` : 'Revisiones'],
+        ] as [Tab, string][]
+      ).map(([key, label]) => (
+        <button
+          key={key}
+          type="button"
+          role="tab"
+          aria-selected={tab === key}
+          className={`billing-tab ${tab === key ? 'active' : ''}`}
+          onClick={() => setTab(key)}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+
   return (
     <AdminLayout className="page-billing-plans">
       <PageHeader
+        aboveTitle={tabs}
         title="Planes"
         description="Precios y límites de la web de nutricionistas. Los cambios valen para contrataciones nuevas; quien ya contrató conserva sus condiciones."
         count={plans.length}
@@ -131,28 +157,6 @@ export function BillingPlansPage() {
           ) : undefined
         }
       />
-
-      <div className="billing-tabs" role="tablist" aria-label="Planes">
-        {(
-          [
-            ['plans', 'Planes'],
-            ['nutritionists', 'Nutricionistas'],
-            ['coupons', 'Cupones'],
-            ['reviews', reviews.openCount > 0 ? `Revisiones (${reviews.openCount})` : 'Revisiones'],
-          ] as [Tab, string][]
-        ).map(([key, label]) => (
-          <button
-            key={key}
-            type="button"
-            role="tab"
-            aria-selected={tab === key}
-            className={`billing-tab ${tab === key ? 'active' : ''}`}
-            onClick={() => setTab(key)}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
 
       {tab === 'plans' ? (
         <>

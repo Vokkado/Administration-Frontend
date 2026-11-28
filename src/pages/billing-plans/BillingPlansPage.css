@@ -249,13 +249,13 @@
 
 /* Pestañas Planes / Nutricionistas (mismo estilo que las de Legal). */
 :where(.page-billing-plans) {
+  /* Arriba del título, dentro del header (aboveTitle), como las pestañas de Ingredientes. */
   .billing-tabs {
     display: flex;
     gap: 8px;
-    margin-bottom: 20px;
-    border-bottom: 2px solid var(--color-border-light);
+    margin-top: 16px;
+    margin-bottom: 16px;
     overflow-x: auto;
-    padding-bottom: 8px;
   }
 
   .billing-tab {
