@@ -46,12 +46,24 @@ export function PlanHistoryModal({ plan, fetchChanges, onClose }: PlanHistoryMod
 
   useEffect(() => {
     if (!plan) return;
+    // Abrir el historial de otro plan antes de que llegue la respuesta: la vieja no pisa la nueva.
+    let current = true;
     setLoading(true);
     setError('');
+    setChanges([]);
     fetchChanges(plan.code)
-      .then(setChanges)
-      .catch((err) => setError(getApiMessage(err, 'No se pudo cargar el historial')))
-      .finally(() => setLoading(false));
+      .then((list) => {
+        if (current) setChanges(list);
+      })
+      .catch((err) => {
+        if (current) setError(getApiMessage(err, 'No se pudo cargar el historial'));
+      })
+      .finally(() => {
+        if (current) setLoading(false);
+      });
+    return () => {
+      current = false;
+    };
   }, [plan, fetchChanges]);
 
   return (

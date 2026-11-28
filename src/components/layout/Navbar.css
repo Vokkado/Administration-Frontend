@@ -183,7 +183,7 @@
 }
 
 /* Menú compacto: el email, el rol y los dos botones van en el desplegable de la hamburguesa. Navbar
-   pone navbar--compact por debajo de 1024px (en tablet se salían de la pantalla), o de 1400px si la página
+   pone navbar--compact por debajo de 1024px (en tablet se salían de la pantalla), o de 1440px si la página
    suma contenido al header (las pestañas del dashboard no entran junto con todo eso). */
 /* Show hamburger */
 .navbar--compact .navbar-hamburger {

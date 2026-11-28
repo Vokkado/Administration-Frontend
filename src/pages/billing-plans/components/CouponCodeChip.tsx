@@ -37,7 +37,10 @@ export function CouponCodeChip({ code, singleUse }: CouponCodeChipProps) {
   return (
     <li className={`coupon-code${used ? ' is-used' : ''}`}>
       <span className="coupon-code-text">
-        <code className="coupon-code-value">{code.code}</code>
+        {/* Un código largo se corta con "…": completo al pasar el mouse. */}
+        <code className="coupon-code-value" title={code.code}>
+          {code.code}
+        </code>
         <span className="coupon-code-usage">{usage}</span>
       </span>
       <button

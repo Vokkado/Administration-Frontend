@@ -35,7 +35,9 @@ const columns: DataTableColumn<BillingPlan>[] = [
       ) : (
         // Como lo ve el nutricionista: el anterior tachado y el que se cobra.
         <span className="plan-price-promo">
-          <s className="plan-compare-at" aria-label={`Antes ${formatPrice(plan.compareAtAmount, plan.currency)}`}>
+          {/* El tachado no se anuncia: "Antes" va como texto para el lector de pantalla. */}
+          <s className="plan-compare-at">
+            <span className="plan-sr-only">Antes </span>
             {formatPrice(plan.compareAtAmount, plan.currency)}
           </s>
           <span>{formatPrice(plan.priceAmount, plan.currency)}</span>
