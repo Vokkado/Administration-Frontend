@@ -98,35 +98,6 @@ export function PlanModal({ show, editingPlan, formData, termsNoticeDays, error,
 
         <div className="plan-modal-body modal-tab-panel" {...modalTabPanelProps('plan-form', section)}>
           {/* Avisos que importan en cualquier pestaña. */}
-          {/* Free no tiene suscripciones: su límite rige siempre para todos. */}
-          {editingPlan && hasSubscribers && !isFree && (
-            <fieldset className="access-duration plan-apply-to">
-              <legend>
-                {editingPlan.liveSubscriptions === 1
-                  ? '1 suscripción vigente usa este plan. ¿A quiénes les llega este cambio?'
-                  : `${editingPlan.liveSubscriptions} suscripciones vigentes usan este plan. ¿A quiénes les llega este cambio?`}
-              </legend>
-              <label className="plan-check-inline">
-                <input type="radio" name="applyToExisting" checked={!formData.applyToExisting} onChange={() => onChange({ applyToExisting: false })} />
-                Solo a contrataciones nuevas
-              </label>
-              <label className="plan-check-inline">
-                <input type="radio" name="applyToExisting" checked={formData.applyToExisting} onChange={() => onChange({ applyToExisting: true })} />
-                También a quienes ya lo tienen
-              </label>
-              <p className="plan-note">
-                {formData.applyToExisting ? (
-                  <>
-                    Se les avisa por mail. Una suba de precio o una baja del límite rige desde su primera renovación después de{' '}
-                    {termsNoticeDays ?? '…'} días; una baja de precio, desde la próxima renovación; una suba del límite, en el momento. A
-                    los accesos de Vokkado solo les llega el límite.
-                  </>
-                ) : (
-                  'Quienes ya lo tienen conservan el precio y el límite que contrataron.'
-                )}
-              </p>
-            </fieldset>
-          )}
           {editingPlan && editingPlan.currency !== formData.currency && (
             <p className="plan-note plan-note-warning">
               Este plan está en {editingPlan.currency} y la cuenta de pagos cobra en {formData.currency}: al guardar pasa a{' '}
@@ -246,6 +217,36 @@ export function PlanModal({ show, editingPlan, formData, termsNoticeDays, error,
                   </label>
                 </div>
               </div>
+
+              {/* Solo precio y límite llegan a quienes ya lo tienen. Free no tiene suscripciones: su límite rige para todos. */}
+              {editingPlan && hasSubscribers && !isFree && (
+                <fieldset className="access-duration plan-apply-to">
+                  <legend>
+                    {editingPlan.liveSubscriptions === 1
+                      ? '1 suscripción vigente usa este plan. ¿A quiénes les llega el cambio de precio o de límite?'
+                      : `${editingPlan.liveSubscriptions} suscripciones vigentes usan este plan. ¿A quiénes les llega el cambio de precio o de límite?`}
+                  </legend>
+                  <label className="plan-check-inline">
+                    <input type="radio" name="applyToExisting" checked={!formData.applyToExisting} onChange={() => onChange({ applyToExisting: false })} />
+                    Solo a contrataciones nuevas
+                  </label>
+                  <label className="plan-check-inline">
+                    <input type="radio" name="applyToExisting" checked={formData.applyToExisting} onChange={() => onChange({ applyToExisting: true })} />
+                    También a quienes ya lo tienen
+                  </label>
+                  <p className="plan-note">
+                    {formData.applyToExisting ? (
+                      <>
+                        Se les avisa por mail. Una suba de precio o una baja del límite rige desde su primera renovación después de{' '}
+                        {termsNoticeDays ?? '…'} días; una baja de precio, desde la próxima renovación; una suba del límite, en el momento. A
+                        los accesos de Vokkado solo les llega el límite.
+                      </>
+                    ) : (
+                      'Quienes ya lo tienen conservan el precio y el límite que contrataron.'
+                    )}
+                  </p>
+                </fieldset>
+              )}
             </>
           )}
 
