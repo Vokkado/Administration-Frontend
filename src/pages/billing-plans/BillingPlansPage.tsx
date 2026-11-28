@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, NotificationBanner, PageHeader } from '../../components/ui';
+import { Button, NotificationBanner, PageHeader, PageTabs } from '../../components/ui';
 import { AdminLayout } from '../../components/layout/AdminLayout';
 import { useCRUDActions } from '../../hooks/useCRUDActions';
 import { getApiMessage } from '../../services/apiError';
@@ -113,27 +113,17 @@ export function BillingPlansPage() {
 
   // Pestañas arriba del título, dentro del header (como en Ingredientes).
   const tabs = (
-    <div className="billing-tabs" role="tablist" aria-label="Planes">
-      {(
-        [
-          ['plans', 'Planes'],
-          ['nutritionists', 'Nutricionistas'],
-          ['coupons', 'Cupones'],
-          ['reviews', reviews.openCount > 0 ? `Revisiones (${reviews.openCount})` : 'Revisiones'],
-        ] as [Tab, string][]
-      ).map(([key, label]) => (
-        <button
-          key={key}
-          type="button"
-          role="tab"
-          aria-selected={tab === key}
-          className={`billing-tab ${tab === key ? 'active' : ''}`}
-          onClick={() => setTab(key)}
-        >
-          {label}
-        </button>
-      ))}
-    </div>
+    <PageTabs<Tab>
+      label="Planes"
+      active={tab}
+      onChange={setTab}
+      tabs={[
+        { key: 'plans', label: 'Planes' },
+        { key: 'nutritionists', label: 'Nutricionistas' },
+        { key: 'coupons', label: 'Cupones' },
+        { key: 'reviews', label: reviews.openCount > 0 ? `Revisiones (${reviews.openCount})` : 'Revisiones' },
+      ]}
+    />
   );
 
   return (
