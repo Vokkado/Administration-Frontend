@@ -32,17 +32,23 @@ const EMPTY_FORM: PlanFormData = {
 /** ". Llegó a 3 suscripciones (2 suben de precio, 1 baja de límite); se les avisa por mail." */
 function rolloutSummary(r: TermsRollout | null): string {
   if (!r) return '';
+  // "1 sube de precio" / "2 suben de precio".
+  const count = (n: number, one: string, many: string) => (n ? `${n} ${n === 1 ? one : many}` : '');
   const parts = [
-    r.priceUp && `${r.priceUp} suben de precio`,
-    r.priceDown && `${r.priceDown} bajan de precio`,
-    r.limitUp && `${r.limitUp} suben de límite`,
-    r.limitDown && `${r.limitDown} bajan de límite`,
+    count(r.priceUp, 'sube de precio', 'suben de precio'),
+    count(r.priceDown, 'baja de precio', 'bajan de precio'),
+    count(r.limitUp, 'sube de límite', 'suben de límite'),
+    count(r.limitDown, 'baja de límite', 'bajan de límite'),
   ].filter(Boolean);
   const reached =
     r.subscriptions === 0
       ? '. A quienes ya lo tenían no les cambia nada'
       : `. Llegó a ${r.subscriptions} ${r.subscriptions === 1 ? 'suscripción' : 'suscripciones'} (${parts.join(', ')}); se les avisa por mail`;
-  const cancelled = r.cancelled ? `. Se anularon ${r.cancelled} cambios que todavía no regían` : '';
+  const cancelled = r.cancelled
+    ? r.cancelled === 1
+      ? '. Se anuló 1 cambio que todavía no regía'
+      : `. Se anularon ${r.cancelled} cambios que todavía no regían`
+    : '';
   return `${reached}${cancelled}.`;
 }
 
