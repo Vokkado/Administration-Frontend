@@ -6,6 +6,9 @@
   backdrop-filter: blur(10px);
   min-height: 80px;
   position: relative;
+  /* backdrop-filter hace de la barra su propio contexto de apilamiento: sin z-index, el menú desplegable
+     (z-index 100 adentro de la barra) quedaba debajo del contenido animado de la página (tarjetas del dashboard). */
+  z-index: 20;
 }
 
 /* Mismo ancho útil que .admin-main (que descuenta su padding lateral), para que el logo
@@ -19,22 +22,20 @@
   min-height: 48px;
 }
 
-/* Contenido de la página en el header (las pestañas del dashboard): una fila propia debajo del logo y
-   el usuario, pegada al borde de abajo de la barra para que el subrayado de la pestaña activa lo toque.
-   En una sola línea con el email, el rol y los botones no entra. */
-.navbar-content--with-center {
-  flex-wrap: wrap;
-}
-
+/* Contenido de la página en el header (las pestañas del dashboard): a la derecha de "Vokkado". El usuario
+   queda a la derecha de todo; si no entra, pasa al menú (Navbar decide cuándo con navbar--compact). */
 .navbar-center {
-  order: 3;
-  flex-basis: 100%;
+  flex: 1;
   min-width: 0;
-  margin: 8px 0 -16px;
+  margin-left: 32px;
 }
 
 .navbar-center .page-tabs {
   margin: 0;
+}
+
+.navbar-center .page-tab {
+  padding: 10px 16px;
 }
 
 .navbar-brand {
@@ -94,6 +95,16 @@
   font-weight: 500;
 }
 
+/* A la vista (no compacto), un email o roles largos no empujan la barra: se cortan con … y el texto
+   completo queda en el title. En el desplegable se ven enteros. */
+.navbar:not(.navbar--compact) .user-email {
+  display: block;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* Hamburger button — hidden on desktop */
 .navbar-hamburger {
   display: none;
@@ -150,11 +161,17 @@
     font-size: 1.1rem;
   }
 
-  .navbar-center {
-    margin-bottom: -12px;
+  /* En celular las pestañas no entran al lado del logo: van en una segunda fila, pegadas al borde de abajo. */
+  .navbar-content--with-center {
+    flex-wrap: wrap;
   }
 
-  /* Las tres pestañas del dashboard entran en un celular sin tener que deslizar. */
+  .navbar-center {
+    order: 3;
+    flex-basis: 100%;
+    margin: 8px 0 -12px;
+  }
+
   .navbar-center .page-tab {
     padding: 10px 12px;
   }
@@ -165,55 +182,55 @@
   }
 }
 
-/* Hasta 1023px el email, el rol y los dos botones no entran al lado del logo (en tablet se
-   salían de la pantalla): van en el menú desplegable. */
-@media (max-width: 1023px) {
-  /* Show hamburger */
-  .navbar-hamburger {
-    display: flex;
-  }
-
-  /* Hide user section by default, show as dropdown */
-  .navbar-user {
-    display: none;
-    position: absolute;
-    top: 100%;
-    right: 0;
-    left: 0;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 12px;
-    background: var(--color-white);
-    padding: 16px 20px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
-    border-top: 1px solid var(--color-border-light);
-    z-index: 100;
-    animation: navSlideDown 0.2s ease-out;
-  }
-
-  .navbar-user--open {
-    display: flex;
-  }
-
-  .user-badge {
-    justify-content: center;
-  }
-
-  .user-email {
-    display: block;
-  }
-
-  /* Overlay */
-  .navbar-overlay {
-    display: block;
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 50;
-  }
+/* Menú compacto: el email, el rol y los dos botones van en el desplegable de la hamburguesa. Navbar
+   pone navbar--compact por debajo de 1024px (en tablet se salían de la pantalla), o de 1400px si la página
+   suma contenido al header (las pestañas del dashboard no entran junto con todo eso). */
+/* Show hamburger */
+.navbar--compact .navbar-hamburger {
+  display: flex;
 }
+
+/* Hide user section by default, show as dropdown */
+.navbar--compact .navbar-user {
+  display: none;
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  background: var(--color-white);
+  padding: 16px 20px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  border-top: 1px solid var(--color-border-light);
+  z-index: 100;
+  animation: navSlideDown 0.2s ease-out;
+}
+
+.navbar--compact .navbar-user--open {
+  display: flex;
+}
+
+.navbar--compact .user-badge {
+  justify-content: center;
+}
+
+.navbar--compact .user-email {
+  display: block;
+}
+
+/* Overlay */
+.navbar--compact .navbar-overlay {
+  display: block;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+}
+
 
 @keyframes navSlideDown {
   from {
