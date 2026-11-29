@@ -178,7 +178,7 @@ export function ScoreV4Panel({ result, productId }: { result: ScoreV4Result | nu
   const title = (
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
       <h4 style={{ margin: 0 }}>Puntaje <span style={{ fontWeight: 400, fontSize: 12 }}>(el que ve la app)</span></h4>
-      {result?.version && <span style={{ fontSize: 11, opacity: 0.7 }}>v{result.version}</span>}
+      {result?.version && <span style={{ fontSize: 11, opacity: 0.7 }}>v{result.version.replace(/-sombra$/, '')}</span>}
     </div>
   );
   if (result === null) return <div style={box}>{title}<p style={{ margin: '8px 0 0' }}>No se pudo calcular.</p></div>;
