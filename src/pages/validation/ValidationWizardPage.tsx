@@ -298,7 +298,8 @@ export function ValidationWizardPage() {
     setBusy(true);
     setError(null);
     try {
-      await ValidationService.reject(id);
+      // Si lo sugirieron los agentes, el motivo queda en el registro.
+      await ValidationService.reject(id, p?.agentRejectSuggestion ? `Sugerido por Agentic Validator: ${p.agentRejectSuggestion}` : undefined);
       setShowReject(false);
       navigate('/validation');
     } catch {
@@ -518,6 +519,16 @@ export function ValidationWizardPage() {
               {p.rejectedReason && <div style={{ marginTop: 4 }}>Motivo: {p.rejectedReason}</div>}
             </div>
             <Button variant="outline" size="small" onClick={onUnreject} disabled={busy}>Volver a la cola</Button>
+          </div>
+        )}
+
+        {!p.isRejected && p.agentRejectSuggestion && (
+          <div className="vw-needs-photos vw-rejected" role="status">
+            <div>
+              <strong>Los agentes sugieren rechazarlo.</strong> {p.agentRejectSuggestion}
+              <div style={{ marginTop: 4 }}>No se rechazó: lo confirma una persona. Si no corresponde, validalo como siempre.</div>
+            </div>
+            <Button variant="outline" size="small" onClick={() => setShowReject(true)} disabled={busy}>Rechazar…</Button>
           </div>
         )}
 

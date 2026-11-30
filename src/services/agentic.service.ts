@@ -49,6 +49,8 @@ export interface RunListItem {
   productValidated: boolean;
   /** Era "para enriquecer" y no se encontró la etiqueta: quedó marcado "faltan fotos". */
   isReference?: boolean; noInfo?: boolean;
+  /** Los agentes sugieren rechazarlo (lo confirma una persona) y por qué. */
+  suggestReject?: string | null; productRejected?: boolean;
 }
 export interface RunStep {
   step: string; model: string | null; status: string; summary: string | null; output: any; ms: number | null;
