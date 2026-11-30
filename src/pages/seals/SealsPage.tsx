@@ -2,11 +2,14 @@
  * Catálogo de sellos de asociación del envase (ACELU, ADU, sin gluten genérico…), 2026-11-29. Son los que el usuario
  * puede marcar al cargar un producto. Se editan nombre, descripción, orden y si está activo. No hay alta ni baja: un
  * sello nuevo implica lógica en la IA y logo en la app, así que se agrega por migración (backend seals.routes).
+ * Misma estructura que Alérgenos: DataTable, lápiz para editar en un modal y la pastilla de estado clickeable.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { AdminLayout } from '../../components/layout/AdminLayout';
-import { NotificationBanner, PageHeader } from '../../components/ui';
+import { Button, DataTable, Input, Modal, NotificationBanner, PageHeader } from '../../components/ui';
+import type { DataTableColumn } from '../../components/ui';
 import { apiService } from '../../services/api.service';
+import editIcon from '../../../assets/icons/brownPencil.png';
 
 interface Seal {
   id: string;
@@ -20,16 +23,20 @@ interface Seal {
   isActive: boolean;
 }
 
-type Draft = { name: string; description: string; sortOrder: string; isActive: boolean };
+type Draft = { name: string; description: string; sortOrder: string };
+
+const COUNTRY: Record<string, string> = { UY: 'Uruguay', AR: 'Argentina' };
 
 export function SealsPage() {
   const [seals, setSeals] = useState<Seal[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [ok, setOk] = useState<string | null>(null);
-  const [editing, setEditing] = useState<string | null>(null);
-  const [draft, setDraft] = useState<Draft | null>(null);
+  const [editing, setEditing] = useState<Seal | null>(null);
+  const [draft, setDraft] = useState<Draft>({ name: '', description: '', sortOrder: '0' });
+  const [modalError, setModalError] = useState<string | undefined>();
   const [saving, setSaving] = useState(false);
+  const [togglingId, setTogglingId] = useState<string | null>(null);
 
   const load = async () => {
     setLoading(true);
@@ -45,92 +52,128 @@ export function SealsPage() {
   };
   useEffect(() => { load(); }, []);
 
-  const startEdit = (s: Seal) => {
-    setEditing(s.id);
-    setDraft({ name: s.name, description: s.description ?? '', sortOrder: String(s.sortOrder ?? 0), isActive: s.isActive });
+  const openEdit = (s: Seal) => {
+    setEditing(s);
+    setDraft({ name: s.name, description: s.description ?? '', sortOrder: String(s.sortOrder ?? 0) });
+    setModalError(undefined);
   };
 
-  const save = async (s: Seal) => {
-    if (!draft) return;
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editing) return;
     const sortOrder = Number(draft.sortOrder);
-    if (!draft.name.trim()) { setError('El nombre no puede quedar vacío.'); return; }
-    if (!Number.isInteger(sortOrder)) { setError('El orden tiene que ser un número entero.'); return; }
+    if (!draft.name.trim()) { setModalError('El nombre no puede quedar vacío.'); return; }
+    if (!Number.isInteger(sortOrder)) { setModalError('El orden tiene que ser un número entero.'); return; }
     setSaving(true);
     try {
-      await apiService.put(`/seals/${s.id}`, { name: draft.name.trim(), description: draft.description, sortOrder, isActive: draft.isActive });
+      await apiService.put(`/seals/${editing.id}`, { name: draft.name.trim(), description: draft.description, sortOrder });
       setOk(`Sello "${draft.name.trim()}" guardado.`);
       setEditing(null);
-      setDraft(null);
       await load();
-    } catch (e: any) {
-      setError(e?.response?.data?.message || 'No se pudo guardar el sello.');
+    } catch (err: any) {
+      setModalError(err?.response?.data?.message || 'No se pudo guardar el sello.');
     } finally {
       setSaving(false);
     }
   };
 
   const toggleActive = async (s: Seal) => {
+    setTogglingId(s.id);
     try {
       await apiService.put(`/seals/${s.id}`, { isActive: !s.isActive });
+      setOk(`"${s.name}" quedó ${s.isActive ? 'inactivo: la app ya no lo ofrece' : 'activo'}.`);
       await load();
     } catch (e: any) {
       setError(e?.response?.data?.message || 'No se pudo cambiar el estado.');
+    } finally {
+      setTogglingId(null);
     }
   };
 
+  const columns = useMemo<DataTableColumn<Seal>[]>(() => [
+    {
+      key: 'name',
+      header: 'Nombre',
+      width: '170px',
+      render: (s) => (
+        <div>
+          <span className="td-name">{s.name}</span>
+          <div style={{ fontSize: 12, color: '#6b7280' }}>{s.code}</div>
+        </div>
+      ),
+    },
+    {
+      key: 'description',
+      header: 'Descripción',
+      hideOnMobile: true,
+      render: (s) => <span style={{ color: '#4b5563' }}>{s.description || '—'}</span>,
+    },
+    {
+      key: 'country',
+      header: 'País',
+      align: 'center',
+      width: '110px',
+      render: (s) => <span className="badge badge-category">{s.countryCode ? COUNTRY[s.countryCode] ?? s.countryCode : 'Todos'}</span>,
+    },
+    { key: 'sortOrder', header: 'Orden', align: 'center', width: '80px', hideOnMobile: true, render: (s) => s.sortOrder },
+    {
+      key: 'active',
+      header: 'Estado',
+      align: 'center',
+      width: '130px',
+      render: (s) => (
+        <button
+          type="button"
+          className={`badge badge-clickable ${s.isActive ? 'validated-yes' : 'validated-no'}`}
+          onClick={() => toggleActive(s)}
+          disabled={togglingId !== null}
+          title={s.isActive ? 'Click para desactivar (la app deja de ofrecerlo)' : 'Click para activar'}
+        >
+          {togglingId === s.id ? <span className="badge-loading">⏳</span> : s.isActive ? 'Activo' : 'Inactivo'}
+        </button>
+      ),
+    },
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  ], [togglingId]);
+
   return (
-    <AdminLayout>
-      <PageHeader title="Sellos de asociación" description="Los sellos que el usuario puede marcar al cargar un producto (ACELU, ADU, sin gluten…). Para un sello nuevo hace falta una migración." />
+    <AdminLayout className="page-seals">
+      <PageHeader
+        title="Sellos de asociación"
+        description="Los que el usuario puede marcar al cargar un producto. Un sello nuevo necesita una migración (lógica de la IA y logo en la app)."
+      />
       {error && <NotificationBanner type="error" message={error} />}
       {ok && <NotificationBanner type="success" message={ok} />}
-      {loading ? (
-        <p className="form-hint">Cargando…</p>
-      ) : (
-        <table className="data-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
-          <thead>
-            <tr>
-              <th style={{ textAlign: 'left' }}>Nombre</th>
-              <th style={{ textAlign: 'left' }}>Código</th>
-              <th style={{ textAlign: 'left' }}>Descripción</th>
-              <th>País</th>
-              <th>Orden</th>
-              <th>Activo</th>
-              <th />
-            </tr>
-          </thead>
-          <tbody>
-            {seals.map((s) => editing === s.id && draft ? (
-              <tr key={s.id}>
-                <td><input className="form-input" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} /></td>
-                <td>{s.code}</td>
-                <td><input className="form-input" value={draft.description} onChange={(e) => setDraft({ ...draft, description: e.target.value })} /></td>
-                <td style={{ textAlign: 'center' }}>{s.countryCode ?? 'Todos'}</td>
-                <td><input className="form-input" style={{ width: 70 }} value={draft.sortOrder} onChange={(e) => setDraft({ ...draft, sortOrder: e.target.value })} /></td>
-                <td style={{ textAlign: 'center' }}><input type="checkbox" checked={draft.isActive} onChange={(e) => setDraft({ ...draft, isActive: e.target.checked })} /></td>
-                <td style={{ whiteSpace: 'nowrap' }}>
-                  <button type="button" className="btn btn-primary" disabled={saving} onClick={() => save(s)}>Guardar</button>{' '}
-                  <button type="button" className="btn btn-secondary" disabled={saving} onClick={() => { setEditing(null); setDraft(null); }}>Cancelar</button>
-                </td>
-              </tr>
-            ) : (
-              <tr key={s.id} style={{ opacity: s.isActive ? 1 : 0.55 }}>
-                <td>{s.name}</td>
-                <td style={{ color: '#6b7280' }}>{s.code}</td>
-                <td style={{ color: '#6b7280' }}>{s.description || '—'}</td>
-                <td style={{ textAlign: 'center' }}>{s.countryCode ?? 'Todos'}</td>
-                <td style={{ textAlign: 'center' }}>{s.sortOrder}</td>
-                <td style={{ textAlign: 'center' }}>
-                  <label className="toggle-switch">
-                    <input type="checkbox" checked={s.isActive} onChange={() => toggleActive(s)} />
-                    <span className="toggle-slider"></span>
-                  </label>
-                </td>
-                <td><button type="button" className="btn btn-secondary" onClick={() => startEdit(s)}>Editar</button></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
+      <DataTable<Seal>
+        columns={columns}
+        data={seals}
+        loading={loading}
+        loadingMessage="Cargando sellos..."
+        emptyMessage="No hay sellos cargados"
+        keyExtractor={(s) => s.id}
+        renderActions={(s) => (
+          <button className="action-btn edit-btn" onClick={() => openEdit(s)} title="Editar">
+            <img src={editIcon} alt="Editar" className="icon-img" />
+          </button>
+        )}
+        actionsAlign="center"
+        actionsWidth="110px"
+      />
+
+      <Modal show={!!editing} title={editing ? `Editar sello: ${editing.name}` : ''} onClose={() => !saving && setEditing(null)} error={modalError} maxWidth="560px">
+        <div className="modal-body">
+          <form className="modal-form" onSubmit={save} id="seal-form">
+            <Input label="Nombre" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} fullWidth />
+            <Input label="Descripción" value={draft.description} onChange={(e) => setDraft({ ...draft, description: e.target.value })} fullWidth />
+            <Input label="Orden (en la app)" inputMode="numeric" value={draft.sortOrder} onChange={(e) => setDraft({ ...draft, sortOrder: e.target.value })} />
+            <p className="form-hint" style={{ margin: 0 }}>Código: {editing?.code}. El código y el país no se cambian: los usa la IA.</p>
+          </form>
+        </div>
+        <div className="modal-footer">
+          <Button type="button" variant="outline" onClick={() => setEditing(null)} disabled={saving}>Cancelar</Button>
+          <Button type="submit" variant="primary" form="seal-form" disabled={saving}>{saving ? 'Guardando…' : 'Guardar'}</Button>
+        </div>
+      </Modal>
     </AdminLayout>
   );
 }
