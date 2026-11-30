@@ -12,6 +12,8 @@ import {
 } from '../../components/ui';
 import { ProductScanTable } from './components/ProductScanTable';
 import { ProductStatsModal } from './components/ProductStatsModal';
+import { AiCostPanel } from './components/AiCostPanel';
+import { AdminOnly } from '../../components/routing/AdminOnly';
 import { useProductScanStats } from './hooks/useProductScanStats';
 import { useScanHeatmap } from './hooks/useScanHeatmap';
 import {
@@ -96,6 +98,10 @@ export function ProductStatisticsPage() {
         <StatTile icon={<IoCartOutline />} value={platformStats?.addToCartCount ?? 0} label="Movido al carrito" rate={cartRate} />
         <StatTile icon={<IoCheckmarkDoneCircleOutline />} value={platformStats?.completedCartCount ?? 0} label="Carritos completados" />
       </div>
+
+      <AdminOnly>
+        <AiCostPanel />
+      </AdminOnly>
 
       {heatmap.error && <NotificationBanner type="error" message={heatmap.error} />}
       <ScanHeatmapMap points={heatmap.points} loading={heatmap.loading} />

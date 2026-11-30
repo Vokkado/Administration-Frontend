@@ -5,6 +5,7 @@
 import { GiWineBottle } from 'react-icons/gi';
 import { useBodyScrollLock } from '../../../components/ui/useBodyScrollLock';
 import { ScoreV4Panel, type ScoreV4Result } from './ScoreV4Panel';
+import { scoreColor } from '../../../constants/scoreColors';
 
 interface ScoreBreakdown {
   scoreFinal: number | null;
@@ -39,14 +40,8 @@ interface ScoreBreakdownModalProps {
   onClose: () => void;
 }
 
-function getScoreColor(score: number | null): string {
-  if (score === null) return '#9E9E9E';
-  if (score >= 85) return '#388E3C';
-  if (score >= 65) return '#689F38';
-  if (score >= 45) return '#F9A825';
-  if (score >= 25) return '#EF6C00';
-  return '#D32F2F';
-}
+/** Mismos colores que la app (constants/scoreColors). */
+const getScoreColor = (score: number | null): string => scoreColor(score);
 
 /** Filled circular score badge */
 function ScoreCircle({ score, alcoholGraduation }: { score: number | null; alcoholGraduation?: number | null }) {

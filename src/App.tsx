@@ -32,6 +32,7 @@ const ReportDetailPage = lazy(() => import('./pages/reports/ReportDetailPage').t
 const ScorePage = lazy(() => import('./pages/score/ScorePage').then(m => ({ default: m.ScorePage })));
 const FaqsPage = lazy(() => import('./pages/faqs/FaqsPage').then(m => ({ default: m.FaqsPage })));
 const AllergensPage = lazy(() => import('./pages/allergens/AllergensPage').then(m => ({ default: m.AllergensPage })));
+const SealsPage = lazy(() => import('./pages/seals/SealsPage').then(m => ({ default: m.SealsPage })));
 const CompaniesPage = lazy(() => import('./pages/companies/CompaniesPage').then(m => ({ default: m.CompaniesPage })));
 const AttributesPage = lazy(() => import('./pages/attributes/AttributesPage').then(m => ({ default: m.AttributesPage })));
 const TagsPage = lazy(() => import('./pages/tags/TagsPage').then(m => ({ default: m.TagsPage })));
@@ -225,6 +226,15 @@ function App() {
               element={
                 <ProtectedRoute roles={CATALOG_ROLES}>
                   <AllergensPage />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/seals"
+              element={
+                <ProtectedRoute roles={CATALOG_ROLES}>
+                  <SealsPage />
                 </ProtectedRoute>
               }
             />

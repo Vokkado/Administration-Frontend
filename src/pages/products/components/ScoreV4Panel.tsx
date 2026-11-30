@@ -6,6 +6,7 @@
  */
 import { useState } from 'react';
 import { apiService } from '../../../services/api.service';
+import { scoreColor } from '../../../constants/scoreColors';
 export interface ScoreV4Result {
   score: number | null;
   reason?: string;
@@ -115,11 +116,12 @@ function Breakdown({ e, score }: { e: ScoreExplanation; score: number }) {
 /** Mismos 5 tramos y colores que el puntaje de la app (85/65/45/25), con nombres neutros. */
 function light(score: number): { color: string; label: string } {
   const s = Math.round(score);
-  if (s >= 85) return { color: '#2E7D32', label: 'Muy alto' };
-  if (s >= 65) return { color: '#7CB342', label: 'Alto' };
-  if (s >= 45) return { color: '#F9A825', label: 'Medio' };
-  if (s >= 25) return { color: '#EF6C00', label: 'Bajo' };
-  return { color: '#C62828', label: 'Muy bajo' };
+  const color = scoreColor(s);
+  if (s >= 85) return { color, label: 'Muy alto' };
+  if (s >= 65) return { color, label: 'Alto' };
+  if (s >= 45) return { color, label: 'Medio' };
+  if (s >= 25) return { color, label: 'Bajo' };
+  return { color, label: 'Muy bajo' };
 }
 
 const CONFIDENCE: Record<string, { color: string; text: string }> = {

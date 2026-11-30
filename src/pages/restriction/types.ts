@@ -12,6 +12,8 @@ export interface Restriction {
   inspected?: boolean;
   active: boolean;
   isAbsolute?: boolean;
+  /** Restricción del sistema (Embarazo): la suma el análisis según el perfil; no se borra ni se desactiva (el backend da 409). */
+  isSystem?: boolean;
   createdAt: string;
   updatedAt: string;
 }

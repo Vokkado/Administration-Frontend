@@ -53,6 +53,7 @@ export function ProductsPage() {
     filterCategory,
     filterInspected,
     filterReference,
+    filterScore,
     sort,
     setSort,
     currentPage,
@@ -62,6 +63,7 @@ export function ProductsPage() {
     setFilterCategory,
     setFilterInspected,
     setFilterReference,
+    setFilterScore,
     setCurrentPage,
     setError,
     createProduct,
@@ -568,6 +570,8 @@ export function ProductsPage() {
           onFilterInspectedChange={(next) => { setFilterInspected(next); setCurrentPage(1); }}
           filterReference={filterReference}
           onFilterReferenceChange={(next) => { setFilterReference(next); setCurrentPage(1); }}
+          filterScore={filterScore}
+          onFilterScoreChange={(next) => { setFilterScore(next); setCurrentPage(1); }}
           filterCategoryValue={categoryFilterValue}
           onFilterCategoryValueChange={applyCategoryFilter}
         />
