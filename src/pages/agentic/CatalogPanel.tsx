@@ -3,9 +3,10 @@
  * signos), qué haría la regla (queda la validada, después la más usada) y el historial de cambios con "Deshacer".
  * Cada cambio guarda una foto de todo lo que tocó: deshacer lo deja exactamente como estaba.
  */
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { AgenticService, type CatalogChange, type DupPlan } from '../../services/agentic.service';
 import { useRoles } from '../../hooks/useRoles';
+import { useVisiblePolling } from './LiveTab';
 
 const when = (d: string) => new Date(d).toLocaleString('es-UY', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 
@@ -21,7 +22,7 @@ export function CatalogPanel() {
       setPlans(p); setChanges(c);
     } catch { setMsg('No se pudo leer el catálogo.'); }
   }, []);
-  useEffect(() => { load(); }, [load]);
+  useVisiblePolling(load, 30000);
   const auto = (plans ?? []).filter((p) => !p.skip);
 
   const merge = async () => {

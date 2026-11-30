@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AgenticService, type AgenticProduct, type ProductScope } from '../../services/agentic.service';
 import { useRoles } from '../../hooks/useRoles';
+import { useVisiblePolling } from './LiveTab';
 import { needsPhotosShort, needsPhotosText, skippedPhotosText } from '../../services/validation.service';
 
 const READY_TXT: Record<string, string> = { alto: 'Fuentes completas', medio: 'Fuentes parciales', bajo: 'Solo portada' };
@@ -43,6 +44,13 @@ export function ProductsTab({ onQueued }: { onQueued: () => void }) {
   }, [info, scope]);
 
   useEffect(() => { const t = setTimeout(() => load(search), 300); return () => clearTimeout(t); }, [search, load]);
+  // El estado de cada producto (en cola, trabajando, listo) se actualiza solo cada 15 s, si no se cargaron más páginas.
+  const itemsRef = useRef(0);
+  itemsRef.current = items.length;
+  const searchRef = useRef(search);
+  searchRef.current = search;
+  const refresh = useCallback(() => { if (itemsRef.current <= 30) load(searchRef.current); }, [load]);
+  useVisiblePolling(refresh, 15000);
 
   const toggle = (id: string) => setSel((s) => { const n = new Set(s); n.has(id) ? n.delete(id) : n.add(id); return n; });
   const send = async () => {
