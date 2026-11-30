@@ -55,14 +55,13 @@ export function EnginePanel({ summary, onChange }: { summary: AgenticSummary | n
           <p className="av-small" style={{ margin: '10px 0 0' }}>
             {b.engine === 'api' ? (
               w.running
-                ? <><span className="av-dot av-dot-live" style={{ display: 'inline-block', marginRight: 6 }} aria-hidden="true" />Trabajando por la API · {w.processed} terminados en esta tanda</>
+                ? <><span className="av-dot av-dot-live" style={{ display: 'inline-block', marginRight: 6 }} aria-hidden="true" />Trabajando por la API {w.mode === 'lambda' ? 'en AWS' : 'en esta compu'}</>
                 : <span className="av-muted">Quieto{w.lastStop ? `: ${w.lastStop}` : ''}</span>
             ) : <span className="av-muted">La cola la toma Claude desde Claude Code cuando se lo pedís.</span>}
             {w.lastError && <span className="av-bad"> · Último error: {w.lastError}</span>}
           </p>
           {b.engine === 'api' && !w.configured && <p className="av-small av-bad" style={{ margin: '6px 0 0' }}>Falta la clave de la API en el backend (ANTHROPIC_API_KEY).</p>}
-          {b.engine === 'api' && w.inLambda && <p className="av-small av-warn" style={{ margin: '6px 0 0' }}>En producción todavía no hay trabajador por la API (la Lambda corta a los 30 s): hoy corre en el backend local.</p>}
-          {isAdmin && b.engine === 'api' && w.configured && !w.inLambda && (
+          {isAdmin && b.engine === 'api' && w.configured && (
             <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
               {w.running
                 ? <button type="button" className="btn btn-outline" disabled={busy} onClick={() => act(() => AgenticService.stopWorker(), 'Se frena al terminar el producto en curso.')}>Parar</button>

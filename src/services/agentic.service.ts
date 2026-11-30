@@ -27,8 +27,8 @@ export interface AgenticBudget {
   engine: Engine; monthlyBudgetUsd: number; spentUsd: number; calls: number; apiRunsDone: number; avgPerProductUsd: number | null;
 }
 export interface WorkerState {
-  running: boolean; startedAt: string | null; processed: number; currentRunId: string | null;
-  lastStop: string | null; lastError: string | null; inLambda: boolean; configured: boolean;
+  running: boolean; mode: 'lambda' | 'local'; processed: number; currentRunId: string | null;
+  lastStop: string | null; lastStopAt: string | null; lastError: string | null; configured: boolean;
 }
 export interface AgenticProduct {
   id: string; name: string; brand: string | null; barcode: string | null; image: string | null; createdAt: string;
