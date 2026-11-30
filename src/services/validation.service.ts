@@ -236,7 +236,8 @@ export interface AiProposal {
 }
 export interface AiCompositionDraft {
   proposal?: AiProposal;
-  usage: { step: string; promptTokens: number; completionTokens: number; model: string; ms: number }[];
+  /** usd: costo de cada paso en dólares (lo calcula el backend; los borradores viejos no lo traen). */
+  usage: { step: string; promptTokens: number; completionTokens: number; model: string; ms: number; usd?: number | null }[];
   updatedAt: string;
 }
 
@@ -261,6 +262,9 @@ export interface ValidationTag {
   color: LinkColor;
 }
 
+/** Control de coherencia de la etiqueta (backend shared/domain/labelChecks). */
+export interface LabelCheck { code: string; message: string; severity: 'error' | 'warning' | 'info' }
+
 export interface ValidationDetail {
   product: ValidationProduct;
   ingredients: ValidationIngredient[];
@@ -272,6 +276,10 @@ export interface ValidationDetail {
   scorePhotos?: ScorePhotoLite[];
   /** Aviso (no frena): el tipo elegido no lo reconoce el puntaje y el producto cae en "Sin clasificar". */
   typeWarning?: string | null;
+  /** Sellos de asociación (ACELU, ADU…) que marcó el usuario o confirmó el admin. */
+  seals?: { id: string; code: string; name: string; source: string; isInspected: boolean }[];
+  /** Controles de coherencia sobre lo guardado (kJ como kcal, azúcares > carbohidratos, coma perdida…). */
+  checks?: LabelCheck[];
 }
 
 export interface CategoryOption { id: string; name: string }

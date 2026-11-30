@@ -72,6 +72,9 @@ export function useProducts() {
   const [filterInspected, setFilterInspected] = useState<string>('ALL');
   // 'NORMAL' (default) => productos normales | 'REFERENCE' => solo fichas reference (curaduría)
   const [filterReference, setFilterReference] = useState<string>('NORMAL');
+  // 'ALL' | 'approximate' (≈) | 'outdated' (calculado con reglas viejas)
+  const [filterScore, setFilterScore] = useState<string>('ALL');
+  const scoreFlag = filterScore === 'approximate' || filterScore === 'outdated' ? filterScore : undefined;
 
   const categoryId = filterCategory === 'ALL'
     ? undefined
@@ -111,11 +114,12 @@ export function useProducts() {
         categoryIds: resolvedCategoryIds,
         inspected,
         isReference,
+        scoreFlag,
         sortBy: sort.key as ProductSortBy,
         sortDir: sort.direction,
       });
     },
-    [categoryId, filterCategory, filterParentCategory, categories, inspected, isReference, sort],
+    [categoryId, filterCategory, filterParentCategory, categories, inspected, isReference, scoreFlag, sort],
   );
 
   const {
@@ -222,6 +226,7 @@ export function useProducts() {
     filterCategory,
     filterInspected,
     filterReference,
+    filterScore,
     sort,
     currentPage,
     totalPages,
@@ -231,6 +236,7 @@ export function useProducts() {
     setFilterCategory,
     setFilterInspected,
     setFilterReference,
+    setFilterScore,
     setCurrentPage,
     setError,
     createProduct,

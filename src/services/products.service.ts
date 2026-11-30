@@ -14,6 +14,8 @@ export interface AdminProductListQuery {
   inspected?: boolean;
   /** true => lista SOLO productos reference (curaduría). Default: solo normales. */
   isReference?: boolean;
+  /** Filtro del puntaje: aproximados (≈) o desactualizados (reglas viejas). */
+  scoreFlag?: 'approximate' | 'outdated';
   /** Default en el backend: createdAt desc (más nuevos primero). */
   sortBy?: ProductSortBy;
   sortDir?: 'asc' | 'desc';
@@ -71,6 +73,7 @@ export class ProductsService {
     }
     if (query.inspected !== undefined) params.append('inspected', String(query.inspected));
     if (query.isReference) params.append('isReference', 'true');
+    if (query.scoreFlag) params.append('scoreFlag', query.scoreFlag);
     if (query.sortBy) params.append('sortBy', query.sortBy);
     if (query.sortDir) params.append('sortDir', query.sortDir);
 

@@ -97,7 +97,7 @@ export function AiCompositionPanel({ productId, detail, busy, setBusy, onChanged
     return label.join() !== linked.filter((v) => label.includes(v)).join();
   }, [proposal, detail.ingredients]);
   const pending = useMemo(() => (proposal ? countApplicable(proposal, checked) + (orderDiffers && checked.has('order') ? 1 : 0) : 0), [proposal, checked, orderDiffers]);
-  const cost = usage.reduce((a, u) => ({ p: a.p + u.promptTokens, c: a.c + u.completionTokens, ms: a.ms + u.ms }), { p: 0, c: 0, ms: 0 });
+  const cost = usage.reduce((a, u) => ({ p: a.p + u.promptTokens, c: a.c + u.completionTokens, ms: a.ms + u.ms, usd: a.usd + (u.usd ?? 0), sinUsd: a.sinUsd || u.usd == null }), { p: 0, c: 0, ms: 0, usd: 0, sinUsd: false });
   const working = step !== 'idle';
 
   return (
@@ -195,7 +195,7 @@ export function AiCompositionPanel({ productId, detail, busy, setBusy, onChanged
                 </Button>
                 {usage.length > 0 && (
                   <span className="vp-sugg-note" title="Tokens de la última corrida (lectura + catálogo)">
-                    {Math.round(cost.ms / 100) / 10} s de IA · {cost.p.toLocaleString('es-UY')} tokens de entrada + {cost.c.toLocaleString('es-UY')} de salida · {usage[0]?.model}
+                    {Math.round(cost.ms / 100) / 10} s de IA · {cost.p.toLocaleString('es-UY')} tokens de entrada + {cost.c.toLocaleString('es-UY')} de salida · {usage[0]?.model}{!cost.sinUsd && <> · <strong>US$ {cost.usd.toFixed(4).replace('.', ',')}</strong></>}
                   </span>
                 )}
               </div>

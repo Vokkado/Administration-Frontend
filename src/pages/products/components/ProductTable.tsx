@@ -11,15 +11,10 @@ import editIcon from '../../../../assets/icons/brownPencil.png';
 import deleteIcon from '../../../../assets/icons/trashcan.png';
 import { AdminOnly } from '../../../components/routing/AdminOnly';
 import { ValidatedBy } from '../../ingredients/components/ValidationStatus';
+import { scoreColor } from '../../../constants/scoreColors';
 
-function getScoreColor(score: number | null): string {
-  if (score === null) return '#9E9E9E';
-  if (score >= 85) return '#388E3C';
-  if (score >= 65) return '#689F38';
-  if (score >= 45) return '#F9A825';
-  if (score >= 25) return '#EF6C00';
-  return '#D32F2F';
-}
+/** Mismos colores que la app (constants/scoreColors). */
+const getScoreColor = (score: number | null): string => scoreColor(score);
 
 interface Category {
   id: string;
@@ -46,10 +41,19 @@ interface ProductTableProps {
   /** NORMAL | REFERENCE. El backend muestra uno u otro, nunca ambos. */
   filterReference: string;
   onFilterReferenceChange: (value: string) => void;
+  /** ALL | approximate | outdated */
+  filterScore: string;
+  onFilterScoreChange: (value: string) => void;
   /** ALL | NONE | p:<parentId> | c:<categoryId> */
   filterCategoryValue: string;
   onFilterCategoryValueChange: (value: string) => void;
 }
+
+const SCORE_OPTIONS: ColumnFilterOption[] = [
+  { value: 'ALL', label: 'Todos' },
+  { value: 'approximate', label: 'Solo aproximados (≈)' },
+  { value: 'outdated', label: 'Solo desactualizados' },
+];
 
 const INSPECTED_OPTIONS: ColumnFilterOption[] = [
   { value: 'ALL', label: 'Todos' },
@@ -86,6 +90,8 @@ export function ProductTable({
   onFilterInspectedChange,
   filterReference,
   onFilterReferenceChange,
+  filterScore,
+  onFilterScoreChange,
   filterCategoryValue,
   onFilterCategoryValueChange,
 }: ProductTableProps) {
@@ -207,7 +213,15 @@ export function ProductTable({
         header: 'Puntaje',
         hideOnMobile: true,
         align: 'center',
-        width: '115px',
+        width: '125px',
+        headerAction: (
+          <ColumnFilter
+            value={filterScore}
+            options={SCORE_OPTIONS}
+            onChange={onFilterScoreChange}
+            title="Filtrar puntajes aproximados o desactualizados"
+          />
+        ),
         render: (product) => {
           // Cargado por IA y sin validar: el puntaje es estimado (con los datos que leyó la IA). Como en la app:
           // el número con destellos azules arriba a la derecha; sin número todavía, solo los destellos.
@@ -236,9 +250,13 @@ export function ProductTable({
               </span>
             );
           }
+          // ≈ = aproximado (le faltan datos a la etiqueta); reloj = calculado con reglas viejas (se recalcula al abrirse).
           return (
-            <span className="badge-score" style={{ background: color }}>
-              {score !== null ? score : '—'}
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+              <span className="badge-score" style={{ background: color }} title={product.scoreApproximate ? 'Puntaje aproximado: a la etiqueta le faltan datos' : undefined}>
+                {score !== null ? `${product.scoreApproximate ? '≈' : ''}${score}` : '—'}
+              </span>
+              {product.scoreOutdated && <span title="Calculado con reglas viejas: se recalcula al abrir el producto o con 'Solo desactualizados'">🕒</span>}
             </span>
           );
         },
@@ -315,6 +333,7 @@ export function ProductTable({
       categories, categoryOptions, onValidationChange, validatingId, onEdit,
       filterInspected, onFilterInspectedChange,
       filterReference, onFilterReferenceChange,
+      filterScore, onFilterScoreChange,
       filterCategoryValue, onFilterCategoryValueChange,
     ],
   );
