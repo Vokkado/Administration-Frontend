@@ -5,6 +5,8 @@
 import { apiService } from './api.service';
 import type { NeedsPhotoPart, SkippedLabelPhoto } from './validation.service';
 
+/** Qué lista de productos: la cola de validación o los "de referencia" para enriquecer. */
+export type ProductScope = 'validar' | 'enriquecer';
 export type RunStatus = 'queued' | 'running' | 'done' | 'error' | 'cancelled';
 export type Confidence = 'alto' | 'medio' | 'bajo';
 
@@ -35,6 +37,8 @@ export interface AgenticProduct {
   needsPhotos: boolean; fromApp: boolean; hasTable: boolean; hasList: boolean; enriched: boolean;
   needsPhotosNote: string | null; needsPhotosParts: NeedsPhotoPart[] | null; skippedLabelPhotos: SkippedLabelPhoto[] | null;
   uploaderEmail: string | null; pendingScorePhotos: number;
+  /** Producto "de referencia" (para enriquecer): código, nombre y foto, sin lista ni tabla. */
+  isReference: boolean; searched: boolean; lastEnrichAttemptAt: string | null;
   ready: 'alto' | 'medio' | 'bajo';
   runId: string | null; runStatus: RunStatus | null; runConfidence: Confidence | null; runStep: string | null;
 }
@@ -43,6 +47,8 @@ export interface RunListItem {
   confidence: Confidence | null; doubts: string[]; errors: { campo: string; detalle: string }[]; costUsd: number | null;
   worker: string | null; engine?: Engine | null; currentStep: string | null; createdAt: string; startedAt: string | null; finishedAt: string | null;
   productValidated: boolean;
+  /** Era "para enriquecer" y no se encontró la etiqueta: quedó marcado "faltan fotos". */
+  isReference?: boolean; noInfo?: boolean;
 }
 export interface RunStep {
   step: string; model: string | null; status: string; summary: string | null; output: any; ms: number | null;
@@ -61,8 +67,8 @@ const data = <T,>(r: any): T => r.data as T;
 
 export const AgenticService = {
   summary: async () => data<AgenticSummary>(await apiService.get(`${BASE}/summary`)),
-  products: async (search = '', offset = 0, info: 'todos' | 'falta' | 'con' = 'todos') =>
-    data<{ items: AgenticProduct[]; total: number }>(await apiService.get(`${BASE}/products`, { params: { search: search || undefined, offset, limit: 30, info: info === 'todos' ? undefined : info } })),
+  products: async (search = '', offset = 0, info: 'todos' | 'falta' | 'con' = 'todos', scope: ProductScope = 'validar') =>
+    data<{ items: AgenticProduct[]; total: number }>(await apiService.get(`${BASE}/products`, { params: { search: search || undefined, offset, limit: 30, info: info === 'todos' ? undefined : info, scope } })),
   enqueue: async (productIds: string[]) => data<{ queued: number; skipped: number }>(await apiService.post(`${BASE}/queue`, { productIds })),
   runs: async (status?: RunStatus) => data<RunListItem[]>(await apiService.get(`${BASE}/runs`, { params: { status } })),
   run: async (id: string) => data<RunDetail>(await apiService.get(`${BASE}/runs/${id}`)),
