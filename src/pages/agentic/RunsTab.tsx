@@ -114,6 +114,8 @@ export function RunsTab({ onChange }: { onChange: () => void }) {
               {r.noInfo
                 ? <span className="av-pill av-pill-bajo" title="No se encontró la etiqueta: quedó marcado faltan fotos">Sin información · faltan fotos</span>
                 : r.confidence && <span className={`av-pill av-pill-${r.confidence}`}>Nivel de confianza: {r.confidence}</span>}
+              {r.ready && !r.productValidated && <span className="av-pill av-pill-alto" title="Revisor alto, las dos lecturas coinciden y no falta nada: revisalo y validalo">✓ Listo para validar</span>}
+              {r.ready === false && r.readyWhy?.length ? <span className="av-pill av-pill-info" title={`No está listo: ${r.readyWhy.join(', ')}`}>Revisar con calma</span> : null}
               {r.isReference && <span className="av-pill av-pill-info">Para enriquecer</span>}
               {r.suggestReject && (r.productRejected
                 ? <span className="av-pill av-pill-info">Rechazado</span>
