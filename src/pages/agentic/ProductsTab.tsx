@@ -1,0 +1,121 @@
+/**
+ * Productos: la cola de validación (los cargados desde la app y los enriquecidos) con qué fuentes tienen, cuán listos
+ * están para los agentes y su última corrida. Un administrador elige y los manda a los agentes.
+ */
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { AgenticService, type AgenticProduct } from '../../services/agentic.service';
+import { useRoles } from '../../hooks/useRoles';
+import { needsPhotosShort, needsPhotosText, skippedPhotosText } from '../../services/validation.service';
+
+const READY_TXT: Record<string, string> = { alto: 'Fuentes completas', medio: 'Fuentes parciales', bajo: 'Solo portada' };
+const readyText = (p: AgenticProduct) => (p.needsPhotos ? 'Faltan fotos' : READY_TXT[p.ready]);
+const RUN_TXT: Record<string, string> = { queued: 'En cola', running: 'Trabajando', done: 'Listo', error: 'Con error', cancelled: 'Cancelado' };
+
+export function ProductsTab({ onQueued }: { onQueued: () => void }) {
+  const { isAdmin } = useRoles();
+  const [search, setSearch] = useState('');
+  // Mismo filtro que la lista del asistente.
+  const [info, setInfo] = useState<'todos' | 'falta' | 'con'>('todos');
+  const [items, setItems] = useState<AgenticProduct[]>([]);
+  const [total, setTotal] = useState(0);
+  const [loading, setLoading] = useState(false);
+  const [sel, setSel] = useState<Set<string>>(new Set());
+  const [msg, setMsg] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  // Solo vale la última respuesta (si cambia el filtro o la búsqueda mientras carga, la vieja se descarta).
+  const reqId = useRef(0);
+  const load = useCallback(async (term: string, append = false, offset = 0) => {
+    setLoading(true);
+    const id = ++reqId.current;
+    try {
+      const r = await AgenticService.products(term, offset, info);
+      if (id !== reqId.current) return;
+      setItems((prev) => (append ? [...prev, ...r.items] : r.items));
+      setTotal(r.total);
+    } catch (e: any) {
+      setMsg({ kind: 'err', text: e?.response?.data?.message || 'No se pudo cargar la lista.' });
+    } finally { setLoading(false); }
+  }, [info]);
+
+  useEffect(() => { const t = setTimeout(() => load(search), 300); return () => clearTimeout(t); }, [search, load]);
+
+  const toggle = (id: string) => setSel((s) => { const n = new Set(s); n.has(id) ? n.delete(id) : n.add(id); return n; });
+  const send = async () => {
+    setBusy(true);
+    try {
+      const r = await AgenticService.enqueue([...sel]);
+      setMsg({ kind: 'ok', text: `${r.queued} mandados a los agentes${r.skipped ? ` · ${r.skipped} ya estaban en la cola` : ''}.` });
+      setSel(new Set());
+      onQueued();
+      await load(search);
+    } catch (e: any) {
+      setMsg({ kind: 'err', text: e?.response?.data?.message || 'No se pudo mandar a la cola.' });
+    } finally { setBusy(false); }
+  };
+
+  return (
+    <section className="av-panel" aria-label="Productos para validar">
+      <div className="av-toolbar">
+        <h2 style={{ margin: 0 }}>Para validar · {total}</h2>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
+        <select className="av-input" style={{ minWidth: 0 }} value={info} aria-label="Filtrar por información" onChange={(e) => setInfo(e.target.value as 'todos' | 'falta' | 'con')}>
+          <option value="todos">Todos</option>
+          <option value="con">Con información</option>
+          <option value="falta">📷 Info insuficiente</option>
+        </select>
+        <label className="av-small" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          Buscar
+          <input className="av-input" type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Nombre o código de barras" />
+        </label>
+        </div>
+      </div>
+      {msg && <div className={`av-doubts ${msg.kind === 'err' ? 'av-bad' : ''}`} role="status" style={{ marginTop: 0, marginBottom: 12, background: msg.kind === 'ok' ? '#F0F7E6' : undefined, borderColor: msg.kind === 'ok' ? '#BBD39A' : undefined }}>{msg.text}</div>}
+      {isAdmin && (
+        <div className="av-bar">
+          <span><b>{sel.size} elegidos</b> <span className="av-muted">· los agentes no cambian datos del producto: dejan su propuesta para el asistente</span></span>
+          <button type="button" className="btn btn-primary" disabled={sel.size === 0 || busy} onClick={send}>{busy ? 'Mandando…' : 'Mandar a los agentes'}</button>
+        </div>
+      )}
+      {items.length === 0 && loading && <div className="av-empty">Cargando…</div>}
+      {items.length === 0 && !loading && <div className="av-empty">No hay productos para validar{search ? ' con esa búsqueda' : ''}.</div>}
+      {items.map((p) => {
+        const open = p.runStatus === 'queued' || p.runStatus === 'running';
+        return (
+          <div className="av-row" key={p.id}>
+            {isAdmin && (
+              <input type="checkbox" aria-label={`Elegir ${p.name}`} checked={sel.has(p.id)} disabled={open} onChange={() => toggle(p.id)} style={{ width: 18, height: 18, flex: 'none' }} />
+            )}
+            {p.image ? <img className="av-thumb" src={p.image} alt="" loading="lazy" /> : <span className="av-thumb" aria-hidden="true" />}
+            <div className="av-row-main">
+              <div className="av-row-title">{p.name}</div>
+              <div className="av-tags">
+                <span className={`av-tag ${p.hasList ? 'av-tag-ok' : 'av-tag-no'}`}>Lista</span>
+                <span className={`av-tag ${p.hasTable ? 'av-tag-ok' : 'av-tag-no'}`}>Tabla</span>
+                {p.enriched && <span className="av-tag">Enriquecido</span>}
+                {p.needsPhotos && <span className="av-tag av-tag-warn" title={`Esperando foto de ${needsPhotosText(p.needsPhotosParts)}.${p.needsPhotosNote ? ` Nota: ${p.needsPhotosNote}` : ''}`}>📷 Info insuficiente · {needsPhotosShort(p.needsPhotosParts)}</span>}
+                {!!p.skippedLabelPhotos?.length && <span className="av-tag av-tag-warn" title={`Quien lo cargó avisó que el envase no tiene ${skippedPhotosText(p.skippedLabelPhotos)}.`}>🚫 Sin {p.skippedLabelPhotos.map((s) => (s === 'nutritionFacts' ? 'tabla' : 'lista')).join(' ni ')} en el envase</span>}
+                {!!p.pendingScorePhotos && <span className="av-tag av-tag-warn" title="Un usuario mandó la foto de la tabla porque el puntaje quedó aproximado.">📷 Foto de tabla nueva</span>}
+                {p.uploaderEmail && <span className="av-tag" title="Quién lo cargó desde la app">👤 {p.uploaderEmail}</span>}
+                {p.barcode && <span className="av-tag">{p.barcode}</span>}
+              </div>
+            </div>
+            <span className={`av-pill av-pill-${p.ready}`}>{readyText(p)}</span>
+            {p.runStatus ? (
+              <span className={`av-pill ${p.runStatus === 'done' && p.runConfidence ? `av-pill-${p.runConfidence}` : p.runStatus === 'error' ? 'av-pill-bajo' : 'av-pill-run'}`}>
+                {RUN_TXT[p.runStatus]}{p.runStatus === 'done' && p.runConfidence ? ` · ${p.runConfidence}` : ''}
+              </span>
+            ) : <span className="av-pill av-pill-info">Sin procesar</span>}
+            <Link to={`/validation/${p.id}`} className="av-small" style={{ whiteSpace: 'nowrap' }}>Asistente ↗</Link>
+          </div>
+        );
+      })}
+      {items.length < total && (
+        <div style={{ textAlign: 'center', marginTop: 8 }}>
+          <button type="button" className="btn btn-outline" disabled={loading} onClick={() => load(search, true, items.length)}>{loading ? 'Cargando…' : 'Ver más'}</button>
+        </div>
+      )}
+    </section>
+  );
+}

@@ -4,6 +4,7 @@ import { AdminLayout } from '../../components/layout/AdminLayout';
 import { useRoles } from '../../hooks/useRoles';
 import { ADMIN_ONLY_ROLES, CATALOG_ROLES } from '../../modules/auth/types';
 import './DashboardPage.css';
+import { AgenticCard } from '../agentic/AgenticCard';
 
 /* ─────────────────────────────────────────────────────────────
  * CONFIGURACIÓN DEL DASHBOARD
@@ -133,6 +134,8 @@ export function DashboardPage() {
                     </Button>
                   </DashboardCard>
                 ))}
+              {/* Agentic Validator: tercera de Validación, con su propia tarjeta animada. */}
+              {group.name === 'Validación' && <AgenticCard />}
             </div>
           </section>
         ))}
