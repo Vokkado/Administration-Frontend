@@ -116,6 +116,12 @@ export function RunsTab({ onChange }: { onChange: () => void }) {
               {r.isReference && <span className="av-pill av-pill-info">Para enriquecer</span>}
               {r.status === 'done' && <button type="button" className="btn btn-outline" onClick={() => setOpen(open === r.id ? null : r.id)}>{open === r.id ? 'Ocultar' : 'Ver qué hizo cada agente'}</button>}
               {isAdmin && (r.status === 'queued' || r.status === 'running') && <button type="button" className="btn btn-outline" onClick={() => cancel(r.id)}>Cancelar</button>}
+              {isAdmin && (r.status === 'done' || r.status === 'error') && !r.productValidated && (
+                <button type="button" className="btn btn-outline" title="Los agentes vuelven a trabajarlo y cargan el producto aunque una persona ya lo haya empezado a editar (queda un respaldo de cómo estaba)."
+                  onClick={async () => { if (window.confirm(`¿Forzar con los agentes "${r.productName}"? Pisan lo que haya cargado una persona (queda un respaldo).`)) { await AgenticService.enqueue([r.productId], true); onChange(); load(); } }}>
+                  Forzar con los agentes
+                </button>
+              )}
               <Link to={`/validation/${r.productId}`} className="btn btn-primary" style={{ textDecoration: 'none' }}>Abrir en el asistente ↗</Link>
             </div>
           </div>
