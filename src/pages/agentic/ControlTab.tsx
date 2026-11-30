@@ -3,6 +3,7 @@
  * Antes estaba todo en "En vivo"; ahora "En vivo" es solo los agentes trabajando.
  */
 import { EnginePanel } from './EnginePanel';
+import { CatalogPanel } from './CatalogPanel';
 import type { AgenticSummary } from '../../services/agentic.service';
 
 const hhmm = (d: string) => new Date(d).toLocaleTimeString('es-UY', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
@@ -37,6 +38,7 @@ export function ControlTab({ summary, onChange }: { summary: AgenticSummary | nu
           </p>
         </section>
       </div>
+      <CatalogPanel />
     </>
   );
 }
