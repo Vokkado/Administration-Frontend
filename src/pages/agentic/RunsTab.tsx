@@ -110,7 +110,10 @@ export function RunsTab({ onChange }: { onChange: () => void }) {
               </div>
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
-              {r.confidence && <span className={`av-pill av-pill-${r.confidence}`}>Nivel de confianza: {r.confidence}</span>}
+              {r.noInfo
+                ? <span className="av-pill av-pill-bajo" title="No se encontró la etiqueta: quedó marcado faltan fotos">Sin información · faltan fotos</span>
+                : r.confidence && <span className={`av-pill av-pill-${r.confidence}`}>Nivel de confianza: {r.confidence}</span>}
+              {r.isReference && <span className="av-pill av-pill-info">Para enriquecer</span>}
               {r.status === 'done' && <button type="button" className="btn btn-outline" onClick={() => setOpen(open === r.id ? null : r.id)}>{open === r.id ? 'Ocultar' : 'Ver qué hizo cada agente'}</button>}
               {isAdmin && (r.status === 'queued' || r.status === 'running') && <button type="button" className="btn btn-outline" onClick={() => cancel(r.id)}>Cancelar</button>}
               <Link to={`/validation/${r.productId}`} className="btn btn-primary" style={{ textDecoration: 'none' }}>Abrir en el asistente ↗</Link>

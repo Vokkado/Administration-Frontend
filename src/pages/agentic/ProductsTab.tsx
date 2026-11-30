@@ -4,12 +4,13 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AgenticService, type AgenticProduct } from '../../services/agentic.service';
+import { AgenticService, type AgenticProduct, type ProductScope } from '../../services/agentic.service';
 import { useRoles } from '../../hooks/useRoles';
 import { needsPhotosShort, needsPhotosText, skippedPhotosText } from '../../services/validation.service';
 
 const READY_TXT: Record<string, string> = { alto: 'Fuentes completas', medio: 'Fuentes parciales', bajo: 'Solo portada' };
-const readyText = (p: AgenticProduct) => (p.needsPhotos ? 'Faltan fotos' : READY_TXT[p.ready]);
+const readyText = (p: AgenticProduct) =>
+  p.needsPhotos ? 'Faltan fotos' : p.isReference ? (p.searched ? 'Fuentes buscadas' : 'Sin buscar') : READY_TXT[p.ready];
 const RUN_TXT: Record<string, string> = { queued: 'En cola', running: 'Trabajando', done: 'Listo', error: 'Con error', cancelled: 'Cancelado' };
 
 export function ProductsTab({ onQueued }: { onQueued: () => void }) {
@@ -17,6 +18,8 @@ export function ProductsTab({ onQueued }: { onQueued: () => void }) {
   const [search, setSearch] = useState('');
   // Mismo filtro que la lista del asistente.
   const [info, setInfo] = useState<'todos' | 'falta' | 'con'>('todos');
+  // Para validar (la cola del asistente, primero) o para enriquecer (los "de referencia": sin lista ni tabla).
+  const [scope, setScope] = useState<ProductScope>('validar');
   const [items, setItems] = useState<AgenticProduct[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);
@@ -30,14 +33,14 @@ export function ProductsTab({ onQueued }: { onQueued: () => void }) {
     setLoading(true);
     const id = ++reqId.current;
     try {
-      const r = await AgenticService.products(term, offset, info);
+      const r = await AgenticService.products(term, offset, info, scope);
       if (id !== reqId.current) return;
       setItems((prev) => (append ? [...prev, ...r.items] : r.items));
       setTotal(r.total);
     } catch (e: any) {
       setMsg({ kind: 'err', text: e?.response?.data?.message || 'No se pudo cargar la lista.' });
     } finally { setLoading(false); }
-  }, [info]);
+  }, [info, scope]);
 
   useEffect(() => { const t = setTimeout(() => load(search), 300); return () => clearTimeout(t); }, [search, load]);
 
@@ -46,7 +49,7 @@ export function ProductsTab({ onQueued }: { onQueued: () => void }) {
     setBusy(true);
     try {
       const r = await AgenticService.enqueue([...sel]);
-      setMsg({ kind: 'ok', text: `${r.queued} mandados a los agentes${r.skipped ? ` · ${r.skipped} ya estaban en la cola` : ''}.` });
+      setMsg({ kind: 'ok', text: `${r.queued} mandados a los agentes${r.skipped ? ` · ${r.skipped} ya estaban en la cola` : ''}.${scope === 'enriquecer' ? ' Van después de los que están para validar.' : ''}` });
       setSel(new Set());
       onQueued();
       await load(search);
@@ -57,8 +60,17 @@ export function ProductsTab({ onQueued }: { onQueued: () => void }) {
 
   return (
     <section className="av-panel" aria-label="Productos para validar">
+      <div className="av-seg" role="tablist" aria-label="Qué productos" style={{ marginBottom: 12 }}>
+        {([['validar', 'Para validar', 'La cola del asistente: tienen lista y tabla cargadas. Van primero.'],
+          ['enriquecer', 'Para enriquecer', 'Código, nombre y foto, sin lista ni tabla. Se buscan fotos y textos sin IA; los agentes leen y proponen; sin información se marca "faltan fotos".']] as const).map(([k, label, hint]) => (
+          <button key={k} type="button" role="tab" aria-selected={scope === k} className={`av-seg-btn${scope === k ? ' av-seg-on' : ''}`}
+            onClick={() => { if (scope !== k) { setScope(k); setSel(new Set()); setItems([]); } }}>
+            <b>{label}{scope === k ? ` · ${total.toLocaleString('es-UY')}` : ''}</b><span>{hint}</span>
+          </button>
+        ))}
+      </div>
       <div className="av-toolbar">
-        <h2 style={{ margin: 0 }}>Para validar · {total}</h2>
+        <h2 style={{ margin: 0 }}>{scope === 'validar' ? 'Para validar' : 'Para enriquecer'} · {total.toLocaleString('es-UY')}</h2>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
         <select className="av-input" style={{ minWidth: 0 }} value={info} aria-label="Filtrar por información" onChange={(e) => setInfo(e.target.value as 'todos' | 'falta' | 'con')}>
           <option value="todos">Todos</option>
@@ -74,12 +86,12 @@ export function ProductsTab({ onQueued }: { onQueued: () => void }) {
       {msg && <div className={`av-doubts ${msg.kind === 'err' ? 'av-bad' : ''}`} role="status" style={{ marginTop: 0, marginBottom: 12, background: msg.kind === 'ok' ? '#F0F7E6' : undefined, borderColor: msg.kind === 'ok' ? '#BBD39A' : undefined }}>{msg.text}</div>}
       {isAdmin && (
         <div className="av-bar">
-          <span><b>{sel.size} elegidos</b> <span className="av-muted">· los agentes no cambian datos del producto: dejan su propuesta para el asistente</span></span>
+          <span><b>{sel.size} elegidos</b> <span className="av-muted">· {scope === 'enriquecer' ? 'se buscan fotos y textos (sin IA); si no hay nada se marca "faltan fotos"; si hay, los agentes dejan su propuesta' : 'los agentes no cambian datos del producto: dejan su propuesta para el asistente'}</span></span>
           <button type="button" className="btn btn-primary" disabled={sel.size === 0 || busy} onClick={send}>{busy ? 'Mandando…' : 'Mandar a los agentes'}</button>
         </div>
       )}
       {items.length === 0 && loading && <div className="av-empty">Cargando…</div>}
-      {items.length === 0 && !loading && <div className="av-empty">No hay productos para validar{search ? ' con esa búsqueda' : ''}.</div>}
+      {items.length === 0 && !loading && <div className="av-empty">No hay productos {scope === 'validar' ? 'para validar' : 'para enriquecer'}{search ? ' con esa búsqueda' : ''}.</div>}
       {items.map((p) => {
         const open = p.runStatus === 'queued' || p.runStatus === 'running';
         return (
@@ -91,8 +103,9 @@ export function ProductsTab({ onQueued }: { onQueued: () => void }) {
             <div className="av-row-main">
               <div className="av-row-title">{p.name}</div>
               <div className="av-tags">
-                <span className={`av-tag ${p.hasList ? 'av-tag-ok' : 'av-tag-no'}`}>Lista</span>
-                <span className={`av-tag ${p.hasTable ? 'av-tag-ok' : 'av-tag-no'}`}>Tabla</span>
+                {!p.isReference && <span className={`av-tag ${p.hasList ? 'av-tag-ok' : 'av-tag-no'}`}>Lista</span>}
+                {!p.isReference && <span className={`av-tag ${p.hasTable ? 'av-tag-ok' : 'av-tag-no'}`}>Tabla</span>}
+                {p.isReference && <span className="av-tag">Para enriquecer</span>}
                 {p.enriched && <span className="av-tag">Enriquecido</span>}
                 {p.needsPhotos && <span className="av-tag av-tag-warn" title={`Esperando foto de ${needsPhotosText(p.needsPhotosParts)}.${p.needsPhotosNote ? ` Nota: ${p.needsPhotosNote}` : ''}`}>📷 Info insuficiente · {needsPhotosShort(p.needsPhotosParts)}</span>}
                 {!!p.skippedLabelPhotos?.length && <span className="av-tag av-tag-warn" title={`Quien lo cargó avisó que el envase no tiene ${skippedPhotosText(p.skippedLabelPhotos)}.`}>🚫 Sin {p.skippedLabelPhotos.map((s) => (s === 'nutritionFacts' ? 'tabla' : 'lista')).join(' ni ')} en el envase</span>}
