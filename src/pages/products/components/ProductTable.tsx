@@ -212,10 +212,11 @@ export function ProductTable({
           // Cargado por IA y sin validar: el puntaje es estimado (con los datos que leyó la IA). Como en la app:
           // el número con destellos azules arriba a la derecha; sin número todavía, solo los destellos.
           const byAi = !!product.aiGenerated && !product.inspected;
-          if (byAi && (product.score ?? null) === null && !(product.alcoholGraduation && product.alcoholGraduation > 0)) {
+          if (byAi && (product.score ?? null) === null && !(Number(product.alcoholGraduation ?? 0) >= 0.5)) {
             return <span className="badge-score badge-score-ai" title="Producto IA sin validar, todavía sin puntaje"><IoSparkles size={16} /></span>;
           }
-          if (product.alcoholGraduation && product.alcoholGraduation > 0) {
+          // Desde 0,5 % vol, como el backend: una cerveza "sin alcohol" de 0,3 % tiene puntaje.
+          if (Number(product.alcoholGraduation ?? 0) >= 0.5) {
             // Alcohol no se puntúa (no hay nivel de consumo libre de riesgo, OMS):
             // color fijo rojo, botella + graduación en vez del número.
             return (

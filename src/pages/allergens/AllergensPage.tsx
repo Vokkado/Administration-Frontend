@@ -79,7 +79,7 @@ export function AllergensPage() {
       const payload = {
         name: formData.name,
         restrictionIds: formData.restrictionIds || [],
-        ...(editingAllergen ? {} : { inspected: true }),
+        ...(editingAllergen ? {} : { isInspected: true }),
       };
 
       if (editingAllergen) {
