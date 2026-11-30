@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AgenticService, type RunDetail, type RunListItem, type RunStatus } from '../../services/agentic.service';
+import { ValidationService } from '../../services/validation.service';
 import { useRoles } from '../../hooks/useRoles';
 import { useVisiblePolling } from './LiveTab';
 import { usd } from './EnginePanel';
@@ -114,6 +115,17 @@ export function RunsTab({ onChange }: { onChange: () => void }) {
                 ? <span className="av-pill av-pill-bajo" title="No se encontró la etiqueta: quedó marcado faltan fotos">Sin información · faltan fotos</span>
                 : r.confidence && <span className={`av-pill av-pill-${r.confidence}`}>Nivel de confianza: {r.confidence}</span>}
               {r.isReference && <span className="av-pill av-pill-info">Para enriquecer</span>}
+              {r.suggestReject && (r.productRejected
+                ? <span className="av-pill av-pill-info">Rechazado</span>
+                : <span className="av-pill av-pill-bajo" title={r.suggestReject}>Sugiere rechazar</span>)}
+              {isAdmin && r.suggestReject && !r.productRejected && !r.productValidated && (
+                <button type="button" className="btn btn-outline" title="Lo rechaza de verdad (sale de la cola y de la app; se puede volver a la cola desde el asistente)."
+                  onClick={async () => { if (window.confirm(`¿Rechazar "${r.productName}"?
+
+Motivo de los agentes: ${r.suggestReject}`)) { await ValidationService.reject(r.productId, `Sugerido por Agentic Validator: ${r.suggestReject}`); onChange(); load(); } }}>
+                  Confirmar rechazo
+                </button>
+              )}
               {r.status === 'done' && <button type="button" className="btn btn-outline" onClick={() => setOpen(open === r.id ? null : r.id)}>{open === r.id ? 'Ocultar' : 'Ver qué hizo cada agente'}</button>}
               {isAdmin && (r.status === 'queued' || r.status === 'running') && <button type="button" className="btn btn-outline" onClick={() => cancel(r.id)}>Cancelar</button>}
               {isAdmin && (r.status === 'done' || r.status === 'error') && !r.productValidated && (
@@ -125,6 +137,9 @@ export function RunsTab({ onChange }: { onChange: () => void }) {
               <Link to={`/validation/${r.productId}`} className="btn btn-primary" style={{ textDecoration: 'none' }}>Abrir en el asistente ↗</Link>
             </div>
           </div>
+          {r.suggestReject && !r.productRejected && (
+            <div className="av-doubts"><b className="av-warn">Sugieren rechazarlo:</b> {r.suggestReject}</div>
+          )}
           {r.status === 'done' && (r.doubts?.length > 0 || r.errors?.length > 0) && (
             <div className="av-doubts">
               <b className="av-warn">Para mirar al validar</b>

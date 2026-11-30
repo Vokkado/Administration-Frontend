@@ -158,6 +158,8 @@ export interface ValidationProduct {
   rejectedAt?: string | null;
   rejectedReason?: string | null;
   rejectedByEmail?: string | null;
+  /** Agentic Validator: la última corrida sugiere rechazarlo (motivo). Lo confirma una persona. */
+  agentRejectSuggestion?: string | null;
   validatedAt?: string | null;
   validatedByEmail?: string | null;
 }
