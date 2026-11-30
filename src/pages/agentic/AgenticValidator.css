@@ -135,3 +135,49 @@
 .av-meter-warn span { background: #C98A06; }
 .av-meter-bad span { background: #B42318; }
 .av-tag-warn { background: #FEF3C7; color: #713F12; }
+
+/* ─── En vivo: solo los agentes (2026-11-30) ─── */
+@keyframes av-drift { from { background-position: 0 0, 9px 9px; } to { background-position: 36px 18px, 45px 27px; } }
+@keyframes av-ring { 0% { box-shadow: 0 0 0 0 rgba(91,136,6,.35); } 70% { box-shadow: 0 0 0 14px rgba(91,136,6,0); } 100% { box-shadow: 0 0 0 0 rgba(91,136,6,0); } }
+@keyframes av-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes av-dot-type { 0%, 80%, 100% { opacity: .25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-2px); } }
+@keyframes av-wire-flow { from { background-position: 0 0; } to { background-position: 24px 0; } }
+.av-live { position: relative; overflow: hidden; border-radius: 22px; border: 1px solid var(--av-border, #E8EBE8); background: #FBFCF7;
+  padding: 26px 26px 30px; margin-bottom: 16px; min-height: 420px; isolation: isolate; }
+.av-live-dots { position: absolute; inset: 0; z-index: -1; opacity: .55;
+  background-image: radial-gradient(#C9D8A8 1.4px, transparent 1.6px), radial-gradient(#E2EAC9 1.2px, transparent 1.4px);
+  background-size: 18px 18px, 18px 18px; background-position: 0 0, 9px 9px; }
+.av-live-on .av-live-dots { opacity: .8; animation: av-drift 6s linear infinite; }
+.av-live-palta { position: absolute; right: -18px; bottom: -30px; opacity: .22; z-index: -1; pointer-events: none; }
+.av-live-top { display: flex; align-items: center; gap: 14px; }
+.av-live-thumb { width: 64px; height: 64px; border-radius: 14px; object-fit: cover; background: #EEF2E8; flex: none; border: 1px solid #E2EAC9; }
+.av-live-product { font-size: 20px; font-weight: 700; color: var(--av-text, #22521D); line-height: 1.25; }
+.av-live-headline { margin: 18px 0 22px; font-size: 17px; color: #374151; min-height: 26px; }
+.av-live-on .av-live-headline { color: var(--color-primary, #5B8806); font-weight: 600; }
+.av-crew { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 18px 14px; }
+.av-agent { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; animation: av-in .5s ease-out both; }
+.av-avatar { width: 66px; height: 66px; border-radius: 50%; display: grid; place-items: center; font-size: 26px; background: #fff;
+  border: 2px dashed #B9C79A; transition: border-color .3s, background .3s; }
+.av-agent-done .av-avatar { border: 2px solid #8FAE5C; background: #F3F8E8; }
+.av-agent-run .av-avatar { border: 2px solid var(--color-primary, #5B8806); background: #EEF6DC; animation: av-ring 1.6s ease-out infinite, av-bob 2.4s ease-in-out infinite; }
+.av-agent-err .av-avatar { border: 2px solid #B42318; background: #FEF3F2; }
+.av-agent-wait .av-avatar { opacity: .7; }
+.av-agent-name { font-size: 15px; margin-top: 4px; }
+.av-agent-model { font-size: 11px; color: #6B7280; letter-spacing: .04em; }
+.av-bubble { position: relative; margin-top: 8px; background: #fff; border: 1px solid #DDE6C8; border-radius: 12px; padding: 8px 10px; font-size: 12.5px;
+  line-height: 1.4; color: #374151; max-width: 210px; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.av-bubble::before { content: ''; position: absolute; top: -6px; left: 50%; margin-left: -6px; width: 10px; height: 10px; background: #fff;
+  border-left: 1px solid #DDE6C8; border-top: 1px solid #DDE6C8; transform: rotate(45deg); }
+.av-agent-run .av-bubble { border-color: var(--color-primary, #5B8806); color: var(--av-text, #22521D); font-weight: 600; }
+.av-agent-err .av-bubble { border-color: #F4B5AE; color: #B42318; }
+.av-typing { display: inline-flex; gap: 3px; margin-left: 4px; vertical-align: middle; }
+.av-typing i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; animation: av-dot-type 1.2s infinite; }
+.av-typing i:nth-child(2) { animation-delay: .15s; } .av-typing i:nth-child(3) { animation-delay: .3s; }
+.av-wire { position: absolute; top: 33px; right: calc(50% + 40px); width: calc(100% - 66px); height: 3px; border-radius: 2px;
+  background: repeating-linear-gradient(90deg, #C9D3B4 0 4px, transparent 4px 10px); z-index: -1; }
+.av-wire-on { background: repeating-linear-gradient(90deg, var(--color-primary, #5B8806) 0 6px, transparent 6px 12px); animation: av-wire-flow 1s linear infinite; }
+@media (max-width: 700px) { .av-wire { display: none; } }
+.av-live-foot { margin: 22px 0 0; }
+@media (prefers-reduced-motion: reduce) {
+  .av-live-dots, .av-agent, .av-agent-run .av-avatar, .av-typing i, .av-wire-on { animation: none !important; }
+}

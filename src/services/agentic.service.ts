@@ -69,7 +69,8 @@ export const AgenticService = {
   summary: async () => data<AgenticSummary>(await apiService.get(`${BASE}/summary`)),
   products: async (search = '', offset = 0, info: 'todos' | 'falta' | 'con' = 'todos', scope: ProductScope = 'validar') =>
     data<{ items: AgenticProduct[]; total: number }>(await apiService.get(`${BASE}/products`, { params: { search: search || undefined, offset, limit: 30, info: info === 'todos' ? undefined : info, scope } })),
-  enqueue: async (productIds: string[]) => data<{ queued: number; skipped: number }>(await apiService.post(`${BASE}/queue`, { productIds })),
+  /** force = "Forzar con los agentes": cargan el producto aunque una persona ya lo haya empezado a editar. */
+  enqueue: async (productIds: string[], force = false) => data<{ queued: number; skipped: number }>(await apiService.post(`${BASE}/queue`, { productIds, force })),
   runs: async (status?: RunStatus) => data<RunListItem[]>(await apiService.get(`${BASE}/runs`, { params: { status } })),
   run: async (id: string) => data<RunDetail>(await apiService.get(`${BASE}/runs/${id}`)),
   cancel: async (id: string) => data<{ ok: boolean }>(await apiService.post(`${BASE}/runs/${id}/cancel`)),

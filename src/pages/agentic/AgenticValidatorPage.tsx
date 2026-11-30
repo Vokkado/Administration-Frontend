@@ -14,11 +14,13 @@ import { ProductsTab } from './ProductsTab';
 import { RunsTab } from './RunsTab';
 import { AgentsTab } from './AgentsTab';
 import { BenchTab } from './BenchTab';
+import { ControlTab } from './ControlTab';
 import type { AgenticSummary } from '../../services/agentic.service';
 import './AgenticValidator.css';
 
 const TABS = [
   { key: 'vivo', label: 'En vivo' },
+  { key: 'control', label: 'Control' },
   { key: 'productos', label: 'Productos' },
   { key: 'listos', label: 'Listos' },
   { key: 'agentes', label: 'Agentes' },
@@ -64,7 +66,8 @@ export function AgenticValidatorPage() {
           ))}
         </nav>
 
-        {tab === 'vivo' && <LiveTab summary={summary} onChange={refresh} />}
+        {tab === 'vivo' && <LiveTab summary={summary} />}
+        {tab === 'control' && <ControlTab summary={summary} onChange={refresh} />}
         {tab === 'productos' && <ProductsTab onQueued={refresh} />}
         {tab === 'listos' && <RunsTab onChange={refresh} />}
         {tab === 'agentes' && <AgentsTab />}
