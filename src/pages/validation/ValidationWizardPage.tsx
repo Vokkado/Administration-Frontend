@@ -57,10 +57,14 @@ const TABS: Array<{ key: Tab; label: string; photo: SourcePhotoKey }> = [
   { key: 'mas', label: 'Más datos', photo: 'ingredients' },
 ];
 const SOURCES = ['', 'pos', 'eldorado', 'disco', 'tiendainglesa', 'manual'];
+/** País donde se ELABORÓ ("Industria Argentina"). Lo lee el Lector de Agentic Validator (2026-11-30). */
+const ORIGIN_COUNTRIES: [string, string][] = [['', '— (no lo dice)'], ['UY', 'Uruguay'], ['AR', 'Argentina'], ['BR', 'Brasil'], ['PY', 'Paraguay'], ['CL', 'Chile'],
+  ['US', 'Estados Unidos'], ['MX', 'México'], ['ES', 'España'], ['IT', 'Italia'], ['FR', 'Francia'], ['DE', 'Alemania'], ['NL', 'Países Bajos'], ['BE', 'Bélgica'],
+  ['PT', 'Portugal'], ['GB', 'Reino Unido'], ['CN', 'China'], ['TH', 'Tailandia'], ['AU', 'Australia'], ['PE', 'Perú'], ['CO', 'Colombia']];
 
 type Meta = {
   name: string; brand: string; barcode: string; image: string; categoryId: string;
-  registrationName: string; registrationCode: string; legalName: string;
+  registrationName: string; registrationCode: string; legalName: string; originCountry: string;
   alcoholGraduation: string; source: string; servingSizeAmount: string; servingSizeUnit: string;
   isUltraProcessed: boolean; isFatAlert: boolean; isSaturatedFatAlert: boolean; isSugarAlert: boolean; isSodiumAlert: boolean;
   /** Sellos argentinos del envase (producto importado). arEnabled = el envase trae sellos argentinos. */
@@ -73,6 +77,7 @@ type CompanyIds = { manufacturer: string; distributor: string; importer: string 
 const toMeta = (p: ValidationDetail['product'], seals: ValidationDetail['seals'] = []): Meta => ({
   name: p.name ?? '', brand: p.brand ?? '', barcode: p.barcode ?? '', image: p.image ?? '', categoryId: p.categoryId ?? '',
   registrationName: p.registrationName ?? '', registrationCode: p.registrationCode ?? '', legalName: p.legalName ?? '',
+  originCountry: p.originCountry ?? '',
   alcoholGraduation: p.alcoholGraduation != null ? String(p.alcoholGraduation) : '', source: p.source ?? '',
   servingSizeAmount: p.servingSizeAmount != null ? String(p.servingSizeAmount) : '', servingSizeUnit: p.servingSizeUnit ?? '',
   isUltraProcessed: !!p.isUltraProcessed, isFatAlert: !!p.isFatAlert, isSaturatedFatAlert: !!p.isSaturatedFatAlert,
@@ -212,7 +217,7 @@ export function ValidationWizardPage() {
     await ValidationService.updateMeta(id, {
       name: meta.name, brand: meta.brand, barcode: meta.barcode, image: meta.image,
       categoryId: meta.categoryId || null, registrationName: meta.registrationName, registrationCode: meta.registrationCode,
-      legalName: meta.legalName, alcoholGraduation: meta.alcoholGraduation === '' ? null : Number(meta.alcoholGraduation),
+      legalName: meta.legalName, originCountry: meta.originCountry || null, alcoholGraduation: meta.alcoholGraduation === '' ? null : Number(meta.alcoholGraduation),
       source: meta.source || null, servingSizeAmount: meta.servingSizeAmount === '' ? null : Number(meta.servingSizeAmount.replace(',', '.')),
       servingSizeUnit: meta.servingSizeUnit || null, isUltraProcessed: meta.isUltraProcessed, isFatAlert: meta.isFatAlert,
       isSaturatedFatAlert: meta.isSaturatedFatAlert, isSugarAlert: meta.isSugarAlert, isSodiumAlert: meta.isSodiumAlert,
@@ -824,6 +829,13 @@ export function ValidationWizardPage() {
                     <label className="form-label" htmlFor="vw-source">Origen del dato</label>
                     <select id="vw-source" className="form-select" value={meta.source} onChange={(e) => set('source', e.target.value)}>
                       {SOURCES.map((s) => <option key={s} value={s}>{s || '—'}</option>)}
+                    </select>
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label" htmlFor="vw-origin">País de origen</label>
+                    <select id="vw-origin" className="form-select" value={meta.originCountry} onChange={(e) => set('originCountry', e.target.value)}>
+                      {(ORIGIN_COUNTRIES.some(([c]) => c === meta.originCountry) ? ORIGIN_COUNTRIES : [...ORIGIN_COUNTRIES, [meta.originCountry, meta.originCountry] as [string, string]])
+                        .map(([c, n]) => <option key={c} value={c}>{n}</option>)}
                     </select>
                   </div>
                   <div className="form-group">
