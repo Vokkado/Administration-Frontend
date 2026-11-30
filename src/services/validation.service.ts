@@ -131,6 +131,8 @@ export interface ValidationProduct {
   isInspected?: boolean;
   categoryId: string | null; registrationName: string | null; registrationCode: string | null;
   legalName: string | null; alcoholGraduation: number | null; source: string | null;
+  /** País donde se elaboró (ISO de 2 letras), lo lee el Lector de Agentic Validator. */
+  originCountry?: string | null;
   isUltraProcessed: boolean | null;
   isFatAlert: boolean | null; isSaturatedFatAlert: boolean | null; isSugarAlert: boolean | null; isSodiumAlert: boolean | null;
   /** Sellos frontales de otros países que trae el envase (hoy AR). Los de UY son los is_*_alert. */
