@@ -4,6 +4,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { apiService } from '../../../services/api.service';
 import { ProductsService, type ProductSortBy } from '../../../services/products.service';
+import { ValidationService } from '../../../services/validation.service';
 import type { DataTableSort } from '../../../components/ui/DataTable';
 import { usePaginatedList } from '../../../hooks/usePaginatedList';
 import type { PaginatedFetchParams } from '../../../hooks/usePaginatedList';
@@ -174,7 +175,10 @@ export function useProducts() {
   };
 
   const validateProduct = async (id: string, inspectedValue: boolean) => {
-    await apiService.put(`/products/${id}`, { isInspected: inspectedValue });
+    // Validar pasa por la misma aprobación que el asistente (2026-11-29): exige el tipo de producto, confirma vínculos y
+    // tags, da los puntos y avisa a quien lo cargó. Antes un PUT {isInspected} se salteaba todo eso.
+    if (inspectedValue) await ValidationService.approve(id);
+    else await apiService.put(`/products/${id}`, { isInspected: false });
     await refetch();
   };
 

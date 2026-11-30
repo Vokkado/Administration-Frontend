@@ -50,7 +50,7 @@ function getScoreColor(score: number | null): string {
 
 /** Filled circular score badge */
 function ScoreCircle({ score, alcoholGraduation }: { score: number | null; alcoholGraduation?: number | null }) {
-  if (alcoholGraduation && alcoholGraduation > 0) {
+  if (Number(alcoholGraduation ?? 0) >= 0.5) {
     // Alcohol no se puntúa (no hay nivel de consumo libre de riesgo, OMS):
     // color fijo rojo, botella + graduación en vez del número.
     return (
