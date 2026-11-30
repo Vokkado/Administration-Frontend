@@ -51,6 +51,8 @@ export interface RunListItem {
   isReference?: boolean; noInfo?: boolean;
   /** Los agentes sugieren rechazarlo (lo confirma una persona) y por qué. */
   suggestReject?: string | null; productRejected?: boolean;
+  /** "Listo para validar": todo coincide (Revisor alto, dos lecturas de acuerdo, nada que pedir). Si no, por qué. */
+  ready?: boolean | null; readyWhy?: string[] | null;
 }
 export interface RunStep {
   step: string; model: string | null; status: string; summary: string | null; output: any; ms: number | null;

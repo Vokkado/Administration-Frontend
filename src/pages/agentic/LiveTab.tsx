@@ -9,12 +9,13 @@ import { AgenticService, type AgenticSummary, type RunDetail } from '../../servi
 import { Palta } from './Palta';
 
 type NodeState = 'done' | 'run' | 'wait' | 'err';
-const ICON: Record<string, string> = { fuentes: '📦', buscador: '🌐', lector: '👁', cruce: '⇄', vinculador: '🧩', revisor: '✓' };
+const ICON: Record<string, string> = { fuentes: '📦', buscador: '🌐', lector: '👁', segundo: '🔍', cruce: '⇄', vinculador: '🧩', revisor: '✓' };
 /** Lo que dice cada agente mientras trabaja. */
 const DOING: Record<string, string> = {
   fuentes: 'Juntando las fotos y textos de la etiqueta',
   buscador: 'Buscando la etiqueta en internet',
   lector: 'Leyendo la etiqueta renglón por renglón',
+  segundo: 'Leyendo de nuevo tabla, alérgenos y octógonos para confirmar',
   cruce: 'Cruzando con el catálogo',
   vinculador: 'Eligiendo cada ingrediente y cargando el producto',
   revisor: 'Revisando todo de cero',

@@ -30,14 +30,22 @@ export function BenchTab() {
   const tabOk = sum((r) => r.tabla?.correctas), tabTot = sum((r) => r.tabla?.validadas);
   const count = (f: (r: any) => boolean) => `${res.filter(f).length}/${res.length}`;
   const withName = res.filter((r) => r.nombre);
+  // Medición justa (30/11): orden por alineación y variantes equivalentes (mismo veredicto).
+  const ordOk = sum((r) => r.ingredientes.enOrdenEquiv ?? r.ingredientes.enPosicion);
+  const perfect = (r: any) => (r.ingredientes.enOrdenEquiv ?? r.ingredientes.enPosicion) === r.ingredientes.validados && r.ingredientes.propuestos === r.ingredientes.validados
+    && r.tabla?.correctas === r.tabla?.validadas && r.alergenos?.ok && r.porcion?.ok && r.octogonos?.ok;
+  const listos = res.filter((r) => r.listo === true);
   const cards = [
     { label: 'Encontró la etiqueta', value: pct(res.length, all.length), hint: `${res.length} de ${all.length} productos` },
-    { label: 'Ingredientes en su lugar', value: pct(ingOk, ingTot), hint: `${ingOk} de ${ingTot}` },
+    { label: 'Ingredientes en orden', value: pct(ordOk, ingTot), hint: `${ordOk} de ${ingTot} (un ingrediente de más o de menos no corre el resto)` },
+    { label: 'Ingredientes en su lugar exacto', value: pct(ingOk, ingTot), hint: `${ingOk} de ${ingTot}` },
     { label: 'Ingredientes correctos', value: pct(ingSet, ingTot), hint: `${ingSet} de ${ingTot}, en cualquier lugar` },
     { label: 'Filas de la tabla', value: pct(tabOk, tabTot), hint: `${tabOk} de ${tabTot}` },
     { label: 'Alérgenos', value: count((r) => r.alergenos?.ok), hint: 'productos con alérgenos exactos' },
     { label: 'Porción', value: count((r) => r.porcion?.ok), hint: 'productos' },
     { label: 'Octógonos', value: count((r) => r.octogonos?.ok), hint: 'productos' },
+    { label: 'Productos perfectos', value: pct(res.filter(perfect).length, res.length), hint: 'ingredientes, tabla, alérgenos, porción y octógonos' },
+    ...(listos.length ? [{ label: 'Cuando dice "Listo"', value: pct(listos.filter(perfect).length, listos.length), hint: `${listos.filter(perfect).length} de ${listos.length} perfectos (meta 95–98 %)` }] : []),
     ...(withName.length ? [{ label: 'Nombre', value: `${withName.filter((r) => r.nombre.ok).length}/${withName.length}`, hint: 'igual al validado' }] : []),
   ];
 
