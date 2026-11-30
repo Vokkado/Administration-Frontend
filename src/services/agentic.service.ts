@@ -62,6 +62,10 @@ export interface AgentCard {
 }
 export interface BenchRun { id: string; name: string; fichas: Record<string, number | null>; results: any[]; notes: string | null; createdAt: string }
 
+export interface DupVariant { id: string; name: string; ingredient: string; validated: boolean; uses: number }
+export interface DupPlan { key: string; keep: DupVariant; merge: DupVariant[]; skip?: string }
+export interface CatalogChange { id: string; kind: string; title: string; reason: string | null; result: any; appliedAt: string; revertedAt: string | null }
+
 const BASE = '/admin/agentic';
 const data = <T,>(r: any): T => r.data as T;
 
@@ -80,5 +84,10 @@ export const AgenticService = {
     data<AgenticBudget & { worker: WorkerState }>(await apiService.put(`${BASE}/settings`, body)),
   startWorker: async () => data<WorkerState>(await apiService.post(`${BASE}/worker/start`, {})),
   stopWorker: async () => data<WorkerState>(await apiService.post(`${BASE}/worker/stop`, {})),
+  // Catalogador: duplicados, unificar (con registro) y deshacer.
+  duplicates: async () => data<DupPlan[]>(await apiService.get(`${BASE}/catalog/duplicates`)),
+  mergeDuplicates: async () => data<{ unificados: number }>(await apiService.post(`${BASE}/catalog/merge-duplicates`, {})),
+  catalogChanges: async () => data<CatalogChange[]>(await apiService.get(`${BASE}/catalog/changes`)),
+  revertChange: async (id: string) => data<{ ok: boolean; productos: number }>(await apiService.post(`${BASE}/catalog/changes/${id}/revert`, {})),
   bench: async () => data<BenchRun[]>(await apiService.get(`${BASE}/bench`)),
 };
