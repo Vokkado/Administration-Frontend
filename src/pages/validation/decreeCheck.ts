@@ -147,6 +147,16 @@ export function checkDecree(input: {
   // "aceite de girasol", "lecitina de girasol" no son la semilla (no aportan grasa propia de fruto seco).
   const nutsSeeds = ings.some((i) => NUTS_SEEDS.test(i) && !/aceite|grasa|lecitina/.test(i));
   const toPrepare = TO_PREPARE.test(norm(input.productName ?? ''));
+  // PEOR CASO (2026-12-01, Toblerone): un ingrediente pesa como mucho lo que el anterior (el 2.º ≤ 50 %, el 3.º ≤ 33 %…),
+  // o el % que declara la etiqueta. Si aun descontando todo lo que podría aportar la leche en polvo o los frutos secos el
+  // valor sigue pasando el límite, corresponde seguro ("exceso"), no "probable".
+  const maxShare = (re: RegExp, exclude?: RegExp) => ings.reduce((sum, ing, i) => {
+    if (!re.test(ing) || (exclude && exclude.test(ing))) return sum;
+    const pct = ing.match(/(\d+(?:[.,]\d+)?)\s*%/);
+    return sum + (pct ? Number(pct[1].replace(',', '.')) : 100 / (i + 1)) / 100;
+  }, 0);
+  const powderShare = powderMilk ? Math.min(1, maxShare(POWDER_MILK)) : 0;
+  const nutsShare = nutsSeeds ? Math.min(1, maxShare(NUTS_SEEDS, /aceite|grasa|lecitina/)) : 0;
 
   const findings: DecreeFinding[] = [];
 
@@ -189,7 +199,10 @@ export function checkDecree(input: {
       const j = judge(net, limit);
       const rawOver = sugars > limit;
       let status = j.status;
-      if (status === 'exceso' && uncertainDiscount) status = 'probable';
+      // Peor caso de la leche en polvo (52 g de lactosa por 100 g, la descremada): si aun así pasa, corresponde.
+      const worst = Math.max(0, net - powderShare * 100 * 0.52);
+      const sureOver = !fruit && powderMilk && judge(worst, limit).status === 'exceso';
+      if (status === 'exceso' && uncertainDiscount && !sureOver) status = 'probable';
       if (status === 'ok' && rawOver && (fluidMilk || uncertainDiscount)) status = 'probable';
       findings.push({
         key: 'isSugarAlert', label: 'Exceso azúcares', status,
@@ -225,7 +238,9 @@ export function checkDecree(input: {
       if (v == null) { findings.push(unknown(key, label, 'Tiene grasas agregadas pero la tabla no trae ese valor.')); continue; }
       const j = judge(v, limit);
       let status = j.status;
-      if (status === 'exceso' && nutsSeeds) status = 'probable';
+      // Peor caso de los frutos secos/semillas (76 % de grasa y 16 % de saturadas, la macadamia y la castaña de Brasil).
+      const nutsMax = nutsShare * 100 * (key === 'isFatAlert' ? 0.76 : 0.16);
+      if (status === 'exceso' && nutsSeeds && judge(v - nutsMax, limit).status !== 'exceso') status = 'probable';
       findings.push({
         key, label, status,
         detail: `${fmt(v)} g/${base} ${j.sign} ${limit} g.${nutsSeeds && v > limit ? ' Lleva frutos secos o semillas: su grasa NO cuenta (se descuenta con la tabla USDA), así que puede no corresponder.' : ''}${j.edge ? EDGE_TXT : ''}`,
