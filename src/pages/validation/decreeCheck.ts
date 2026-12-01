@@ -144,7 +144,8 @@ export function checkDecree(input: {
   const fluidMilk = has(FLUID_MILK);
   const powderMilk = has(POWDER_MILK);
   const fruit = has(FRUIT);
-  const nutsSeeds = has(NUTS_SEEDS);
+  // "aceite de girasol", "lecitina de girasol" no son la semilla (no aportan grasa propia de fruto seco).
+  const nutsSeeds = ings.some((i) => NUTS_SEEDS.test(i) && !/aceite|grasa|lecitina/.test(i));
   const toPrepare = TO_PREPARE.test(norm(input.productName ?? ''));
 
   const findings: DecreeFinding[] = [];
