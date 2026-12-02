@@ -202,10 +202,6 @@
 .av-net-hub-dim { fill: #D3DCC2; }
 .av-net-hub-on { fill: #9CC24F; }
 .av-net-hub-flow { fill: #7DB51C; animation: av-hub-glow 1.2s ease-in-out infinite; filter: drop-shadow(0 0 4px rgba(125,181,28,.8)); }
-.av-net-box { fill: rgba(255,255,255,.55); stroke: #E2EAC9; stroke-width: 1; transition: stroke .4s, fill .4s; }
-.av-net-box-done { stroke: #CFE0A8; }
-.av-net-box-run { stroke: #9CC24F; fill: rgba(238,246,220,.6); }
-.av-net-box-skip { fill: rgba(255,255,255,.3); stroke-dasharray: 4 4; }
 @media (prefers-reduced-motion: reduce) { .av-net-hub-flow { animation: none; } }
 /* Latido de "en vivo" (arriba a la derecha de En vivo). */
 @keyframes av-beat { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.6); opacity: .45; } }
@@ -238,6 +234,22 @@
 .av-net-idle .av-neuron-model { color: #BEC5B4; }
 .av-net-idle .av-net-edge { stroke: #DCE2D2 !important; stroke-width: 1 !important; stroke-dasharray: none !important; animation: none !important; opacity: 1; }
 .av-net-idle .av-net-hub { fill: #D3DAC8 !important; animation: none !important; filter: none !important; }
-.av-net-idle .av-net-box { fill: rgba(255,255,255,.35) !important; stroke: #E1E6D8 !important; stroke-dasharray: none !important; }
 .av-net-idle .av-net-title { fill: #AEB6A3; }
-.av-net-canvas .av-neuron-core, .av-net-edge, .av-net-hub, .av-net-box { transition: all .5s ease; }
+.av-net-canvas .av-neuron-core, .av-net-edge, .av-net-hub { transition: all .5s ease; }
+
+/* Título con un brillo que pasa (más rápido cuando trabajan). */
+@keyframes av-shine-move { from { background-position: 160% 0, 0 0; } to { background-position: -60% 0, 0 0; } }
+.av-shine { --c: var(--color-primary-dark, #22521D); color: transparent; -webkit-background-clip: text; background-clip: text;
+  background-image: linear-gradient(100deg, transparent 38%, rgba(255,255,255,.9) 50%, transparent 62%), linear-gradient(var(--c), var(--c));
+  background-size: 260% 100%, 100% 100%; background-repeat: no-repeat; animation: av-shine-move 6s ease-in-out infinite; }
+.av-shine-green { --c: var(--color-primary, #5B8806); }
+.av-top-live .av-shine { animation-duration: 2.2s; }
+/* Puntito a la izquierda de En vivo: vacío si están quietos; se llena y se vacía cuando trabajan. */
+@keyframes av-fill { 0%, 100% { transform: scale(0); } 50% { transform: scale(1); } }
+.av-tab-dot { position: relative; width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid #AEB8A0; flex: none; }
+.av-tab-dot::after { content: ''; position: absolute; inset: 1.5px; border-radius: 50%; background: var(--color-primary, #5B8806); transform: scale(0); }
+.av-tab-dot-on { border-color: var(--color-primary, #5B8806); }
+.av-tab-dot-on::after { animation: av-fill 1.6s ease-in-out infinite; }
+.av-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.av-live-thumb-off { filter: grayscale(1); opacity: .55; }
+@media (prefers-reduced-motion: reduce) { .av-shine { animation: none; } .av-tab-dot-on::after { animation: none; transform: scale(1); } }
