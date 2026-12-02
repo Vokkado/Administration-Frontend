@@ -217,3 +217,14 @@
 .av-net-box-run { stroke: #9CC24F; fill: rgba(238,246,220,.6); }
 .av-net-box-skip { fill: rgba(255,255,255,.3); stroke-dasharray: 4 4; }
 @media (prefers-reduced-motion: reduce) { .av-net-hub-flow { animation: none; } }
+/* Latido de "en vivo" (arriba a la derecha de En vivo). */
+@keyframes av-beat { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.6); opacity: .45; } }
+.av-live-beat { display: inline-flex; align-items: center; gap: 7px; flex: none; align-self: flex-start; font-size: 12px; color: #6B7280;
+  background: rgba(255,255,255,.85); border: 1px solid #E2EAC9; border-radius: 999px; padding: 5px 11px; white-space: nowrap; }
+.av-live-beat i { width: 8px; height: 8px; border-radius: 50%; background: #B9C79A; }
+.av-live-beat-on { color: #4E7A0A; border-color: #9CC24F; }
+.av-live-beat-on i { background: #7DB51C; animation: av-beat 1.4s ease-in-out infinite; }
+.av-live-beat-off { color: #B42318; border-color: #F4B5AE; }
+.av-live-beat-off i { background: #B42318; }
+@media (max-width: 640px) { .av-live-top { flex-wrap: wrap; } .av-live-beat { order: 3; } }
+@media (prefers-reduced-motion: reduce) { .av-live-beat-on i { animation: none; } }

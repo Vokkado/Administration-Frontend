@@ -1,69 +1,79 @@
 /**
- * Red de agentes (2026-12-01): cada agente es una neurona y cada paso una capa. Mientras trabajan, los impulsos viajan
- * por las conexiones hacia la capa que está pensando; lo hecho queda encendido; lo que no hizo falta queda apagado.
- * La topología es la del motor (AgenticApiEngine.runOne): lectores, segunda lectura y revisores son especialistas.
- * Corridas viejas (un solo Lector o Revisor) se ven igual: los tres especialistas de ese paso se encienden juntos.
+ * Red de agentes (2026-12-01, actualizada 02/12): cada agente es una neurona y cada paso una capa. Mientras trabajan,
+ * los impulsos viajan hacia la capa que está pensando; lo hecho queda encendido; lo que no hizo falta, apagado.
+ * La red se arma con los agentes que de verdad corrieron en ESA corrida: con un Lector y un Revisor (el motor de
+ * producción) o con especialistas (ingredientes, tabla, frente) si los hubo; el Juez solo si corrió.
+ * Los datos vienen de /admin/agentic/live (liviano: sin lo que leyó cada agente).
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { IconType } from 'react-icons';
 import {
   LuDatabase, LuGlobe, LuListChecks, LuTable2, LuScanEye, LuRepeat, LuScale, LuGitMerge, LuLink2, LuGavel,
-  LuShieldCheck, LuWrench, LuBadgeCheck, LuEye,
+  LuShieldCheck, LuWrench, LuBadgeCheck, LuEye, LuScanText,
 } from 'react-icons/lu';
-import type { RunDetail, RunStep } from '../../services/agentic.service';
+import type { LiveRun, LiveStep } from '../../services/agentic.service';
 
 export type NodeState = 'done' | 'run' | 'wait' | 'err' | 'skip';
 type EdgeKind = 'dim' | 'on' | 'flow';
 interface NetNode { id: string; step: string; label: string; model: string; icon: IconType; part?: 'ingredientes' | 'tabla' | 'frente' }
-interface Layer { title: string; nodes: NetNode[] }
+export interface Layer { title: string; nodes: NetNode[] }
 
-export const LAYERS: Layer[] = [
-  { title: 'Fuentes', nodes: [
-    { id: 'fuentes', step: 'fuentes', label: 'Fotos y textos', model: 'código', icon: LuDatabase },
-    { id: 'buscador', step: 'buscador', label: 'Buscador web', model: 'sonnet', icon: LuGlobe },
-  ] },
-  { title: 'Lectores', nodes: [
-    { id: 'l-ing', step: 'lector', label: 'Ingredientes', model: 'sonnet', icon: LuListChecks, part: 'ingredientes' },
-    { id: 'l-tab', step: 'lector', label: 'Tabla', model: 'sonnet', icon: LuTable2, part: 'tabla' },
-    { id: 'l-fre', step: 'lector', label: 'Frente', model: 'sonnet', icon: LuScanEye, part: 'frente' },
-  ] },
-  { title: 'Segunda lectura', nodes: [
-    { id: 's-ing', step: 'segundo', label: 'Ingredientes', model: 'sonnet', icon: LuRepeat },
-    { id: 's-tab', step: 'segundo', label: 'Tabla', model: 'sonnet', icon: LuRepeat },
-    { id: 's-des', step: 'segundo', label: 'Desempate', model: 'sonnet', icon: LuScale },
-  ] },
-  { title: 'Cruce', nodes: [{ id: 'cruce', step: 'cruce', label: 'Catálogo y decreto', model: 'código', icon: LuGitMerge }] },
-  { title: 'Vinculador', nodes: [{ id: 'vin', step: 'vinculador', label: 'De a 4, en paralelo', model: 'sonnet', icon: LuLink2 }] },
-  { title: 'Juez', nodes: [{ id: 'juez', step: 'juez', label: 'Variante fiel', model: 'haiku', icon: LuGavel }] },
-  { title: 'Revisores', nodes: [
-    { id: 'r-ing', step: 'revisor', label: 'Ingredientes', model: 'sonnet', icon: LuShieldCheck },
-    { id: 'r-tab', step: 'revisor', label: 'Tabla', model: 'sonnet', icon: LuShieldCheck },
-    { id: 'r-fre', step: 'revisor', label: 'Frente', model: 'sonnet', icon: LuShieldCheck },
-  ] },
-  { title: 'Corrector', nodes: [{ id: 'corr', step: 'corrector', label: 'Arregla lo marcado', model: 'sonnet', icon: LuWrench }] },
-  { title: 'Segunda mirada', nodes: [
-    { id: 'r2-ing', step: 'revisor2', label: 'Ingredientes', model: 'sonnet', icon: LuEye },
-    { id: 'r2-tab', step: 'revisor2', label: 'Tabla', model: 'sonnet', icon: LuEye },
-    { id: 'r2-fre', step: 'revisor2', label: 'Frente', model: 'sonnet', icon: LuEye },
-  ] },
-  { title: 'Resultado', nodes: [{ id: 'out', step: '__out', label: 'Propuesta', model: 'para validar', icon: LuBadgeCheck }] },
-];
+/** ¿Esta corrida usó especialistas? (el Lector guardó lo de cada uno). */
+export const usedSpecialists = (run: LiveRun | null) => !!run?.steps.find((s) => s.step === 'lector')?.parts;
+
+/** Las capas de la red para una corrida (con los agentes que de verdad corrieron). */
+export function layersFor(run: LiveRun | null): Layer[] {
+  const sp = usedSpecialists(run);
+  const juez = !!run?.steps.some((s) => s.step === 'juez');
+  const trio = (prefix: string, step: string, icon: IconType): NetNode[] => [
+    { id: `${prefix}-ing`, step, label: 'Ingredientes', model: 'sonnet', icon },
+    { id: `${prefix}-tab`, step, label: 'Tabla', model: 'sonnet', icon },
+    { id: `${prefix}-fre`, step, label: 'Frente', model: 'sonnet', icon },
+  ];
+  const layers: (Layer | null)[] = [
+    { title: 'Fuentes', nodes: [
+      { id: 'fuentes', step: 'fuentes', label: 'Fotos y textos', model: 'código', icon: LuDatabase },
+      { id: 'buscador', step: 'buscador', label: 'Buscador web', model: 'sonnet', icon: LuGlobe },
+    ] },
+    sp ? { title: 'Lectores', nodes: [
+      { id: 'l-ing', step: 'lector', label: 'Ingredientes', model: 'sonnet', icon: LuListChecks, part: 'ingredientes' },
+      { id: 'l-tab', step: 'lector', label: 'Tabla', model: 'sonnet', icon: LuTable2, part: 'tabla' },
+      { id: 'l-fre', step: 'lector', label: 'Frente', model: 'sonnet', icon: LuScanEye, part: 'frente' },
+    ] } : { title: 'Lector', nodes: [{ id: 'lector', step: 'lector', label: 'Lee la etiqueta', model: 'sonnet', icon: LuScanText }] },
+    { title: 'Segunda lectura', nodes: sp
+      ? [{ id: 's-ing', step: 'segundo', label: 'Ingredientes', model: 'sonnet', icon: LuRepeat }, { id: 's-tab', step: 'segundo', label: 'Tabla', model: 'sonnet', icon: LuRepeat }, { id: 's-des', step: 'segundo', label: 'Desempate', model: 'sonnet', icon: LuScale }]
+      : [{ id: 's-rel', step: 'segundo', label: 'Relee de cero', model: 'sonnet', icon: LuRepeat }, { id: 's-des', step: 'segundo', label: 'Desempate', model: 'sonnet', icon: LuScale }] },
+    { title: 'Cruce', nodes: [{ id: 'cruce', step: 'cruce', label: 'Catálogo y decreto', model: 'código', icon: LuGitMerge }] },
+    { title: 'Vinculador', nodes: [{ id: 'vin', step: 'vinculador', label: sp ? 'De a 4, en paralelo' : 'Elige y carga', model: 'sonnet', icon: LuLink2 }] },
+    juez ? { title: 'Juez', nodes: [{ id: 'juez', step: 'juez', label: 'Variante fiel', model: 'haiku', icon: LuGavel }] } : null,
+    sp ? { title: 'Revisores', nodes: trio('r', 'revisor', LuShieldCheck) }
+      : { title: 'Revisor', nodes: [{ id: 'rev', step: 'revisor', label: 'Revisa todo', model: 'sonnet', icon: LuShieldCheck }] },
+    { title: 'Corrector', nodes: [{ id: 'corr', step: 'corrector', label: 'Arregla lo marcado', model: 'sonnet', icon: LuWrench }] },
+    sp ? { title: 'Segunda mirada', nodes: trio('r2', 'revisor2', LuEye) }
+      : { title: 'Segunda mirada', nodes: [{ id: 'rev2', step: 'revisor2', label: 'Revisa lo corregido', model: 'sonnet', icon: LuEye }] },
+    { title: 'Resultado', nodes: [{ id: 'out', step: '__out', label: 'Propuesta', model: 'para validar', icon: LuBadgeCheck }] },
+  ];
+  return layers.filter((l): l is Layer => !!l);
+}
 
 /** Lo que dice cada paso mientras trabaja. */
-export const DOING: Record<string, string> = {
-  fuentes: 'Juntando las fotos y los textos de la etiqueta',
-  buscador: 'Buscando la etiqueta en internet',
-  lector: 'Tres lectores leen a la vez: ingredientes, tabla y frente',
-  segundo: 'Leyendo otra vez de cero para confirmar',
-  cruce: 'Cruzando con el catálogo, el decreto y los controles',
-  vinculador: 'Eligiendo la variante del catálogo de cada ingrediente',
-  juez: 'Mirando que cada variante diga lo mismo que la etiqueta',
-  revisor: 'Tres revisores revisan todo de cero',
-  corrector: 'Arreglando lo que marcaron los revisores',
-  revisor2: 'Segunda mirada a la propuesta corregida',
-};
+export function doingText(step: string, specialists: boolean): string {
+  const t: Record<string, string> = {
+    fuentes: 'Juntando las fotos y los textos de la etiqueta',
+    buscador: 'Buscando la etiqueta en internet',
+    lector: specialists ? 'Tres lectores leen a la vez: ingredientes, tabla y frente' : 'Leyendo la etiqueta renglón por renglón',
+    segundo: 'Leyendo otra vez de cero para confirmar',
+    cruce: 'Cruzando con el catálogo, el decreto y los controles',
+    vinculador: 'Eligiendo la variante del catálogo de cada ingrediente',
+    juez: 'Mirando que cada variante diga lo mismo que la etiqueta',
+    revisor: specialists ? 'Tres revisores revisan todo de cero' : 'Revisando todo de cero, con las fotos',
+    corrector: 'Arreglando lo que marcó el Revisor',
+    revisor2: 'Segunda mirada a la propuesta corregida',
+  };
+  return t[step] ?? 'Trabajando';
+}
 
-export function stepState(run: RunDetail | null, step: string): NodeState {
+export function stepState(run: LiveRun | null, step: string): NodeState {
   if (!run) return 'wait';
   const live = run.status === 'running';
   if (step === '__out') return run.status === 'done' ? 'done' : run.status === 'error' ? 'err' : 'wait';
@@ -75,14 +85,14 @@ export function stepState(run: RunDetail | null, step: string): NodeState {
   return live ? 'wait' : 'skip';
 }
 
-const STEP_ORDER = [...new Set(LAYERS.flatMap((l) => l.nodes.map((n) => n.step)))];
 /** Estado de cada paso. Entre un paso y otro (guardar, armar el informe) ninguno figura trabajando: se enciende el
  *  próximo que espera, para que la red no se quede quieta en plena corrida. */
-export function networkStates(run: RunDetail | null): Record<string, NodeState> {
+export function networkStates(run: LiveRun | null, layers: Layer[] = layersFor(run)): Record<string, NodeState> {
+  const order = [...new Set(layers.flatMap((l) => l.nodes.map((n) => n.step)))];
   const m: Record<string, NodeState> = {};
-  for (const s of STEP_ORDER) m[s] = stepState(run, s);
-  if (run?.status === 'running' && !STEP_ORDER.some((s) => m[s] === 'run')) {
-    const next = STEP_ORDER.find((s) => s !== '__out' && m[s] === 'wait');
+  for (const s of order) m[s] = stepState(run, s);
+  if (run?.status === 'running' && !order.some((s) => m[s] === 'run')) {
+    const next = order.find((s) => s !== '__out' && m[s] === 'wait');
     if (next) m[next] = 'run';
   }
   return m;
@@ -103,28 +113,35 @@ function useWidth<T extends HTMLElement>() {
 const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const NODE = 46;
 
-/** Resumen corto de un especialista del Lector (sale de lo que guardó el paso). */
-function partSummary(step: RunStep | undefined, part: NetNode['part']): string | null {
-  const p = step?.output?.porLector?.[part ?? ''];
-  if (!p) return null;
-  if (part === 'ingredientes') return `${p.ingredients?.length ?? 0} ingredientes${p.allergenStatement ? ' · alérgenos leídos' : ''}`;
-  if (part === 'tabla') return `${p.nutrition?.rows?.length ?? 0} filas de la tabla`;
-  return p.productName ? `Leyó «${p.productName}»` : 'Sin nombre en el frente';
+/** Resumen corto de un especialista del Lector. */
+function partSummary(step: LiveStep | undefined, part: NetNode['part']): string | null {
+  const p = step?.parts;
+  if (!p || !part) return null;
+  if (part === 'ingredientes') return `${p.ingredientes} ingredientes`;
+  if (part === 'tabla') return `${p.filas} filas de la tabla`;
+  return p.nombre ? `Leyó «${p.nombre}»` : 'Sin nombre en el frente';
 }
 
-export function AgentNetwork({ run }: { run: RunDetail | null }) {
+export const secs = (ms: number) => (ms < 60_000 ? `${Math.max(0, Math.round(ms / 1000))} s` : `${Math.floor(ms / 60_000)} min ${Math.round((ms % 60_000) / 1000)} s`);
+
+/** `now`: hora del servidor (ms), corregida; la manda LiveTab y avanza cada segundo mientras trabajan. */
+export function AgentNetwork({ run, now }: { run: LiveRun | null; now: number }) {
   const [wrap, width] = useWidth<HTMLDivElement>();
   const [selected, setSelected] = useState<string | null>(null);
   const motion = !reducedMotion();
-  // En columnas solo si entran los títulos de las 10 capas; si no, en filas.
+  // En columnas solo si entran los títulos de las capas; si no, en filas.
   const horizontal = width >= 1000;
+  const sp = usedSpecialists(run);
+  const hasJuez = !!run?.steps.some((s) => s.step === 'juez');
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const LAYERS = useMemo(() => layersFor(run), [sp, hasJuez]);
 
   const states = useMemo(() => {
-    const byStep = networkStates(run);
+    const byStep = networkStates(run, LAYERS);
     const m: Record<string, NodeState> = {};
     for (const l of LAYERS) for (const n of l.nodes) m[n.id] = byStep[n.step];
     return m;
-  }, [run]);
+  }, [run, LAYERS]);
 
   // Posición de cada neurona: capas en columnas (escritorio) o en filas (celular).
   const layout = useMemo(() => {
@@ -150,7 +167,7 @@ export function AgentNetwork({ run }: { run: RunDetail | null }) {
       l.nodes.forEach((n, k) => { pos[n.id] = { x: width / 2 + (k - (l.nodes.length - 1) / 2) * gap, y }; });
     });
     return { pos, titles, height: top + (LAYERS.length - 1) * rowH + 70 };
-  }, [width, horizontal]);
+  }, [width, horizontal, LAYERS]);
 
   // Conexiones (pedido del usuario: que no se entreveren): entre cada capa y la siguiente, todo se junta en un PUNTO DE
   // UNIÓN y de ahí sale a la capa siguiente. Si una capa entera no hizo falta, el impulso la saltea por el eje.
@@ -207,7 +224,7 @@ export function AgentNetwork({ run }: { run: RunDetail | null }) {
       boxes.push({ key: `b${i}`, x: x0, y: y0, w: x1 - x0, h: y1 - y0, state: ls[i] });
     });
     return { out, hubs, boxes };
-  }, [layout, states, width, horizontal]);
+  }, [layout, states, width, horizontal, LAYERS]);
   const edges = net.out;
 
   const live = run?.status === 'running';
@@ -217,8 +234,8 @@ export function AgentNetwork({ run }: { run: RunDetail | null }) {
   const focusStep = focus ? run?.steps.find((s) => s.step === focus.step) : undefined;
   const focusState = focus ? states[focus.id] : 'wait';
   const focusText = !focus ? null
-    : focus.step === '__out' ? (run?.status === 'done' ? `Nivel de confianza: ${run.confidence ?? '—'}${run.ready ? ' · listo para validar' : ''}${run.doubts?.length ? ` · ${run.doubts.length} cosas para mirar` : ''}` : live ? 'Se arma cuando terminen los revisores' : '—')
-    : focusState === 'run' ? DOING[focus.step] ?? 'Trabajando'
+    : focus.step === '__out' ? (run?.status === 'done' ? `Nivel de confianza: ${run.confidence ?? '—'}${run.ready ? ' · listo para validar' : ''}${run.doubtCount ? ` · ${run.doubtCount} cosas para mirar` : ''}` : live ? 'Se arma cuando terminen los revisores' : '—')
+    : focusState === 'run' ? `${doingText(focus.step, sp)}${focusStep?.startedAt ? ` · hace ${secs(now - new Date(focusStep.startedAt).getTime())}` : ''}`
     : focusState === 'skip' ? 'No hizo falta en esta corrida'
     : focusState === 'err' ? focusStep?.error ?? 'Se trabó'
     : focusState === 'done' ? (partSummary(focusStep, focus.part) ?? focusStep?.summary ?? 'Listo')
@@ -280,7 +297,7 @@ export function AgentNetwork({ run }: { run: RunDetail | null }) {
               <span className="av-small av-muted">
                 {focusStep.ms ? `${Math.round(focusStep.ms / 1000)} s` : ''}
                 {focusStep.usd ? ` · US$ ${Number(focusStep.usd).toFixed(3)}` : ''}
-                {focusStep.tokens?.calls ? ` · ${focusStep.tokens.calls} llamadas` : ''}
+                {focusStep.calls ? ` · ${focusStep.calls} llamadas` : ''}
                 {focus.part || focus.step === 'revisor' || focus.step === 'revisor2' || focus.step === 'segundo' ? ' (todo el paso)' : ''}
               </span>
             ) : null}
