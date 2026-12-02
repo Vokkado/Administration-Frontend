@@ -206,3 +206,14 @@
 @media (prefers-reduced-motion: reduce) {
   .av-live-dots, .av-typing i, .av-neuron-core, .av-net-edge-flow { animation: none !important; }
 }
+/* Puntos de unión entre capas y cajas de especialistas. */
+@keyframes av-hub-glow { 0%, 100% { r: 4.5; opacity: 1; } 50% { r: 6.5; opacity: .75; } }
+.av-net-hub { transition: fill .4s; }
+.av-net-hub-dim { fill: #D3DCC2; }
+.av-net-hub-on { fill: #9CC24F; }
+.av-net-hub-flow { fill: #7DB51C; animation: av-hub-glow 1.2s ease-in-out infinite; filter: drop-shadow(0 0 4px rgba(125,181,28,.8)); }
+.av-net-box { fill: rgba(255,255,255,.55); stroke: #E2EAC9; stroke-width: 1; transition: stroke .4s, fill .4s; }
+.av-net-box-done { stroke: #CFE0A8; }
+.av-net-box-run { stroke: #9CC24F; fill: rgba(238,246,220,.6); }
+.av-net-box-skip { fill: rgba(255,255,255,.3); stroke-dasharray: 4 4; }
+@media (prefers-reduced-motion: reduce) { .av-net-hub-flow { animation: none; } }

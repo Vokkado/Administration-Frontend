@@ -9,7 +9,7 @@ import { Link } from 'react-router-dom';
 import { LuArrowUpRight } from 'react-icons/lu';
 import { AgenticService, type AgenticSummary, type RunDetail } from '../../services/agentic.service';
 import { Palta } from './Palta';
-import { AgentNetwork, DOING, LAYERS, stepState } from './AgentNetwork';
+import { AgentNetwork, DOING, LAYERS, networkStates } from './AgentNetwork';
 
 export function useVisiblePolling(fn: () => void, ms: number) {
   useEffect(() => {
@@ -37,8 +37,9 @@ export function LiveTab({ summary }: { summary: AgenticSummary | null }) {
 
   const live = run?.status === 'running';
   // El paso que está trabajando (con el nombre de su capa en la red).
-  const activeLayer = LAYERS.find((l) => l.nodes.some((n) => stepState(run, n.step) === 'run'));
-  const activeStep = activeLayer?.nodes.find((n) => stepState(run, n.step) === 'run')?.step;
+  const states = networkStates(run);
+  const activeLayer = LAYERS.find((l) => l.nodes.some((n) => states[n.step] === 'run'));
+  const activeStep = activeLayer?.nodes.find((n) => states[n.step] === 'run')?.step;
   const queued = summary?.counts.queued ?? 0;
 
   const headline = !loaded ? 'Conectando con los agentes…'

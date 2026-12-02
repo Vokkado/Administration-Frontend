@@ -13,6 +13,7 @@ import {
 import type { RunDetail, RunStep } from '../../services/agentic.service';
 
 export type NodeState = 'done' | 'run' | 'wait' | 'err' | 'skip';
+type EdgeKind = 'dim' | 'on' | 'flow';
 interface NetNode { id: string; step: string; label: string; model: string; icon: IconType; part?: 'ingredientes' | 'tabla' | 'frente' }
 interface Layer { title: string; nodes: NetNode[] }
 
@@ -74,6 +75,19 @@ export function stepState(run: RunDetail | null, step: string): NodeState {
   return live ? 'wait' : 'skip';
 }
 
+const STEP_ORDER = [...new Set(LAYERS.flatMap((l) => l.nodes.map((n) => n.step)))];
+/** Estado de cada paso. Entre un paso y otro (guardar, armar el informe) ninguno figura trabajando: se enciende el
+ *  próximo que espera, para que la red no se quede quieta en plena corrida. */
+export function networkStates(run: RunDetail | null): Record<string, NodeState> {
+  const m: Record<string, NodeState> = {};
+  for (const s of STEP_ORDER) m[s] = stepState(run, s);
+  if (run?.status === 'running' && !STEP_ORDER.some((s) => m[s] === 'run')) {
+    const next = STEP_ORDER.find((s) => s !== '__out' && m[s] === 'wait');
+    if (next) m[next] = 'run';
+  }
+  return m;
+}
+
 function useWidth<T extends HTMLElement>() {
   const ref = useRef<T>(null);
   const [w, setW] = useState(0);
@@ -102,11 +116,13 @@ export function AgentNetwork({ run }: { run: RunDetail | null }) {
   const [wrap, width] = useWidth<HTMLDivElement>();
   const [selected, setSelected] = useState<string | null>(null);
   const motion = !reducedMotion();
-  const horizontal = width >= 760;
+  // En columnas solo si entran los títulos de las 10 capas; si no, en filas.
+  const horizontal = width >= 1000;
 
   const states = useMemo(() => {
+    const byStep = networkStates(run);
     const m: Record<string, NodeState> = {};
-    for (const l of LAYERS) for (const n of l.nodes) m[n.id] = stepState(run, n.step);
+    for (const l of LAYERS) for (const n of l.nodes) m[n.id] = byStep[n.step];
     return m;
   }, [run]);
 
@@ -120,7 +136,7 @@ export function AgentNetwork({ run }: { run: RunDetail | null }) {
       const colW = (width - pad * 2) / (LAYERS.length - 1);
       LAYERS.forEach((l, i) => {
         const x = pad + i * colW;
-        titles.push({ x, y: 16, text: l.title });
+        titles.push({ x, y: 18, text: l.title });
         const gap = 104;
         l.nodes.forEach((n, k) => { pos[n.id] = { x, y: top + (height - top) / 2 + (k - (l.nodes.length - 1) / 2) * gap }; });
       });
@@ -136,37 +152,63 @@ export function AgentNetwork({ run }: { run: RunDetail | null }) {
     return { pos, titles, height: top + (LAYERS.length - 1) * rowH + 70 };
   }, [width, horizontal]);
 
-  // Conexiones: todas contra todas entre capas seguidas (y un puente cuando la capa del medio no hizo falta).
-  const edges = useMemo(() => {
-    const out: { key: string; d: string; kind: 'dim' | 'on' | 'flow' }[] = [];
-    if (!width) return out;
-    const curve = (a: { x: number; y: number }, b: { x: number; y: number }) => {
-      // Salen del borde de la neurona (en vertical, por debajo del nombre) y llegan al borde de la siguiente.
+  // Conexiones (pedido del usuario: que no se entreveren): entre cada capa y la siguiente, todo se junta en un PUNTO DE
+  // UNIÓN y de ahí sale a la capa siguiente. Si una capa entera no hizo falta, el impulso la saltea por el eje.
+  const net = useMemo(() => {
+    const out: { key: string; d: string; kind: EdgeKind }[] = [];
+    const hubs: { key: string; x: number; y: number; kind: EdgeKind }[] = [];
+    const boxes: { key: string; x: number; y: number; w: number; h: number; state: NodeState }[] = [];
+    if (!width) return { out, hubs, boxes };
+    type P = { x: number; y: number };
+    const below = NODE / 2 + 40; // en vertical, las líneas salen por debajo del nombre
+    const centers: P[] = LAYERS.map((l) => {
+      const ps = l.nodes.map((n) => layout.pos[n.id]);
+      return { x: ps.reduce((s, p) => s + p.x, 0) / ps.length, y: ps.reduce((s, p) => s + p.y, 0) / ps.length };
+    });
+    const hubAt = (i: number): P => horizontal
+      ? { x: (centers[i].x + centers[i + 1].x) / 2, y: centers[i].y }
+      : { x: centers[i].x, y: (centers[i].y + below + centers[i + 1].y - NODE / 2) / 2 };
+    const seg = (a: P, b: P, fromNode: boolean, toNode: boolean) => {
       if (horizontal) {
-        const x1 = a.x + NODE / 2 + 2, x2 = b.x - NODE / 2 - 2, dx = (x2 - x1) / 2;
+        const x1 = fromNode ? a.x + NODE / 2 + 2 : a.x, x2 = toNode ? b.x - NODE / 2 - 2 : b.x, dx = (x2 - x1) / 2;
         return `M${x1},${a.y} C${x1 + dx},${a.y} ${x2 - dx},${b.y} ${x2},${b.y}`;
       }
-      const y1 = a.y + NODE / 2 + 40, y2 = b.y - NODE / 2 - 2, dy = (y2 - y1) / 2;
+      const y1 = fromNode ? a.y + below : a.y, y2 = toNode ? b.y - NODE / 2 - 2 : b.y, dy = (y2 - y1) / 2;
       return `M${a.x},${y1} C${a.x},${y1 + dy} ${b.x},${y2 - dy} ${b.x},${y2}`;
     };
-    const kindOf = (a: NodeState, b: NodeState) => (a === 'done' && b === 'run' ? 'flow' : a === 'done' && (b === 'done' || b === 'err') ? 'on' : 'dim');
-    const alive = (l: Layer) => l.nodes.some((n) => states[n.id] !== 'skip');
+    const kindOf = (src: NodeState, dst: NodeState): EdgeKind =>
+      src === 'done' && dst === 'run' ? 'flow' : src === 'done' && (dst === 'done' || dst === 'err') ? 'on' : 'dim';
+    const ls: NodeState[] = LAYERS.map((l) => {
+      const st = l.nodes.map((n) => states[n.id]);
+      return st.includes('run') ? 'run' : st.includes('err') ? 'err' : st.includes('done') ? 'done' : st.every((s) => s === 'skip') ? 'skip' : 'wait';
+    });
+    const prevAlive = (i: number) => { let j = i; while (j > 0 && ls[j] === 'skip') j--; return ls[j]; };
+    const nextAlive = (i: number) => { let j = i; while (j < ls.length - 1 && ls[j] === 'skip') j++; return ls[j]; };
     for (let i = 0; i < LAYERS.length - 1; i++) {
-      for (const a of LAYERS[i].nodes) for (const b of LAYERS[i + 1].nodes) {
-        out.push({ key: `${a.id}>${b.id}`, d: curve(layout.pos[a.id], layout.pos[b.id]), kind: kindOf(states[a.id], states[b.id]) });
-      }
-      // Puente sobre capas que no hicieron falta (sin Buscador, sin Corrector…): el impulso sigue de largo.
-      if (!alive(LAYERS[i + 1])) {
-        let j = i + 1;
-        while (j < LAYERS.length && !alive(LAYERS[j])) j++;
-        if (j < LAYERS.length) for (const a of LAYERS[i].nodes) for (const b of LAYERS[j].nodes) {
-          const kind = kindOf(states[a.id], states[b.id]);
-          if (kind !== 'dim') out.push({ key: `${a.id}>>${b.id}`, d: curve(layout.pos[a.id], layout.pos[b.id]), kind });
-        }
+      const h = hubAt(i), src = prevAlive(i), dst = nextAlive(i + 1);
+      const hubKind = kindOf(src, dst);
+      hubs.push({ key: `h${i}`, ...h, kind: hubKind });
+      for (const a of LAYERS[i].nodes) out.push({ key: `${a.id}>h${i}`, d: seg(layout.pos[a.id], h, true, false), kind: states[a.id] === 'skip' ? 'dim' : kindOf(states[a.id], dst) });
+      for (const b of LAYERS[i + 1].nodes) out.push({ key: `h${i}>${b.id}`, d: seg(h, layout.pos[b.id], false, true), kind: states[b.id] === 'skip' ? 'dim' : kindOf(src, states[b.id]) });
+      // Capa entera que no hizo falta (sin Corrector, sin Segunda mirada): el impulso pasa de largo por el eje.
+      if (i > 0 && ls[i] === 'skip') {
+        const p = hubAt(i - 1);
+        out.push({ key: `h${i - 1}>>h${i}`, d: horizontal ? `M${p.x},${p.y} L${h.x},${h.y}` : `M${p.x},${p.y} L${h.x},${h.y}`, kind: hubKind });
       }
     }
-    return out;
+    // Cajas: los especialistas de una misma capa van agrupados.
+    LAYERS.forEach((l, i) => {
+      if (l.nodes.length < 2) return;
+      const ps = l.nodes.map((n) => layout.pos[n.id]);
+      // En columnas, la caja deja lugar al punto de unión entre capas vecinas.
+      const half = horizontal ? Math.min(56, (centers[1].x - centers[0].x) / 2 - 9) : 58;
+      const x0 = Math.min(...ps.map((p) => p.x)) - half, x1 = Math.max(...ps.map((p) => p.x)) + half;
+      const y0 = Math.min(...ps.map((p) => p.y)) - 34, y1 = Math.max(...ps.map((p) => p.y)) + 66;
+      boxes.push({ key: `b${i}`, x: x0, y: y0, w: x1 - x0, h: y1 - y0, state: ls[i] });
+    });
+    return { out, hubs, boxes };
   }, [layout, states, width, horizontal]);
+  const edges = net.out;
 
   const live = run?.status === 'running';
   const activeNode = LAYERS.flatMap((l) => l.nodes).find((n) => states[n.id] === 'run');
@@ -189,7 +231,9 @@ export function AgentNetwork({ run }: { run: RunDetail | null }) {
           <defs>
             <radialGradient id="av-pulse"><stop offset="0%" stopColor="#D8F0A0" /><stop offset="60%" stopColor="#7DB51C" /><stop offset="100%" stopColor="#5B8806" stopOpacity="0" /></radialGradient>
           </defs>
+          {net.boxes.map((b) => <rect key={b.key} x={b.x} y={b.y} width={b.w} height={b.h} rx={18} className={`av-net-box av-net-box-${b.state}`} />)}
           {edges.map((e) => <path key={e.key} d={e.d} className={`av-net-edge av-net-edge-${e.kind}`} />)}
+          {net.hubs.map((h) => <circle key={h.key} cx={h.x} cy={h.y} r={h.kind === 'flow' ? 5 : 3.5} className={`av-net-hub av-net-hub-${h.kind}`} />)}
           {motion && edges.filter((e) => e.kind !== 'dim').map((e, i) => {
             const flow = e.kind === 'flow';
             // En los que trabajan, impulsos rápidos y seguidos; en lo ya hecho, alguno lento cada tanto (la red respira).
@@ -201,7 +245,12 @@ export function AgentNetwork({ run }: { run: RunDetail | null }) {
             ));
           })}
           {layout.titles.map((t) => (
-            <text key={t.text} x={t.x} y={t.y} className="av-net-title" textAnchor={horizontal ? 'middle' : 'start'}>{t.text}</text>
+            <text key={t.text} x={t.x} y={t.y} className="av-net-title" textAnchor={horizontal ? 'middle' : 'start'}>
+              {/* En columnas, los títulos de dos palabras van en dos renglones. */}
+              {horizontal && t.text.includes(' ')
+                ? t.text.split(' ').map((w, k) => <tspan key={w} x={t.x} dy={k ? 13 : -6}>{w}</tspan>)
+                : t.text}
+            </text>
           ))}
         </svg>
         {LAYERS.flatMap((l) => l.nodes).map((n) => {
