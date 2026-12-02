@@ -10,6 +10,7 @@
  * Teclado: ESC cierra, ←/→ navega, +/− ajusta el zoom y 0 lo resetea.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useBodyScrollLock } from './useBodyScrollLock';
 
 export interface LightboxImage {
@@ -227,7 +228,9 @@ export function ImageLightbox({
     cursor: 'pointer',
   };
 
-  return (
+  // Se dibuja en el <body> (portal): así queda arriba de todo aunque quien lo abre esté dentro de un contenedor
+  // que queda debajo de un encabezado fijo (02/12: el del asistente de validación tapaba la foto).
+  return createPortal(
     <div
       ref={overlayRef}
       onClick={() => {
@@ -365,6 +368,7 @@ export function ImageLightbox({
           userSelect: 'none',
         }}
       />
-    </div>
+    </div>,
+    document.body,
   );
 }
