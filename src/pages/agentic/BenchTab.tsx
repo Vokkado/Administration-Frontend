@@ -4,12 +4,14 @@
  * (2026-11-30: una tanda con productos sin medir rompía la pantalla.)
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { LuCheck, LuX } from 'react-icons/lu';
 import { AgenticService, type BenchRun } from '../../services/agentic.service';
 
 const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)} %` : '—');
 const measured = (r: any) => !r.error && r.ingredientes && typeof r.ingredientes.validados === 'number';
 const foundLabel = (r: any) => measured(r) && (r.ingredientes.propuestos ?? 0) > 0;
-const yes = (v: any) => (v === undefined || v === null ? '—' : v ? '✓' : '✗');
+const yes = (v: any) => (v === undefined || v === null ? '—' : v
+  ? <LuCheck size={15} color="#4E7A0A" aria-label="bien" /> : <LuX size={15} color="#B42318" aria-label="mal" />);
 
 export function BenchTab() {
   const [runs, setRuns] = useState<BenchRun[] | null>(null);
