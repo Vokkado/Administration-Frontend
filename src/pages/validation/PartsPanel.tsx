@@ -13,7 +13,7 @@ import { scoreColor } from '../../constants/scoreColors';
 
 /** Cómo sale el puntaje según la tabla de las partes (va debajo de "Tabla:"). */
 const MODE_HINT: Record<PartsNutrition, string> = {
-  each: 'Cada parte tiene su puntaje; el del producto sale de la mezcla, pesando cada tabla por sus gramos.',
+  each: 'Cada parte tiene su puntaje; el del producto sale de la mezcla, pesando cada tabla por sus gramos (si el envase no los dice, por la porción de cada tabla).',
   one: 'Un solo puntaje: el de la tabla impresa, que ya es la mezcla.',
 };
 
