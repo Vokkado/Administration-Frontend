@@ -814,3 +814,27 @@
 .uf-chip button { background: none; border: none; cursor: pointer; color: #1b5e20; font-size: 13px; }
 .vq-uploader { display: block; margin-top: 2px; background: none; border: none; padding: 0; color: #6b7280; font-size: 12px; cursor: pointer; text-align: left; }
 .vq-uploader:hover { text-decoration: underline; }
+
+/* Productos con partes (nachos + salsa, yogur + cereales): panel arriba de los ingredientes. */
+.vw-parts { margin-bottom: 16px; }
+.vw-parts-line { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; padding: 10px 14px; font-size: 14px; color: var(--color-grey-700); }
+.vw-parts-select { width: auto; height: 32px; padding: 0 8px; font-size: 14px; }
+.vw-parts-body { display: flex; flex-direction: column; gap: 8px; padding: 0 14px 12px; }
+.vw-part-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 8px 10px; border: 1px solid var(--color-grey-200); border-radius: 10px; background: #fff; }
+.vw-part-new { border-style: dashed; background: var(--color-grey-50); }
+.vw-part-order { display: inline-flex; flex-direction: column; gap: 2px; }
+.vw-part-arrow { width: 22px; height: 16px; padding: 0; border: 1px solid var(--color-grey-200); border-radius: 4px; background: #fff; color: var(--color-grey-600); font-size: 9px; line-height: 1; cursor: pointer; }
+.vw-part-arrow:disabled { opacity: 0.35; cursor: default; }
+.vw-part-name { flex: 1 1 160px; min-width: 120px; height: 32px; font-weight: 600; }
+.vw-part-amount { width: 76px; height: 32px; text-align: right; }
+.vw-part-unit { width: 64px; height: 32px; padding: 0 6px; }
+.vw-part-mode { font-size: 13px; color: var(--color-grey-600); }
+.vw-part-counts { font-size: 12.5px; color: var(--color-grey-500); white-space: nowrap; }
+.vw-part-actions { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; }
+.vw-part-delete { border: none; background: none; color: var(--color-grey-500); font-size: 14px; cursor: pointer; padding: 4px 6px; border-radius: 6px; }
+.vw-part-delete:hover:not(:disabled) { color: #b91c1c; background: #fef2f2; }
+.vw-parts-notes { padding: 8px 12px; border-radius: 8px; background: #fff7e6; border: 1px solid #f5d08a; color: #7a4a00; font-size: 13px; display: flex; flex-direction: column; gap: 2px; }
+/* Lista que se arma sola con las partes (solo lectura) y aviso de la tabla del producto con partes. */
+.vw-locked { margin: 0 0 12px; padding: 8px 12px; border-radius: 8px; background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; font-size: 13.5px; }
+.vw-part-of { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
+.vw-part-of a { font-weight: 600; color: inherit; }
