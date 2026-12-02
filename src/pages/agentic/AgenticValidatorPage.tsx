@@ -9,7 +9,7 @@ import { AdminLayout } from '../../components/layout/AdminLayout';
 import { Palta } from './Palta';
 import { LiveTab, useVisiblePolling } from './LiveTab';
 import { usd } from './EnginePanel';
-import { AgenticService } from '../../services/agentic.service';
+import { AgenticService, ENGINE_LABEL } from '../../services/agentic.service';
 import { ProductsTab } from './ProductsTab';
 import { RunsTab } from './RunsTab';
 import { AgentsTab } from './AgentsTab';
@@ -53,7 +53,7 @@ export function AgenticValidatorPage() {
             <span className="av-chip"><span className={`av-dot${c?.running ? ' av-dot-live' : ''}`} aria-hidden="true" />{c ? `${c.running} trabajando` : 'Conectando…'}</span>
             <span className="av-chip">{c?.queued ?? 0} en cola</span>
             <span className="av-chip">{summary?.readyToValidate ?? 0} listos para validar</span>
-            <span className="av-chip">Trabaja: {summary?.budget ? (summary.budget.engine === 'api' ? 'API (créditos)' : 'Claude Code (cuenta)') : '…'}</span>
+            <span className="av-chip">Trabaja: {summary?.budget ? `${ENGINE_LABEL[summary.budget.engine] ?? summary.budget.engine}${summary.budget.engine === 'openai' && summary.budget.openaiModel ? ` · ${summary.budget.openaiModel}` : ''}` : '…'}</span>
             {summary?.budget && <span className="av-chip">API este mes: {usd(summary.budget.spentUsd)} de {summary.budget.monthlyBudgetUsd}</span>}
           </div>
         </header>

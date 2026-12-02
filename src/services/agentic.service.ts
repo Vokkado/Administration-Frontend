@@ -23,10 +23,13 @@ export interface AgenticSummary {
   budget: AgenticBudget;
   worker: WorkerState;
 }
-export type Engine = 'api' | 'claude-code';
+/** api = API de Anthropic (Claude) · openai = API de OpenAI (ChatGPT) · claude-code = Claude Code con la cuenta. */
+export type Engine = 'api' | 'openai' | 'claude-code';
+/** Nombre corto de cada motor para mostrar. */
+export const ENGINE_LABEL: Record<Engine, string> = { api: 'Claude (API de Anthropic)', openai: 'OpenAI (ChatGPT)', 'claude-code': 'Claude Code (cuenta)' };
 /** Motor elegido y gasto de la API en el mes (medido paso por paso con los tokens). */
 export interface AgenticBudget {
-  engine: Engine; monthlyBudgetUsd: number; spentUsd: number; calls: number; apiRunsDone: number; avgPerProductUsd: number | null;
+  engine: Engine; openaiModel?: string; openaiModels?: string[]; monthlyBudgetUsd: number; spentUsd: number; calls: number; apiRunsDone: number; avgPerProductUsd: number | null;
 }
 export interface WorkerState {
   running: boolean; mode: 'lambda' | 'local'; processed: number; currentRunId: string | null;
@@ -98,7 +101,7 @@ export const AgenticService = {
   cancel: async (id: string) => data<{ ok: boolean }>(await apiService.post(`${BASE}/runs/${id}/cancel`)),
   agents: async () => data<{ agents: AgentCard[]; reglasTotales: number; reglasFuera: Record<string, string> }>(await apiService.get(`${BASE}/agents`)),
   agentText: async (id: string) => data<{ id: string; texto: string }>(await apiService.get(`${BASE}/agents/${id}`)),
-  settings: async (body: { engine?: Engine; monthlyBudgetUsd?: number }) =>
+  settings: async (body: { engine?: Engine; openaiModel?: string; monthlyBudgetUsd?: number }) =>
     data<AgenticBudget & { worker: WorkerState }>(await apiService.put(`${BASE}/settings`, body)),
   startWorker: async () => data<WorkerState>(await apiService.post(`${BASE}/worker/start`, {})),
   stopWorker: async () => data<WorkerState>(await apiService.post(`${BASE}/worker/stop`, {})),
