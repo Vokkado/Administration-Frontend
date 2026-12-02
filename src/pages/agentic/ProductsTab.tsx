@@ -7,6 +7,7 @@ import { Link } from 'react-router-dom';
 import { AgenticService, type AgenticProduct, type ProductScope } from '../../services/agentic.service';
 import { useRoles } from '../../hooks/useRoles';
 import { useVisiblePolling } from './LiveTab';
+import { LuBan, LuCamera, LuUser } from 'react-icons/lu';
 import { needsPhotosShort, needsPhotosText, skippedPhotosText } from '../../services/validation.service';
 
 const READY_TXT: Record<string, string> = { alto: 'Fuentes completas', medio: 'Fuentes parciales', bajo: 'Solo portada' };
@@ -83,7 +84,7 @@ export function ProductsTab({ onQueued }: { onQueued: () => void }) {
         <select className="av-input" style={{ minWidth: 0 }} value={info} aria-label="Filtrar por información" onChange={(e) => setInfo(e.target.value as 'todos' | 'falta' | 'con')}>
           <option value="todos">Todos</option>
           <option value="con">Con información</option>
-          <option value="falta">📷 Info insuficiente</option>
+          <option value="falta">Info insuficiente</option>
         </select>
         <label className="av-small" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           Buscar
@@ -115,10 +116,10 @@ export function ProductsTab({ onQueued }: { onQueued: () => void }) {
                 {!p.isReference && <span className={`av-tag ${p.hasTable ? 'av-tag-ok' : 'av-tag-no'}`}>Tabla</span>}
                 {p.isReference && <span className="av-tag">Para enriquecer</span>}
                 {p.enriched && <span className="av-tag">Enriquecido</span>}
-                {p.needsPhotos && <span className="av-tag av-tag-warn" title={`Esperando foto de ${needsPhotosText(p.needsPhotosParts)}.${p.needsPhotosNote ? ` Nota: ${p.needsPhotosNote}` : ''}`}>📷 Info insuficiente · {needsPhotosShort(p.needsPhotosParts)}</span>}
-                {!!p.skippedLabelPhotos?.length && <span className="av-tag av-tag-warn" title={`Quien lo cargó avisó que el envase no tiene ${skippedPhotosText(p.skippedLabelPhotos)}.`}>🚫 Sin {p.skippedLabelPhotos.map((s) => (s === 'nutritionFacts' ? 'tabla' : 'lista')).join(' ni ')} en el envase</span>}
-                {!!p.pendingScorePhotos && <span className="av-tag av-tag-warn" title="Un usuario mandó la foto de la tabla porque el puntaje quedó aproximado.">📷 Foto de tabla nueva</span>}
-                {p.uploaderEmail && <span className="av-tag" title="Quién lo cargó desde la app">👤 {p.uploaderEmail}</span>}
+                {p.needsPhotos && <span className="av-tag av-tag-warn" title={`Esperando foto de ${needsPhotosText(p.needsPhotosParts)}.${p.needsPhotosNote ? ` Nota: ${p.needsPhotosNote}` : ''}`}><LuCamera size={13} aria-hidden="true" /> Info insuficiente · {needsPhotosShort(p.needsPhotosParts)}</span>}
+                {!!p.skippedLabelPhotos?.length && <span className="av-tag av-tag-warn" title={`Quien lo cargó avisó que el envase no tiene ${skippedPhotosText(p.skippedLabelPhotos)}.`}><LuBan size={13} aria-hidden="true" /> Sin {p.skippedLabelPhotos.map((s) => (s === 'nutritionFacts' ? 'tabla' : 'lista')).join(' ni ')} en el envase</span>}
+                {!!p.pendingScorePhotos && <span className="av-tag av-tag-warn" title="Un usuario mandó la foto de la tabla porque el puntaje quedó aproximado."><LuCamera size={13} aria-hidden="true" /> Foto de tabla nueva</span>}
+                {p.uploaderEmail && <span className="av-tag" title="Quién lo cargó desde la app"><LuUser size={13} aria-hidden="true" /> {p.uploaderEmail}</span>}
                 {p.barcode && <span className="av-tag">{p.barcode}</span>}
               </div>
             </div>
