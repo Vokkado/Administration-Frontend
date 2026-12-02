@@ -179,8 +179,7 @@ export function AgentNetwork({ run, now, idle = false }: { run: LiveRun | null; 
   const net = useMemo(() => {
     const out: { key: string; d: string; kind: EdgeKind }[] = [];
     const hubs: { key: string; x: number; y: number; kind: EdgeKind }[] = [];
-    const boxes: { key: string; x: number; y: number; w: number; h: number; state: NodeState }[] = [];
-    if (!width) return { out, hubs, boxes };
+    if (!width) return { out, hubs };
     type P = { x: number; y: number };
     const below = NODE / 2 + 66; // en vertical, las líneas salen por debajo del nombre y del título de la capa
     const centers: P[] = LAYERS.map((l) => {
@@ -218,17 +217,8 @@ export function AgentNetwork({ run, now, idle = false }: { run: LiveRun | null; 
         out.push({ key: `h${i - 1}>>h${i}`, d: horizontal ? `M${p.x},${p.y} L${h.x},${h.y}` : `M${p.x},${p.y} L${h.x},${h.y}`, kind: hubKind });
       }
     }
-    // Cajas: los especialistas de una misma capa van agrupados.
-    LAYERS.forEach((l, i) => {
-      if (l.nodes.length < 2) return;
-      const ps = l.nodes.map((n) => layout.pos[n.id]);
-      // En columnas, la caja deja lugar al punto de unión entre capas vecinas.
-      const half = horizontal ? Math.min(56, (centers[1].x - centers[0].x) / 2 - 9) : 58;
-      const x0 = Math.min(...ps.map((p) => p.x)) - half, x1 = Math.max(...ps.map((p) => p.x)) + half;
-      const y0 = Math.min(...ps.map((p) => p.y)) - 34, y1 = Math.max(...ps.map((p) => p.y)) + (horizontal ? 66 : 86);
-      boxes.push({ key: `b${i}`, x: x0, y: y0, w: x1 - x0, h: y1 - y0, state: ls[i] });
-    });
-    return { out, hubs, boxes };
+    // Sin cajas detrás de las capas (02/12, pedido del usuario): la unión entre capas ya las agrupa.
+    return { out, hubs };
   }, [layout, states, width, horizontal, LAYERS]);
   const edges = net.out;
 
@@ -253,7 +243,6 @@ export function AgentNetwork({ run, now, idle = false }: { run: LiveRun | null; 
           <defs>
             <radialGradient id="av-pulse"><stop offset="0%" stopColor="#D8F0A0" /><stop offset="60%" stopColor="#7DB51C" /><stop offset="100%" stopColor="#5B8806" stopOpacity="0" /></radialGradient>
           </defs>
-          {net.boxes.map((b) => <rect key={b.key} x={b.x} y={b.y} width={b.w} height={b.h} rx={18} className={`av-net-box av-net-box-${b.state}`} />)}
           {edges.map((e) => <path key={e.key} d={e.d} className={`av-net-edge av-net-edge-${e.kind}`} />)}
           {net.hubs.map((h) => <circle key={h.key} cx={h.x} cy={h.y} r={h.kind === 'flow' ? 5 : 3.5} className={`av-net-hub av-net-hub-${h.kind}`} />)}
           {motion && !idle && edges.filter((e) => e.kind !== 'dim').map((e, i) => {

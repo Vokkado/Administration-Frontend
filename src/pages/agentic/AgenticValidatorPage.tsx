@@ -36,25 +36,29 @@ export function AgenticValidatorPage() {
     try { setSummary(await AgenticService.summary()); } catch { /* sigue con lo último */ }
   }, []);
   useVisiblePolling(refresh, 20000);
+  // ¿Están trabajando? En vivo lo sabe al instante (consulta cada 3 s); en las otras pestañas, los contadores (20 s).
+  const [liveStatus, setLiveStatus] = useState<boolean | null>(null);
+  const working = liveStatus ?? (summary?.counts.running ?? 0) > 0;
 
   return (
     <AdminLayout className="page-agentic">
       <div className="av-page">
         {/* Encabezado mínimo (02/12, pedido del usuario): solo el nombre y las secciones como texto subrayado. Los
             contadores y el gasto están en Control; la pantalla la ocupa lo que está pasando. */}
-        <header className="av-top">
-          <h1><span className="av-green">AGENTIC</span> VALIDATOR</h1>
+        <header className={`av-top${working ? ' av-top-live' : ''}`}>
+          <h1 aria-label="Agentic Validator"><span className="av-shine av-shine-green">AGENTIC</span> <span className="av-shine">VALIDATOR</span></h1>
           <nav className="av-tabs" aria-label="Secciones">
             {TABS.map((t) => (
               <button key={t.key} type="button" className="av-tab" aria-current={tab === t.key ? 'page' : undefined}
                 onClick={() => setParams(t.key === 'vivo' ? {} : { tab: t.key })}>
-                {t.label}{t.key === 'listos' && summary?.readyToValidate ? <span className="av-tab-count">{summary.readyToValidate}</span> : null}
+                {t.key === 'vivo' && <span className={`av-tab-dot${working ? ' av-tab-dot-on' : ''}`} aria-hidden="true" />}
+                {t.label}{t.key === 'vivo' && working ? <span className="av-sr"> (trabajando)</span> : null}{t.key === 'listos' && summary?.readyToValidate ? <span className="av-tab-count">{summary.readyToValidate}</span> : null}
               </button>
             ))}
           </nav>
         </header>
 
-        {tab === 'vivo' && <LiveTab />}
+        {tab === 'vivo' && <LiveTab onStatus={setLiveStatus} />}
         {tab === 'control' && <ControlTab summary={summary} onChange={refresh} />}
         {tab === 'productos' && <ProductsTab onQueued={refresh} />}
         {tab === 'listos' && <RunsTab onChange={refresh} />}

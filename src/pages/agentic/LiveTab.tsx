@@ -37,7 +37,7 @@ const FAST_MS = 3_000;
 const IDLE_MS = 15_000;
 const RETRY_MS = 10_000;
 
-export function LiveTab() {
+export function LiveTab({ onStatus }: { onStatus?: (working: boolean | null) => void } = {}) {
   const [data, setData] = useState<LiveData | null>(null);
   const [failures, setFailures] = useState(0);
   const [lastOk, setLastOk] = useState<number | null>(null);
@@ -70,6 +70,9 @@ export function LiveTab() {
     return () => clearInterval(t);
   }, [live]);
   const now = tick + offset.current;
+  // La página muestra el puntito de "trabajando" junto a En vivo con este dato (al salir de la pestaña, deja de mandarlo).
+  useEffect(() => { if (data) onStatus?.(live); }, [data, live, onStatus]);
+  useEffect(() => () => onStatus?.(null), [onStatus]);
 
   const layers = layersFor(run);
   const states = networkStates(run, layers);
@@ -91,7 +94,7 @@ export function LiveTab() {
   return (
     <section className={`av-live${live ? ' av-live-on' : ''}`} aria-label="Agentes en vivo">
       <div className="av-live-top">
-        {live && run?.image ? <img className="av-live-thumb" src={run.image} alt="" /> : null}
+        {run?.image ? <img className={`av-live-thumb${live ? '' : ' av-live-thumb-off'}`} src={run.image} alt="" /> : run ? <span className="av-live-thumb av-live-thumb-off" aria-hidden="true" /> : null}
         <div className="av-live-what">
           {live && <div className="av-live-product">{run?.productName}</div>}
           <p className="av-live-headline" role="status" aria-live="polite">
