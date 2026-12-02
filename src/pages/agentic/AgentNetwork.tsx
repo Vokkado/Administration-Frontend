@@ -42,7 +42,8 @@ export function layersFor(run: LiveRun | null): Layer[] {
     ] } : { title: 'Lector', nodes: [{ id: 'lector', step: 'lector', label: 'Lee la etiqueta', model: 'sonnet', icon: LuScanText }] },
     { title: 'Segunda lectura', nodes: sp
       ? [{ id: 's-ing', step: 'segundo', label: 'Ingredientes', model: 'sonnet', icon: LuRepeat }, { id: 's-tab', step: 'segundo', label: 'Tabla', model: 'sonnet', icon: LuRepeat }, { id: 's-des', step: 'segundo', label: 'Desempate', model: 'sonnet', icon: LuScale }]
-      : [{ id: 's-rel', step: 'segundo', label: 'Relee de cero', model: 'sonnet', icon: LuRepeat }, { id: 's-des', step: 'segundo', label: 'Desempate', model: 'sonnet', icon: LuScale }] },
+      // Releer y desempatar son el mismo paso y van uno después del otro (el desempate solo si hay diferencias): un agente.
+      : [{ id: 's-rel', step: 'segundo', label: 'Relee y desempata', model: 'sonnet', icon: LuRepeat }] },
     { title: 'Cruce', nodes: [{ id: 'cruce', step: 'cruce', label: 'Catálogo y decreto', model: 'código', icon: LuGitMerge }] },
     { title: 'Vinculador', nodes: [{ id: 'vin', step: 'vinculador', label: sp ? 'De a 4, en paralelo' : 'Elige y carga', model: 'sonnet', icon: LuLink2 }] },
     juez ? { title: 'Juez', nodes: [{ id: 'juez', step: 'juez', label: 'Variante fiel', model: 'haiku', icon: LuGavel }] } : null,
@@ -270,7 +271,7 @@ export function AgentNetwork({ run, now, idle = false }: { run: LiveRun | null; 
           const st = states[n.id];
           const Icon = n.icon;
           return (
-            <button key={n.id} type="button" className={`av-neuron av-neuron-${st}${focusId === n.id ? ' av-neuron-focus' : ''}`}
+            <button key={n.id} type="button" className={`av-neuron av-neuron-${st} ${n.model === 'código' || n.step === '__out' ? 'av-neuron-code' : 'av-neuron-agent'}${focusId === n.id ? ' av-neuron-focus' : ''}`}
               style={{ left: p.x - NODE / 2, top: p.y - NODE / 2 }} onClick={() => setSelected(selected === n.id ? null : n.id)}
               aria-label={`${LAYERS.find((l) => l.nodes.includes(n))?.title}: ${n.label} (${st === 'run' ? 'trabajando' : st === 'done' ? 'listo' : st === 'skip' ? 'no hizo falta' : st === 'err' ? 'error' : 'esperando'})`}>
               <span className="av-neuron-core"><Icon size={20} aria-hidden="true" /></span>
