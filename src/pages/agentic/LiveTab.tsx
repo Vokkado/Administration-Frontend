@@ -13,20 +13,20 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { LuArrowUpRight } from 'react-icons/lu';
 import { AgenticService, type LiveData } from '../../services/agentic.service';
-import { Palta } from './Palta';
 import { AgentNetwork, doingText, layersFor, networkStates, secs, usedSpecialists } from './AgentNetwork';
 
-/** Refresca cada `ms` solo con la pestaña visible, y nunca dos pedidos a la vez (si uno tarda, se saltea el turno). */
+/** Carga una vez al abrir (aunque la pestaña esté de fondo) y después refresca cada `ms` solo con la pestaña visible;
+ *  nunca dos pedidos a la vez (si uno tarda, se saltea el turno). */
 export function useVisiblePolling(fn: () => void | Promise<unknown>, ms: number) {
   useEffect(() => {
     let busy = false;
-    const go = () => {
-      if (busy || document.visibilityState !== 'visible') return;
+    const go = (force = false) => {
+      if (busy || (!force && document.visibilityState !== 'visible')) return;
       busy = true;
       Promise.resolve().then(fn).catch(() => undefined).finally(() => { busy = false; });
     };
-    go();
-    const t = setInterval(go, ms);
+    go(true);
+    const t = setInterval(() => go(), ms);
     const onVis = () => go();
     document.addEventListener('visibilitychange', onVis);
     return () => { clearInterval(t); document.removeEventListener('visibilitychange', onVis); };
@@ -46,7 +46,7 @@ export function LiveTab() {
   const inFlight = useRef(false);
 
   const load = useCallback(async () => {
-    if (inFlight.current || document.visibilityState !== 'visible') return;
+    if (inFlight.current) return;
     inFlight.current = true;
     try {
       const d = await AgenticService.live();
@@ -76,45 +76,43 @@ export function LiveTab() {
   const activeLayer = layers.find((l) => l.nodes.some((n) => states[n.step] === 'run'));
   const activeStep = activeLayer?.nodes.find((n) => states[n.step] === 'run')?.step;
   const queued = data?.queued ?? 0;
+  // Desde cuándo trabaja el paso activo (el reloj corre cada segundo en el navegador).
+  const stepStarted = activeStep ? run?.steps.find((x) => x.step === activeStep)?.startedAt : null;
+  const stepSince = stepStarted ? new Date(stepStarted).getTime() : 0;
 
+  // Arriba, una sola línea: qué están haciendo (o que descansan) y el latido. Minimalista (02/12, pedido del usuario):
+  // sin recuadro ni palta; en reposo la red se ve apagada y se enciende cuando arrancan.
   const headline = !data ? (failures ? 'No se pudo conectar con los agentes: reintentando…' : 'Conectando con los agentes…')
-    : live ? (activeLayer && activeStep ? `${activeLayer.title}: ${doingText(activeStep, usedSpecialists(run))}…` : 'Arrancando…')
-    : queued > 0 ? `Hay ${queued} en la cola: arrancan en un momento.`
-    : run ? 'Descansando. Esto es lo último que hicieron.' : 'Los agentes esperan trabajo: mandales productos desde la pestaña Productos.';
+    : live ? (activeLayer && activeStep ? `${activeLayer.title}: ${doingText(activeStep, usedSpecialists(run))}${stepSince ? ` · hace ${secs(now - stepSince)}` : ''}` : 'Arrancando…')
+    : queued > 0 ? `${queued} en la cola: arrancan en un momento`
+    : 'En reposo';
   const ago = lastOk ? Math.round((tick - lastOk) / 1000) : null;
 
   return (
     <section className={`av-live${live ? ' av-live-on' : ''}`} aria-label="Agentes en vivo">
-      <div className="av-live-dots" aria-hidden="true" />
-      <Palta width={220} background="transparent" scanning={live} className="av-live-palta" />
-
       <div className="av-live-top">
-        {run?.image ? <img className="av-live-thumb" src={run.image} alt="" /> : <span className="av-live-thumb" aria-hidden="true" />}
-        <div style={{ minWidth: 0, flex: 1 }}>
-          <span className="av-node-label">{live ? 'Trabajando ahora' : run ? 'Última corrida' : 'Agentic Validator'}</span>
-          <div className="av-live-product">{run?.productName ?? '—'}</div>
-          {run && !live && (
-            <Link to={`/validation/${run.productId}`} className="av-small av-link-icon">Abrir en el asistente <LuArrowUpRight size={13} aria-hidden="true" /></Link>
+        {live && run?.image ? <img className="av-live-thumb" src={run.image} alt="" /> : null}
+        <div className="av-live-what">
+          {live && <div className="av-live-product">{run?.productName}</div>}
+          <p className="av-live-headline" role="status" aria-live="polite">
+            {headline}{live && <span className="av-typing" aria-hidden="true"><i /><i /><i /></span>}
+          </p>
+          {!live && run && (
+            <p className="av-live-last">
+              Última: <Link to={`/validation/${run.productId}`} className="av-link-icon">{run.productName} <LuArrowUpRight size={12} aria-hidden="true" /></Link>
+              {run.confidence ? ` · confianza ${run.confidence}` : ''}{run.doubtCount ? ` · ${run.doubtCount} ${run.doubtCount === 1 ? 'cosa' : 'cosas'} para mirar` : ''}
+            </p>
           )}
         </div>
         <span className={`av-live-beat${failures >= 2 ? ' av-live-beat-off' : busy ? ' av-live-beat-on' : ''}`}
           title={`Se actualiza cada ${Math.round(every / 1000)} s mientras esta pestaña se ve`}>
           <i aria-hidden="true" />
-          {failures >= 2 ? 'Sin conexión, reintentando' : live && run?.startedAt ? `En vivo · producto hace ${secs(now - new Date(run.startedAt).getTime())}`
+          {failures >= 2 ? 'Sin conexión' : live && run?.startedAt ? `En vivo · ${secs(now - new Date(run.startedAt).getTime())}`
             : ago != null ? (busy ? 'En vivo' : `Actualizado hace ${ago < 5 ? 'un momento' : `${ago} s`}`) : '…'}
         </span>
       </div>
 
-      <p className="av-live-headline" role="status" aria-live="polite">{headline}</p>
-
-      <AgentNetwork run={run} now={now} />
-
-      {run && !live && run.confidence && (
-        <p className="av-live-foot">
-          <span className={`av-pill av-pill-${run.confidence}`}>Nivel de confianza: {run.confidence}</span>
-          {run.doubtCount ? <span className="av-muted av-small"> · {run.doubtCount} {run.doubtCount === 1 ? 'cosa' : 'cosas'} para mirar al validar</span> : null}
-        </p>
-      )}
+      <AgentNetwork run={run} now={now} idle={!live} />
     </section>
   );
 }

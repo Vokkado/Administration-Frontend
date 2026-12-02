@@ -125,7 +125,8 @@ function partSummary(step: LiveStep | undefined, part: NetNode['part']): string 
 export const secs = (ms: number) => (ms < 60_000 ? `${Math.max(0, Math.round(ms / 1000))} s` : `${Math.floor(ms / 60_000)} min ${Math.round((ms % 60_000) / 1000)} s`);
 
 /** `now`: hora del servidor (ms), corregida; la manda LiveTab y avanza cada segundo mientras trabajan. */
-export function AgentNetwork({ run, now }: { run: LiveRun | null; now: number }) {
+/** `idle`: no están trabajando → la red se ve apagada (todo en el mismo tono, sin impulsos) hasta que arranca. */
+export function AgentNetwork({ run, now, idle = false }: { run: LiveRun | null; now: number; idle?: boolean }) {
   const [wrap, width] = useWidth<HTMLDivElement>();
   const [selected, setSelected] = useState<string | null>(null);
   const motion = !reducedMotion();
@@ -149,24 +150,28 @@ export function AgentNetwork({ run, now }: { run: LiveRun | null; now: number })
     const titles: { x: number; y: number; text: string }[] = [];
     if (!width) return { pos, titles, height: 0 };
     if (horizontal) {
-      const height = 380, pad = 56, top = 40;
+      // Las neuronas al medio y los títulos de las capas en una fila abajo.
+      // Alto según la capa con más agentes: la fila de títulos queda pegada a la red.
+      const gap = 104, pad = 56;
+      const half = ((Math.max(...LAYERS.map((l) => l.nodes.length)) - 1) / 2) * gap;
+      const mid = 44 + half, titleY = mid + half + 96, height = titleY + 18;
       const colW = (width - pad * 2) / (LAYERS.length - 1);
       LAYERS.forEach((l, i) => {
         const x = pad + i * colW;
-        titles.push({ x, y: 18, text: l.title });
-        const gap = 104;
-        l.nodes.forEach((n, k) => { pos[n.id] = { x, y: top + (height - top) / 2 + (k - (l.nodes.length - 1) / 2) * gap }; });
+        titles.push({ x, y: titleY, text: l.title });
+        l.nodes.forEach((n, k) => { pos[n.id] = { x, y: mid + (k - (l.nodes.length - 1) / 2) * gap }; });
       });
       return { pos, titles, height };
     }
-    const rowH = 138, top = 58;
+    // En filas: el título de la capa va debajo de sus neuronas.
+    const rowH = 166, top = 40;
     LAYERS.forEach((l, i) => {
       const y = top + i * rowH;
-      titles.push({ x: 8, y: y - 48, text: l.title });
+      titles.push({ x: width / 2, y: y + 76, text: l.title });
       const gap = Math.min(width / 3, 130);
       l.nodes.forEach((n, k) => { pos[n.id] = { x: width / 2 + (k - (l.nodes.length - 1) / 2) * gap, y }; });
     });
-    return { pos, titles, height: top + (LAYERS.length - 1) * rowH + 70 };
+    return { pos, titles, height: top + (LAYERS.length - 1) * rowH + 96 };
   }, [width, horizontal, LAYERS]);
 
   // Conexiones (pedido del usuario: que no se entreveren): entre cada capa y la siguiente, todo se junta en un PUNTO DE
@@ -177,7 +182,7 @@ export function AgentNetwork({ run, now }: { run: LiveRun | null; now: number })
     const boxes: { key: string; x: number; y: number; w: number; h: number; state: NodeState }[] = [];
     if (!width) return { out, hubs, boxes };
     type P = { x: number; y: number };
-    const below = NODE / 2 + 40; // en vertical, las líneas salen por debajo del nombre
+    const below = NODE / 2 + 66; // en vertical, las líneas salen por debajo del nombre y del título de la capa
     const centers: P[] = LAYERS.map((l) => {
       const ps = l.nodes.map((n) => layout.pos[n.id]);
       return { x: ps.reduce((s, p) => s + p.x, 0) / ps.length, y: ps.reduce((s, p) => s + p.y, 0) / ps.length };
@@ -220,7 +225,7 @@ export function AgentNetwork({ run, now }: { run: LiveRun | null; now: number })
       // En columnas, la caja deja lugar al punto de unión entre capas vecinas.
       const half = horizontal ? Math.min(56, (centers[1].x - centers[0].x) / 2 - 9) : 58;
       const x0 = Math.min(...ps.map((p) => p.x)) - half, x1 = Math.max(...ps.map((p) => p.x)) + half;
-      const y0 = Math.min(...ps.map((p) => p.y)) - 34, y1 = Math.max(...ps.map((p) => p.y)) + 66;
+      const y0 = Math.min(...ps.map((p) => p.y)) - 34, y1 = Math.max(...ps.map((p) => p.y)) + (horizontal ? 66 : 86);
       boxes.push({ key: `b${i}`, x: x0, y: y0, w: x1 - x0, h: y1 - y0, state: ls[i] });
     });
     return { out, hubs, boxes };
@@ -243,7 +248,7 @@ export function AgentNetwork({ run, now }: { run: LiveRun | null; now: number })
 
   return (
     <div className="av-net">
-      <div ref={wrap} className={`av-net-canvas${horizontal ? '' : ' av-net-vertical'}`} style={{ height: layout.height || 380 }}>
+      <div ref={wrap} className={`av-net-canvas${horizontal ? '' : ' av-net-vertical'}${idle ? ' av-net-idle' : ''}`} style={{ height: layout.height || 380 }}>
         <svg className="av-net-svg" width={width} height={layout.height} aria-hidden="true">
           <defs>
             <radialGradient id="av-pulse"><stop offset="0%" stopColor="#D8F0A0" /><stop offset="60%" stopColor="#7DB51C" /><stop offset="100%" stopColor="#5B8806" stopOpacity="0" /></radialGradient>
@@ -251,7 +256,7 @@ export function AgentNetwork({ run, now }: { run: LiveRun | null; now: number })
           {net.boxes.map((b) => <rect key={b.key} x={b.x} y={b.y} width={b.w} height={b.h} rx={18} className={`av-net-box av-net-box-${b.state}`} />)}
           {edges.map((e) => <path key={e.key} d={e.d} className={`av-net-edge av-net-edge-${e.kind}`} />)}
           {net.hubs.map((h) => <circle key={h.key} cx={h.x} cy={h.y} r={h.kind === 'flow' ? 5 : 3.5} className={`av-net-hub av-net-hub-${h.kind}`} />)}
-          {motion && edges.filter((e) => e.kind !== 'dim').map((e, i) => {
+          {motion && !idle && edges.filter((e) => e.kind !== 'dim').map((e, i) => {
             const flow = e.kind === 'flow';
             // En los que trabajan, impulsos rápidos y seguidos; en lo ya hecho, alguno lento cada tanto (la red respira).
             const dur = flow ? 1.3 + (i % 5) * 0.12 : 5 + (i % 7) * 0.9;
@@ -262,7 +267,7 @@ export function AgentNetwork({ run, now }: { run: LiveRun | null; now: number })
             ));
           })}
           {layout.titles.map((t) => (
-            <text key={t.text} x={t.x} y={t.y} className="av-net-title" textAnchor={horizontal ? 'middle' : 'start'}>
+            <text key={t.text} x={t.x} y={t.y} className="av-net-title" textAnchor="middle">
               {/* En columnas, los títulos de dos palabras van en dos renglones. */}
               {horizontal && t.text.includes(' ')
                 ? t.text.split(' ').map((w, k) => <tspan key={w} x={t.x} dy={k ? 13 : -6}>{w}</tspan>)
@@ -287,7 +292,8 @@ export function AgentNetwork({ run, now }: { run: LiveRun | null; now: number })
         })}
       </div>
 
-      {focus && (
+      {/* El detalle solo al tocar un agente (lo que está haciendo ya lo dice la línea de arriba). */}
+      {focus && selected && (
         <div className={`av-net-detail av-net-detail-${focusState}`} role="status" aria-live="polite">
           <span className="av-net-detail-icon" aria-hidden="true"><focus.icon size={18} /></span>
           <div style={{ minWidth: 0 }}>

@@ -37,19 +37,23 @@
 
 /* ─── Pantalla ─── */
 .av-page { --av-border: var(--color-border-light, #E8EBE8); --av-text: var(--color-primary-dark, #22521D); color: var(--av-text); }
-.av-hero { position: relative; overflow: hidden; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
-  background: var(--color-white, #FCFCFC); border: 1px solid var(--av-border); border-radius: 18px; padding: 20px 24px; margin-bottom: 16px; }
-.av-hero h1 { margin: 0; font-size: 30px; letter-spacing: .1em; line-height: 1.1; }
-.av-hero p { margin: 6px 0 0; color: #4B5563; font-size: 14px; }
-.av-hero { padding-right: 130px; }
-.av-hero-palta { position: absolute; right: 28px; top: 50%; transform: translateY(-50%); pointer-events: none; }
-@media (max-width: 640px) { .av-hero { padding-right: 24px; } .av-hero-palta { display: none; } }
-.av-chips { display: flex; flex-wrap: wrap; gap: 8px; position: relative; }
-.av-chip { display: inline-flex; align-items: center; gap: 8px; background: #fff; border: 1px solid var(--av-border); border-radius: 999px; padding: 6px 12px; font-size: 13px; }
-
-.av-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
-.av-tab { font-family: inherit; font-size: 14px; border: 1px solid var(--av-border); background: #fff; color: var(--av-text); border-radius: 8px; padding: 8px 14px; cursor: pointer; }
-.av-tab[aria-current="page"] { background: var(--color-primary, #5B8806); border-color: var(--color-primary, #5B8806); color: #fff; font-weight: 600; }
+/* Toda la pantalla con puntitos de fondo (02/12): el fondo de la página entera, no solo del contenido. */
+.admin-layout.page-agentic { background-color: #F7F9F2;
+  background-image: radial-gradient(#D3DEBB 1.3px, transparent 1.5px), radial-gradient(#E6ECD6 1.1px, transparent 1.3px);
+  background-size: 20px 20px, 20px 20px; background-position: 0 0, 10px 10px; background-attachment: fixed; }
+.av-top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px 28px; margin: 4px 0 22px;
+  border-bottom: 1px solid #E2E8D6; }
+.av-top h1 { margin: 0 0 10px; font-size: 22px; letter-spacing: .14em; line-height: 1.1; }
+.av-tabs { display: flex; flex-wrap: wrap; gap: 4px 22px; }
+.av-tab { position: relative; font-family: inherit; font-size: 14px; border: 0; background: none; color: #6B7566; padding: 4px 0 12px; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px; transition: color .2s; }
+.av-tab::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; border-radius: 2px; background: transparent; transition: background .2s; }
+.av-tab:hover { color: var(--av-text); }
+.av-tab:focus-visible { outline: 2px solid var(--color-primary, #5B8806); outline-offset: 2px; border-radius: 4px; }
+.av-tab[aria-current="page"] { color: var(--av-text); font-weight: 600; }
+.av-tab[aria-current="page"]::after { background: var(--color-primary, #5B8806); }
+.av-tab-count { font-size: 11px; font-weight: 600; color: #fff; background: #8FAE5C; border-radius: 999px; padding: 1px 7px; }
+@media (max-width: 640px) { .av-tabs { gap: 2px 16px; } .av-top h1 { font-size: 19px; } }
 
 .av-panel { background: var(--color-white, #FCFCFC); border: 1px solid var(--av-border); border-radius: 16px; padding: 18px 20px; margin-bottom: 16px; }
 .av-panel h2 { margin: 0 0 12px; font-size: 16px; }
@@ -137,22 +141,9 @@
 .av-tag-warn { background: #FEF3C7; color: #713F12; }
 
 /* ─── En vivo: solo los agentes (2026-11-30) ─── */
-@keyframes av-drift { from { background-position: 0 0, 9px 9px; } to { background-position: 36px 18px, 45px 27px; } }
 @keyframes av-ring { 0% { box-shadow: 0 0 0 0 rgba(91,136,6,.35); } 70% { box-shadow: 0 0 0 14px rgba(91,136,6,0); } 100% { box-shadow: 0 0 0 0 rgba(91,136,6,0); } }
 @keyframes av-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
 @keyframes av-dot-type { 0%, 80%, 100% { opacity: .25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-2px); } }
-.av-live { position: relative; overflow: hidden; border-radius: 22px; border: 1px solid var(--av-border, #E8EBE8); background: #FBFCF7;
-  padding: 26px 26px 30px; margin-bottom: 16px; min-height: 420px; isolation: isolate; }
-.av-live-dots { position: absolute; inset: 0; z-index: -1; opacity: .55;
-  background-image: radial-gradient(#C9D8A8 1.4px, transparent 1.6px), radial-gradient(#E2EAC9 1.2px, transparent 1.4px);
-  background-size: 18px 18px, 18px 18px; background-position: 0 0, 9px 9px; }
-.av-live-on .av-live-dots { opacity: .8; animation: av-drift 6s linear infinite; }
-.av-live-palta { position: absolute; right: -18px; bottom: -30px; opacity: .22; z-index: -1; pointer-events: none; }
-.av-live-top { display: flex; align-items: center; gap: 14px; }
-.av-live-thumb { width: 64px; height: 64px; border-radius: 14px; object-fit: cover; background: #EEF2E8; flex: none; border: 1px solid #E2EAC9; }
-.av-live-product { font-size: 20px; font-weight: 700; color: var(--av-text, #22521D); line-height: 1.25; }
-.av-live-headline { margin: 18px 0 22px; font-size: 17px; color: #374151; min-height: 26px; }
-.av-live-on .av-live-headline { color: var(--color-primary, #5B8806); font-weight: 600; }
 .av-typing { display: inline-flex; gap: 3px; margin-left: 4px; vertical-align: middle; }
 .av-typing i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; animation: av-dot-type 1.2s infinite; }
 .av-typing i:nth-child(2) { animation-delay: .15s; } .av-typing i:nth-child(3) { animation-delay: .3s; }
@@ -167,7 +158,7 @@
 .av-net-canvas { position: relative; width: 100%; }
 .av-net-svg { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
 .av-net-title { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; fill: #7C8B6A;
-  paint-order: stroke; stroke: #FBFCF7; stroke-width: 5px; stroke-linejoin: round; }
+  paint-order: stroke; stroke: #F7F9F2; stroke-width: 5px; stroke-linejoin: round; }
 .av-net-edge { fill: none; stroke-linecap: round; transition: stroke .4s, opacity .4s; }
 .av-net-edge-dim { stroke: #D3DCC2; stroke-width: 1; opacity: .7; }
 .av-net-edge-on { stroke: #9CC24F; stroke-width: 1.4; opacity: .75; }
@@ -180,7 +171,7 @@
 .av-neuron:focus-visible { outline: none; }
 .av-neuron:focus-visible .av-neuron-core { outline: 2px solid var(--color-primary, #5B8806); outline-offset: 3px; }
 .av-neuron-label { margin-top: 6px; font-size: 11.5px; font-weight: 600; line-height: 1.2; text-align: center; width: 104px;
-  text-shadow: 0 0 4px #FBFCF7, 0 0 4px #FBFCF7, 0 0 2px #FBFCF7; }
+  text-shadow: 0 0 4px #F7F9F2, 0 0 4px #F7F9F2, 0 0 2px #F7F9F2; }
 .av-neuron-model { font-size: 10px; color: #8A9580; letter-spacing: .04em; text-align: center; width: 104px; }
 .av-neuron-done .av-neuron-core { background: radial-gradient(circle at 35% 30%, #F6FBEA, #E4F0C8); border: 1.5px solid #8FAE5C; color: #4E7A0A;
   animation: av-neuron-breathe 4.5s ease-in-out infinite; }
@@ -202,9 +193,8 @@
 .av-net-detail-run p { color: #2F5A06; font-weight: 600; }
 .av-net-detail-err { border-color: #F4B5AE; }
 .av-net-detail-err p { color: #B42318; }
-.av-live-foot { margin: 22px 0 0; }
 @media (prefers-reduced-motion: reduce) {
-  .av-live-dots, .av-typing i, .av-neuron-core, .av-net-edge-flow { animation: none !important; }
+  .av-typing i, .av-neuron-core, .av-net-edge-flow { animation: none !important; }
 }
 /* Puntos de unión entre capas y cajas de especialistas. */
 @keyframes av-hub-glow { 0%, 100% { r: 4.5; opacity: 1; } 50% { r: 6.5; opacity: .75; } }
@@ -228,3 +218,26 @@
 .av-live-beat-off i { background: #B42318; }
 @media (max-width: 640px) { .av-live-top { flex-wrap: wrap; } .av-live-beat { order: 3; } }
 @media (prefers-reduced-motion: reduce) { .av-live-beat-on i { animation: none; } }
+
+/* En vivo minimalista (02/12): sin recuadro; una línea arriba y la red ocupando la pantalla. */
+.av-live { position: relative; padding: 4px 0 20px; }
+.av-live-top { display: flex; align-items: center; gap: 14px; min-height: 52px; margin-bottom: 8px; }
+.av-live-thumb { width: 48px; height: 48px; border-radius: 12px; object-fit: cover; background: #EEF2E8; flex: none; border: 1px solid #E2EAC9; }
+.av-live-what { min-width: 0; flex: 1; }
+.av-live-product { font-size: 17px; font-weight: 700; color: var(--av-text, #22521D); line-height: 1.25; }
+.av-live-headline { margin: 2px 0 0; font-size: 15px; color: #8A9580; }
+.av-live-on .av-live-headline { color: var(--color-primary, #5B8806); font-weight: 600; }
+.av-live-last { margin: 4px 0 0; font-size: 13px; color: #8A9580; }
+.av-live-last a { color: #6B7566; }
+
+/* Red APAGADA en reposo: todo en el mismo tono gris verdoso, sin impulsos ni brillo. Se enciende al trabajar. */
+.av-net-idle .av-neuron-core { background: #FBFCF8 !important; border: 1.5px solid #D9DFCF !important; color: #B3BBA8 !important;
+  animation: none !important; box-shadow: none !important; }
+.av-net-idle .av-neuron { opacity: 1 !important; }
+.av-net-idle .av-neuron-label { color: #A7B09C; font-weight: 500; }
+.av-net-idle .av-neuron-model { color: #BEC5B4; }
+.av-net-idle .av-net-edge { stroke: #DCE2D2 !important; stroke-width: 1 !important; stroke-dasharray: none !important; animation: none !important; opacity: 1; }
+.av-net-idle .av-net-hub { fill: #D3DAC8 !important; animation: none !important; filter: none !important; }
+.av-net-idle .av-net-box { fill: rgba(255,255,255,.35) !important; stroke: #E1E6D8 !important; stroke-dasharray: none !important; }
+.av-net-idle .av-net-title { fill: #AEB6A3; }
+.av-net-canvas .av-neuron-core, .av-net-edge, .av-net-hub, .av-net-box { transition: all .5s ease; }
