@@ -32,11 +32,12 @@ export function AgenticValidatorPage() {
   const [params, setParams] = useSearchParams();
   const tab = (TABS.some((t) => t.key === params.get('tab')) ? params.get('tab') : 'vivo') as TabKey;
   const [summary, setSummary] = useState<AgenticSummary | null>(null);
-  // Los contadores de arriba se actualizan en cualquier pestaña (cada 10 s, solo si la pestaña del navegador se ve).
+  // Los contadores de arriba se actualizan en cualquier pestaña (cada 20 s, solo si la pestaña del navegador se ve; En
+  // vivo tiene su propia consulta liviana y más seguida).
   const refresh = useCallback(async () => {
     try { setSummary(await AgenticService.summary()); } catch { /* sigue con lo último */ }
   }, []);
-  useVisiblePolling(refresh, 10000);
+  useVisiblePolling(refresh, 20000);
 
   const c = summary?.counts;
   return (
@@ -66,7 +67,7 @@ export function AgenticValidatorPage() {
           ))}
         </nav>
 
-        {tab === 'vivo' && <LiveTab summary={summary} />}
+        {tab === 'vivo' && <LiveTab />}
         {tab === 'control' && <ControlTab summary={summary} onChange={refresh} />}
         {tab === 'productos' && <ProductsTab onQueued={refresh} />}
         {tab === 'listos' && <RunsTab onChange={refresh} />}

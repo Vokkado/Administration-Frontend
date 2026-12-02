@@ -60,6 +60,18 @@ export interface RunStep {
   tokens: { input: number; output: number; cacheRead: number; cacheWrite: number; calls: number } | null;
 }
 export interface RunDetail extends RunListItem { proposal: any; steps: RunStep[] }
+/** Paso de /live: sin lo que leyó el agente; parts = cuántos ítems leyó cada especialista del Lector (si los hubo). */
+export interface LiveStep {
+  step: string; model: string | null; status: string; summary: string | null; ms: number | null; usd: number | null;
+  calls: number | null; error: string | null; startedAt: string | null; finishedAt: string | null;
+  parts: { ingredientes: number; filas: number; nombre: string | null } | null;
+}
+export interface LiveRun {
+  id: string; productId: string; productName: string; image: string | null; status: RunStatus; currentStep: string | null;
+  confidence: Confidence | null; doubtCount: number; ready: boolean | null; costUsd: number | null; engine: Engine | null;
+  startedAt: string | null; finishedAt: string | null; steps: LiveStep[];
+}
+export interface LiveData { serverTime: string; running: number; queued: number; run: LiveRun | null }
 export interface AgentCard {
   id: string; nombre: string; modelo: string | null; version: number | null; fecha: string | null; cambios: string | null;
   herramientas: string | null; prohibido: string | null; reglas: string[]; huellaReglas: string; largo: number;
@@ -75,6 +87,8 @@ const data = <T,>(r: any): T => r.data as T;
 
 export const AgenticService = {
   summary: async () => data<AgenticSummary>(await apiService.get(`${BASE}/summary`)),
+  /** En vivo, liviano (~3 KB): la corrida que trabaja o la última, sin lo que leyó cada agente. */
+  live: async () => data<LiveData>(await apiService.get(`${BASE}/live`)),
   products: async (search = '', offset = 0, info: 'todos' | 'falta' | 'con' = 'todos', scope: ProductScope = 'validar') =>
     data<{ items: AgenticProduct[]; total: number }>(await apiService.get(`${BASE}/products`, { params: { search: search || undefined, offset, limit: 30, info: info === 'todos' ? undefined : info, scope } })),
   /** force = "Forzar con los agentes": cargan el producto aunque una persona ya lo haya empezado a editar. */
