@@ -7,6 +7,7 @@
  * Las fotos/textos se traen con "Traer fotos y textos" (sin IA) o al usar "Completar con IA (Beta)".
  */
 import { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { ValidationService, type EnrichmentSourceSummary, type LabelSources } from '../../services/validation.service';
 
 const STORE_LABELS: Record<string, string> = {
@@ -134,7 +135,7 @@ function LabelSourcesView({ labelSources, brand, loading, error, onFetch }: {
           )}
         </>
       )}
-      {zoom && (
+      {zoom && createPortal(
         <div
           role="dialog"
           aria-label="Foto en grande"
@@ -142,7 +143,9 @@ function LabelSourcesView({ labelSources, brand, loading, error, onFetch }: {
           style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.75)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'zoom-out', padding: 16 }}
         >
           <img src={zoom} alt="Etiqueta" style={{ maxWidth: '95vw', maxHeight: '92vh', objectFit: 'contain', background: '#fff', borderRadius: 8 }} />
-        </div>
+        </div>,
+        // Portal: dentro de la columna fija (sticky) quedaba debajo del encabezado del asistente.
+        document.body,
       )}
     </div>
   );
