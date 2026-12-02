@@ -73,6 +73,8 @@ export interface LiveRun {
   id: string; productId: string; productName: string; image: string | null; status: RunStatus; currentStep: string | null;
   confidence: Confidence | null; doubtCount: number; ready: boolean | null; costUsd: number | null; engine: Engine | null;
   startedAt: string | null; finishedAt: string | null; steps: LiveStep[];
+  /** Corrida del banco de medición (no de la cola real). */
+  bench?: boolean;
 }
 export interface LiveData { serverTime: string; running: number; queued: number; run: LiveRun | null }
 export interface AgentCard {

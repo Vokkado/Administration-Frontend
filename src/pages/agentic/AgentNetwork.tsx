@@ -123,6 +123,12 @@ function partSummary(step: LiveStep | undefined, part: NetNode['part']): string 
   return p.nombre ? `Leyó «${p.nombre}»` : 'Sin nombre en el frente';
 }
 
+const modelText = (n: NetNode, run: LiveRun | null) => {
+  const m = run?.steps.find((s) => s.step === n.step)?.model;
+  if (!m || n.model === 'código' || n.step === '__out') return n.model;
+  return m === 'codigo' ? 'código' : m;
+};
+
 export const secs = (ms: number) => (ms < 60_000 ? `${Math.max(0, Math.round(ms / 1000))} s` : `${Math.floor(ms / 60_000)} min ${Math.round((ms % 60_000) / 1000)} s`);
 
 /** `now`: hora del servidor (ms), corregida; la manda LiveTab y avanza cada segundo mientras trabajan. */
@@ -133,10 +139,12 @@ export function AgentNetwork({ run, now, idle = false }: { run: LiveRun | null; 
   const motion = !reducedMotion();
   // En columnas solo si entran los títulos de las capas; si no, en filas.
   const horizontal = width >= 1000;
-  const sp = usedSpecialists(run);
-  const hasJuez = !!run?.steps.some((s) => s.step === 'juez');
+  // En reposo se dibuja la red del motor de hoy (no la de la última corrida, que pudo ser una prueba con otros agentes).
+  const shown = idle ? null : run;
+  const sp = usedSpecialists(shown);
+  const hasJuez = !!shown?.steps.some((s) => s.step === 'juez');
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const LAYERS = useMemo(() => layersFor(run), [sp, hasJuez]);
+  const LAYERS = useMemo(() => layersFor(shown), [sp, hasJuez]);
 
   const states = useMemo(() => {
     const byStep = networkStates(run, LAYERS);
@@ -276,7 +284,8 @@ export function AgentNetwork({ run, now, idle = false }: { run: LiveRun | null; 
               aria-label={`${LAYERS.find((l) => l.nodes.includes(n))?.title}: ${n.label} (${st === 'run' ? 'trabajando' : st === 'done' ? 'listo' : st === 'skip' ? 'no hizo falta' : st === 'err' ? 'error' : 'esperando'})`}>
               <span className="av-neuron-core"><Icon size={20} aria-hidden="true" /></span>
               <span className="av-neuron-label">{n.label}</span>
-              <span className="av-neuron-model">{n.model}</span>
+              {/* El modelo con el que trabajó de verdad (sonnet, haiku, gpt-4.1…), si ya trabajó en esta corrida. */}
+              <span className="av-neuron-model">{modelText(n, idle ? null : run)}</span>
             </button>
           );
         })}

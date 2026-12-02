@@ -96,7 +96,7 @@ export function LiveTab({ onStatus }: { onStatus?: (working: boolean | null) => 
       <div className="av-live-top">
         {run?.image ? <img className={`av-live-thumb${live ? '' : ' av-live-thumb-off'}`} src={run.image} alt="" /> : run ? <span className="av-live-thumb av-live-thumb-off" aria-hidden="true" /> : null}
         <div className="av-live-what">
-          {live && <div className="av-live-product">{run?.productName}</div>}
+          {live && <div className="av-live-product">{run?.productName}{run?.bench && <span className="av-live-bench">Medición</span>}</div>}
           <p className="av-live-headline" role="status" aria-live="polite">
             {headline}{live && <span className="av-typing" aria-hidden="true"><i /><i /><i /></span>}
           </p>
