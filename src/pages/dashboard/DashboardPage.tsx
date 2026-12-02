@@ -4,6 +4,7 @@ import { AdminLayout } from '../../components/layout/AdminLayout';
 import { useRoles } from '../../hooks/useRoles';
 import { ADMIN_ONLY_ROLES, CATALOG_ROLES } from '../../modules/auth/types';
 import './DashboardPage.css';
+import { AgenticCard } from '../agentic/AgenticCard';
 
 /* ─────────────────────────────────────────────────────────────
  * CONFIGURACIÓN DEL DASHBOARD
@@ -78,6 +79,7 @@ const DASHBOARD_SECTIONS: DashboardSectionConfig[] = [
         cards: [
           { title: 'Restricciones', description: 'Gestiona las restricciones alimenticias', path: '/restrictions', buttonLabel: 'Ver Restricciones' },
           { title: 'Alérgenos', description: 'Gestiona los alérgenos del sistema', path: '/allergens', buttonLabel: 'Ver Alérgenos' },
+          { title: 'Sellos', description: 'Sellos de asociación que el usuario marca al cargar (ACELU, ADU, sin gluten…)', path: '/seals', buttonLabel: 'Ver Sellos' },
           { title: 'Atributos', description: 'Gestiona atributos y tipos de atributo', path: '/attributes', buttonLabel: 'Ver Atributos' },
           { title: 'Valores Nutricionales', description: 'Gestiona los valores nutricionales', path: '/nutrition-facts', buttonLabel: 'Ver Valores Nutricionales' },
           { title: 'Puntaje', description: 'Familias del puntaje (el máximo de cada una y por qué) y productos con puntaje aproximado (≈)', path: '/score', buttonLabel: 'Ver Puntaje' },
@@ -239,6 +241,8 @@ export function DashboardPage() {
                   </Button>
                 </DashboardCard>
               ))}
+              {/* Agentic Validator: tercera de Validación, con su propia tarjeta animada. */}
+              {group.name === 'Validación' && <AgenticCard />}
             </div>
           </section>
         ))}

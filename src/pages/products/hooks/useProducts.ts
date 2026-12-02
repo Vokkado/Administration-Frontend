@@ -4,6 +4,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { apiService } from '../../../services/api.service';
 import { ProductsService, type ProductSortBy } from '../../../services/products.service';
+import { ValidationService } from '../../../services/validation.service';
 import type { DataTableSort } from '../../../components/ui/DataTable';
 import { usePaginatedList } from '../../../hooks/usePaginatedList';
 import type { PaginatedFetchParams } from '../../../hooks/usePaginatedList';
@@ -71,6 +72,9 @@ export function useProducts() {
   const [filterInspected, setFilterInspected] = useState<string>('ALL');
   // 'NORMAL' (default) => productos normales | 'REFERENCE' => solo fichas reference (curaduría)
   const [filterReference, setFilterReference] = useState<string>('NORMAL');
+  // 'ALL' | 'approximate' (≈) | 'outdated' (calculado con reglas viejas)
+  const [filterScore, setFilterScore] = useState<string>('ALL');
+  const scoreFlag = filterScore === 'approximate' || filterScore === 'outdated' ? filterScore : undefined;
 
   const categoryId = filterCategory === 'ALL'
     ? undefined
@@ -110,11 +114,12 @@ export function useProducts() {
         categoryIds: resolvedCategoryIds,
         inspected,
         isReference,
+        scoreFlag,
         sortBy: sort.key as ProductSortBy,
         sortDir: sort.direction,
       });
     },
-    [categoryId, filterCategory, filterParentCategory, categories, inspected, isReference, sort],
+    [categoryId, filterCategory, filterParentCategory, categories, inspected, isReference, scoreFlag, sort],
   );
 
   const {
@@ -174,7 +179,10 @@ export function useProducts() {
   };
 
   const validateProduct = async (id: string, inspectedValue: boolean) => {
-    await apiService.put(`/products/${id}`, { isInspected: inspectedValue });
+    // Validar pasa por la misma aprobación que el asistente (2026-11-29): exige el tipo de producto, confirma vínculos y
+    // tags, da los puntos y avisa a quien lo cargó. Antes un PUT {isInspected} se salteaba todo eso.
+    if (inspectedValue) await ValidationService.approve(id);
+    else await apiService.put(`/products/${id}`, { isInspected: false });
     await refetch();
   };
 
@@ -218,6 +226,7 @@ export function useProducts() {
     filterCategory,
     filterInspected,
     filterReference,
+    filterScore,
     sort,
     currentPage,
     totalPages,
@@ -227,6 +236,7 @@ export function useProducts() {
     setFilterCategory,
     setFilterInspected,
     setFilterReference,
+    setFilterScore,
     setCurrentPage,
     setError,
     createProduct,

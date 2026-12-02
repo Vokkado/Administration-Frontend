@@ -81,6 +81,10 @@ export interface Product {
     restrictions?: ProductRestrictionsSnapshot | null;
     score?: number | null;
     scoreCalculatedAt?: string | null;
+    /** Puntaje aproximado (≈): a la etiqueta le faltan datos. */
+    scoreApproximate?: boolean;
+    /** Calculado con reglas viejas: se recalcula al abrirse (o con "Solo desactualizados"). */
+    scoreOutdated?: boolean;
     /** Quién lo validó y cuándo. Viene en el listado. */
     validatedByEmail?: string | null;
     validatedAt?: string | null;

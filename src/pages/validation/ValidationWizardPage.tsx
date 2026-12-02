@@ -30,7 +30,9 @@ import { ArSealsPanel } from './ArSealsPanel';
 import type { ArSeal } from './arFrontCheck';
 import { ScorePreviewPanel } from './ScorePreviewPanel';
 import { NovaPanel } from './NovaPanel';
+import { AssociationSealsPanel } from './AssociationSealsPanel';
 import { KcalPanel } from './KcalPanel';
+import { LabelChecksPanel, LIST_CHECKS, TABLE_CHECKS } from './LabelChecksPanel';
 import { NAME_RULE_HINT, BRAND_RULE_HINT, checkName, normalizeBrand } from './nameRules';
 import { NOVA4_HINT } from '../../constants/nova';
 import './ValidationWizardPage.css';
@@ -55,25 +57,33 @@ const TABS: Array<{ key: Tab; label: string; photo: SourcePhotoKey }> = [
   { key: 'mas', label: 'Más datos', photo: 'ingredients' },
 ];
 const SOURCES = ['', 'pos', 'eldorado', 'disco', 'tiendainglesa', 'manual'];
+/** País donde se ELABORÓ ("Industria Argentina"). Lo lee el Lector de Agentic Validator (2026-11-30). */
+const ORIGIN_COUNTRIES: [string, string][] = [['', '— (no lo dice)'], ['UY', 'Uruguay'], ['AR', 'Argentina'], ['BR', 'Brasil'], ['PY', 'Paraguay'], ['CL', 'Chile'],
+  ['US', 'Estados Unidos'], ['MX', 'México'], ['ES', 'España'], ['IT', 'Italia'], ['FR', 'Francia'], ['DE', 'Alemania'], ['NL', 'Países Bajos'], ['BE', 'Bélgica'],
+  ['PT', 'Portugal'], ['GB', 'Reino Unido'], ['CN', 'China'], ['TH', 'Tailandia'], ['AU', 'Australia'], ['PE', 'Perú'], ['CO', 'Colombia']];
 
 type Meta = {
   name: string; brand: string; barcode: string; image: string; categoryId: string;
-  registrationName: string; registrationCode: string; legalName: string;
+  registrationName: string; registrationCode: string; legalName: string; originCountry: string;
   alcoholGraduation: string; source: string; servingSizeAmount: string; servingSizeUnit: string;
   isUltraProcessed: boolean; isFatAlert: boolean; isSaturatedFatAlert: boolean; isSugarAlert: boolean; isSodiumAlert: boolean;
   /** Sellos argentinos del envase (producto importado). arEnabled = el envase trae sellos argentinos. */
   arEnabled: boolean; arSeals: ArSeal[];
+  /** Sellos de asociación confirmados (ids del catálogo). */
+  sealIds: string[];
 };
 type CompanyIds = { manufacturer: string; distributor: string; importer: string };
 
-const toMeta = (p: ValidationDetail['product']): Meta => ({
+const toMeta = (p: ValidationDetail['product'], seals: ValidationDetail['seals'] = []): Meta => ({
   name: p.name ?? '', brand: p.brand ?? '', barcode: p.barcode ?? '', image: p.image ?? '', categoryId: p.categoryId ?? '',
   registrationName: p.registrationName ?? '', registrationCode: p.registrationCode ?? '', legalName: p.legalName ?? '',
+  originCountry: p.originCountry ?? '',
   alcoholGraduation: p.alcoholGraduation != null ? String(p.alcoholGraduation) : '', source: p.source ?? '',
   servingSizeAmount: p.servingSizeAmount != null ? String(p.servingSizeAmount) : '', servingSizeUnit: p.servingSizeUnit ?? '',
   isUltraProcessed: !!p.isUltraProcessed, isFatAlert: !!p.isFatAlert, isSaturatedFatAlert: !!p.isSaturatedFatAlert,
   isSugarAlert: !!p.isSugarAlert, isSodiumAlert: !!p.isSodiumAlert,
   arEnabled: (p.frontSeals?.AR?.length ?? 0) > 0, arSeals: (p.frontSeals?.AR ?? []) as ArSeal[],
+  sealIds: (seals ?? []).map((s) => s.id),
 });
 
 /** Foto de lo guardado: si lo que hay en pantalla difiere, hay cambios sin guardar. */
@@ -149,7 +159,7 @@ export function ValidationWizardPage() {
           const role = pc.role.toLowerCase() as keyof CompanyIds;
           if (role in sel) sel[role] = pc.companyId;
         }
-        const m = toMeta(d.product);
+        const m = toMeta(d.product, d.seals);
         setDetail(d); setMeta(m); setCategories(cats); setCompanies(comps);
         setSelectedCompanyIds(sel);
         setSaved(snapshot(m, sel));
@@ -207,7 +217,7 @@ export function ValidationWizardPage() {
     await ValidationService.updateMeta(id, {
       name: meta.name, brand: meta.brand, barcode: meta.barcode, image: meta.image,
       categoryId: meta.categoryId || null, registrationName: meta.registrationName, registrationCode: meta.registrationCode,
-      legalName: meta.legalName, alcoholGraduation: meta.alcoholGraduation === '' ? null : Number(meta.alcoholGraduation),
+      legalName: meta.legalName, originCountry: meta.originCountry || null, alcoholGraduation: meta.alcoholGraduation === '' ? null : Number(meta.alcoholGraduation),
       source: meta.source || null, servingSizeAmount: meta.servingSizeAmount === '' ? null : Number(meta.servingSizeAmount.replace(',', '.')),
       servingSizeUnit: meta.servingSizeUnit || null, isUltraProcessed: meta.isUltraProcessed, isFatAlert: meta.isFatAlert,
       isSaturatedFatAlert: meta.isSaturatedFatAlert, isSugarAlert: meta.isSugarAlert, isSodiumAlert: meta.isSodiumAlert,
@@ -215,6 +225,8 @@ export function ValidationWizardPage() {
       // Sellos argentinos del envase: siempre se manda el estado actual ([] = no trae), así destildar
       // "El envase trae sellos argentinos" borra lo guardado antes en esta misma sesión.
       frontSeals: { AR: meta.arEnabled ? meta.arSeals : [] },
+      // Sellos de asociación confirmados (ACELU, ADU…): reemplazan lo que marcó el usuario.
+      sealIds: meta.sealIds,
     });
     setSaved(snapshot(meta, selectedCompanyIds));
   };
@@ -226,6 +238,8 @@ export function ValidationWizardPage() {
     setError(null);
     try {
       await saveMeta();
+      // Se recarga el detalle para que los controles de coherencia (porción, nombre) queden al día.
+      await loadDetail().catch(() => undefined);
       toast.success('Guardado', 'Los cambios del producto quedaron guardados.');
     } catch {
       toast.error('No se pudo guardar', 'Revisá tu conexión e intentá de nuevo.');
@@ -284,7 +298,8 @@ export function ValidationWizardPage() {
     setBusy(true);
     setError(null);
     try {
-      await ValidationService.reject(id);
+      // Si lo sugirieron los agentes, el motivo queda en el registro.
+      await ValidationService.reject(id, p?.agentRejectSuggestion ? `Sugerido por Agentic Validator: ${p.agentRejectSuggestion}` : undefined);
       setShowReject(false);
       navigate('/validation');
     } catch {
@@ -507,6 +522,16 @@ export function ValidationWizardPage() {
           </div>
         )}
 
+        {!p.isRejected && p.agentRejectSuggestion && (
+          <div className="vw-needs-photos vw-rejected" role="status">
+            <div>
+              <strong>Los agentes sugieren rechazarlo.</strong> {p.agentRejectSuggestion}
+              <div style={{ marginTop: 4 }}>No se rechazó: lo confirma una persona. Si no corresponde, validalo como siempre.</div>
+            </div>
+            <Button variant="outline" size="small" onClick={() => setShowReject(true)} disabled={busy}>Rechazar…</Button>
+          </div>
+        )}
+
         {p.needsPhotos && (
           <div className="vw-needs-photos" role="status">
             <div>
@@ -608,6 +633,8 @@ export function ValidationWizardPage() {
                     </div>
                   </div>
                 </div>
+                {/* Nombre vs lista ("sin azúcar" con azúcar, "con higos" sin higos…). */}
+                <LabelChecksPanel checks={detail.checks} only={LIST_CHECKS} />
               </div>
             )}
 
@@ -616,6 +643,7 @@ export function ValidationWizardPage() {
               // La leyenda va dentro de la card para que ésta arranque a la misma altura que las fotos.
               <div className="vw-card">
                 <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 12 }}><Legend /></div>
+                <LabelChecksPanel checks={detail.checks} only={LIST_CHECKS} />
                 <CompositionStep part="ingredients" productId={id} detail={detail} busy={busy} setBusy={setBusy} onChanged={loadDetail} />
               </div>
             )}
@@ -671,6 +699,7 @@ export function ValidationWizardPage() {
                   }
                 />
                 <KcalPanel detail={detail} />
+                <LabelChecksPanel checks={detail.checks} only={TABLE_CHECKS} okText="la tabla cierra con la porción y los macronutrientes." />
               </div>
             )}
 
@@ -707,6 +736,19 @@ export function ValidationWizardPage() {
                       onEnabled={(v) => set('arEnabled', v)}
                       values={meta.arSeals}
                       onChange={(v) => set('arSeals', v)}
+                    />
+                  </div>
+                </section>
+                <section className="vp-section">
+                  <div className="vp-section-head">
+                    <h3 className="vp-section-title">Sellos de asociación (ACELU, ADU…)</h3>
+                  </div>
+                  <div className="vp-section-body">
+                    <AssociationSealsPanel
+                      value={meta.sealIds}
+                      onChange={(ids) => set('sealIds', ids)}
+                      photoUrl={userCover ? userCover.replace(/cover\.jpg$/, 'seals.jpg') : null}
+                      userMarked={detail.seals ?? []}
                     />
                   </div>
                 </section>
@@ -801,6 +843,13 @@ export function ValidationWizardPage() {
                     </select>
                   </div>
                   <div className="form-group">
+                    <label className="form-label" htmlFor="vw-origin">País de origen</label>
+                    <select id="vw-origin" className="form-select" value={meta.originCountry} onChange={(e) => set('originCountry', e.target.value)}>
+                      {(ORIGIN_COUNTRIES.some(([c]) => c === meta.originCountry) ? ORIGIN_COUNTRIES : [...ORIGIN_COUNTRIES, [meta.originCountry, meta.originCountry] as [string, string]])
+                        .map(([c, n]) => <option key={c} value={c}>{n}</option>)}
+                    </select>
+                  </div>
+                  <div className="form-group">
                     <Input label="Graduación alcohólica (% vol)" type="number" value={meta.alcoholGraduation} onChange={(e) => set('alcoholGraduation', e.target.value)} fullWidth />
                   </div>
                 </div>
@@ -843,6 +892,14 @@ export function ValidationWizardPage() {
         {!missingType && detail.typeWarning && (
           // Solo avisa: un tipo que el puntaje no reconoce no frena la validación.
           <div className="vw-blind" role="note">{detail.typeWarning}</div>
+        )}
+        {(detail.checks ?? []).some((c) => c.severity === 'error') && (
+          // Solo avisa: los controles de coherencia no frenan la validación.
+          <div className="vw-blind" role="note">
+            <strong>La etiqueta tiene cosas que no cierran:</strong>
+            <ul>{(detail.checks ?? []).filter((c) => c.severity === 'error').map((c) => <li key={c.code + c.message}>{c.message}</li>)}</ul>
+            Revisalas en "Tabla nutricional" antes de validar.
+          </div>
         )}
         {blindIngredients.length > 0 && (
           <div className="vw-blind" role="alert">

@@ -1,16 +1,21 @@
 /**
- * Puntaje NUEVO (v4) en modo sombra: se muestra al lado del actual para comparar. No se guarda ni lo ve la app.
+ * Puntaje v4 (el que guarda y ve la app desde el 2026-11-22), con su desglose y, desde el 2026-11-29, la barrita del nivel
+ * de procesamiento (nada / procesado / leve / ultra / intenso) con cada ingrediente y lo que resta.
  * Modelo: pilares (nutrición 60 % · procesamiento 25 % · aditivos 15 %) por familia de producto, con techo,
  * los mismos 5 tramos de color que la app (85/65/45/25) y confianza según la calidad de los datos. Especificación: Backend/docs/MODELO_PUNTAJE_V4.md.
  */
 import { useState } from 'react';
 import { apiService } from '../../../services/api.service';
+import { scoreColor } from '../../../constants/scoreColors';
 export interface ScoreV4Result {
   score: number | null;
   reason?: string;
   family?: string;
   pillars?: { nutrition: number; processing: number; additives: number };
   novaMarkers?: number;
+  /** Nivel de procesamiento (modelo graduado 2026-11-29) e intensidad 0–100. */
+  novaLevel?: 'nada' | 'procesado' | 'leve' | 'ultra' | 'intenso';
+  novaIntensity?: number | null;
   ceilingEscaped?: boolean;
   cap?: string | null;
   confidence?: 'alta' | 'media' | 'baja';
@@ -31,11 +36,27 @@ export interface ScoreExplanation {
   headline: string;
   start?: number;
   startDetail?: string | null;
-  groups: Array<{ id: string; label: string; subtotal: number }>;
+  groups: Array<{ id: string; label: string; subtotal: number; summary?: string; items?: Array<{ label: string; note?: string | null; delta: number }>; meter?: ProcessingMeter }>;
   steps: Array<{ id: string; group: string; label: string; detail: string | null; delta: number; estimated: boolean }>;
   good: string[];
   notices: Array<{ kind: 'undeclared' | 'estimated' | 'data' | 'info' | 'approximate'; text: string }>;
   approximate?: boolean;
+}
+/** Barrita del nivel de procesamiento (la misma que la app). */
+export interface ProcessingMeter { level: 'nada' | 'procesado' | 'leve' | 'ultra' | 'intenso'; step: number; label: string; intensity: number | null; description: string }
+const METER_COLORS = ['#1baf7a', '#8cc63f', '#eda100', '#eb6834', '#b3261e'];
+const METER_STEPS = ['Nada', 'Procesado', 'Leve', 'Ultra', 'Intenso'];
+function MeterBar({ m }: { m: ProcessingMeter }) {
+  return (
+    <div style={{ margin: '4px 0 6px 12px' }} aria-label={`Nivel de procesamiento: ${m.label}`}>
+      <div style={{ display: 'flex', gap: 3 }}>
+        {METER_STEPS.map((_, i) => <div key={i} style={{ flex: 1, height: 7, borderRadius: 2, background: i <= m.step ? METER_COLORS[m.step] : '#e5e5e5' }} />)}
+      </div>
+      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 10, opacity: 0.6, marginTop: 2 }}>{METER_STEPS.map((x) => <span key={x}>{x}</span>)}</div>
+      <div style={{ marginTop: 4 }}><strong style={{ color: METER_COLORS[m.step] }}>{m.label}</strong>{m.intensity != null && m.step >= 2 ? <span style={{ opacity: 0.7 }}> · intensidad {m.intensity}/100</span> : null}</div>
+      <div style={{ fontSize: 12, opacity: 0.75 }}>{m.description}</div>
+    </div>
+  );
 }
 const num = (x: number) => (x > 0 ? '+' : x < 0 ? '−' : '') + String(Math.abs(x)).replace('.', ',');
 
@@ -61,7 +82,22 @@ function Breakdown({ e, score }: { e: ScoreExplanation; score: number }) {
         {groups.map((g) => (
           <div key={g.id} style={{ marginTop: 4 }}>
             <div style={{ ...row, fontWeight: 600 }}><span>{g.label}</span><span>{num(g.subtotal)}</span></div>
-            {steps.filter((s) => s.group === g.id).map((s) => (
+            {g.meter && <MeterBar m={g.meter} />}
+            {g.meter && g.items ? (
+              <>
+                {g.items.filter((it) => it.delta !== 0).map((it, i) => (
+                  <div key={`pi${i}`} style={{ ...row, paddingLeft: 12, opacity: 0.9 }}>
+                    <span>{it.label}{it.note ? <span style={{ opacity: 0.7 }}> — {it.note}</span> : null}</span>
+                    <span style={{ whiteSpace: 'nowrap' }}>{num(it.delta)}</span>
+                  </div>
+                ))}
+                {g.items.some((it) => it.delta === 0) && (
+                  <div style={{ ...row, paddingLeft: 12, fontSize: 12, opacity: 0.6 }}>
+                    <span>Sin efecto: {g.items.filter((it) => it.delta === 0).map((it) => it.label).join(', ')}</span>
+                  </div>
+                )}
+              </>
+            ) : steps.filter((s) => s.group === g.id).map((s) => (
               <div key={s.id} style={{ ...row, paddingLeft: 12, opacity: 0.9 }}>
                 <span>{s.label}{s.detail ? <span style={{ opacity: 0.7 }}> — {s.detail}</span> : null}</span>
                 <span style={{ whiteSpace: 'nowrap' }}>{s.estimated ? '≈ ' : ''}{num(s.delta)}</span>
@@ -80,11 +116,12 @@ function Breakdown({ e, score }: { e: ScoreExplanation; score: number }) {
 /** Mismos 5 tramos y colores que el puntaje de la app (85/65/45/25), con nombres neutros. */
 function light(score: number): { color: string; label: string } {
   const s = Math.round(score);
-  if (s >= 85) return { color: '#2E7D32', label: 'Muy alto' };
-  if (s >= 65) return { color: '#7CB342', label: 'Alto' };
-  if (s >= 45) return { color: '#F9A825', label: 'Medio' };
-  if (s >= 25) return { color: '#EF6C00', label: 'Bajo' };
-  return { color: '#C62828', label: 'Muy bajo' };
+  const color = scoreColor(s);
+  if (s >= 85) return { color, label: 'Muy alto' };
+  if (s >= 65) return { color, label: 'Alto' };
+  if (s >= 45) return { color, label: 'Medio' };
+  if (s >= 25) return { color, label: 'Bajo' };
+  return { color, label: 'Muy bajo' };
 }
 
 const CONFIDENCE: Record<string, { color: string; text: string }> = {
@@ -135,13 +172,15 @@ function Approximate({ reasons, photoNeeded }: { reasons?: string[] | null; phot
   );
 }
 
+const LEVEL_TEXT: Record<NonNullable<ScoreV4Result['novaLevel']>, string> = { nada: 'sin procesar', procesado: 'procesado', leve: 'ultraprocesado leve', ultra: 'ultraprocesado', intenso: 'ultraprocesado intenso' };
+
 export function ScoreV4Panel({ result, productId }: { result: ScoreV4Result | null | undefined; productId?: string }) {
   if (result === undefined) return null; // backend viejo: no manda el campo
   const box: React.CSSProperties = { border: '1px dashed #9E9E9E', borderRadius: 8, padding: 12, marginTop: 16, background: 'rgba(0,0,0,0.02)' };
   const title = (
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
-      <h4 style={{ margin: 0 }}>Puntaje nuevo <span style={{ fontWeight: 400, fontSize: 12 }}>(en prueba, no se publica)</span></h4>
-      {result?.version && <span style={{ fontSize: 11, opacity: 0.7 }}>v{result.version}</span>}
+      <h4 style={{ margin: 0 }}>Puntaje <span style={{ fontWeight: 400, fontSize: 12 }}>(el que ve la app)</span></h4>
+      {result?.version && <span style={{ fontSize: 11, opacity: 0.7 }}>v{result.version.replace(/-sombra$/, '')}</span>}
     </div>
   );
   if (result === null) return <div style={box}>{title}<p style={{ margin: '8px 0 0' }}>No se pudo calcular.</p></div>;
@@ -156,14 +195,14 @@ export function ScoreV4Panel({ result, productId }: { result: ScoreV4Result | nu
       {title}
       <div style={{ display: 'flex', gap: 12, alignItems: 'center', marginTop: 8 }}>
         <div style={{ background: l.color, color: '#fff', borderRadius: '50%', width: 52, height: 52, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: 18, flexShrink: 0 }}
-          aria-label={`Puntaje nuevo ${result.score}`}>
+          aria-label={`Puntaje ${result.score}`}>
           {result.score}
         </div>
         <div style={{ fontSize: 13, lineHeight: 1.5 }}>
           <div><strong style={{ color: l.color }}>{l.label}</strong> · familia <strong>{result.family}</strong>{result.ceilingEscaped ? ' · salió del techo de su familia (producto limpio)' : ''}</div>
           {result.pillars && (
             <div>Nutrición <strong>{result.pillars.nutrition}</strong>/100 · Procesamiento <strong>{result.pillars.processing}</strong>/100 · Aditivos <strong>{result.pillars.additives}</strong>/100
-              {result.novaMarkers ? ` · ${result.novaMarkers} marcador(es) de ultraprocesado` : ''}</div>
+              {result.novaLevel && result.novaLevel !== 'nada' ? ` · ${LEVEL_TEXT[result.novaLevel]}${result.novaIntensity ? ` (${result.novaIntensity}/100)` : ''}` : result.novaMarkers ? ` · ${result.novaMarkers} marcador(es) de ultraprocesado` : ''}</div>
           )}
           {result.cap && <div>Tope aplicado: {result.cap}</div>}
           {conf && <div style={{ color: conf.color }}>{conf.text}</div>}

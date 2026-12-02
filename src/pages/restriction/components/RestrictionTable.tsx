@@ -86,7 +86,9 @@ export function RestrictionTable({
       key: 'active',
       header: 'Estado',
       width: '80px',
-      render: (restriction) => (
+      render: (restriction) => restriction.isSystem ? (
+        <span className="form-hint" title="Restricción del sistema: la suma el análisis según el perfil (ej. embarazo). No se puede desactivar.">Sistema</span>
+      ) : (
         <label className="toggle-switch">
           <input
             type="checkbox"
@@ -120,7 +122,7 @@ export function RestrictionTable({
           >
             <img src={editIcon} alt="Editar" className="icon-img" />
           </button>
-          <AdminOnly>
+          {!restriction.isSystem && <AdminOnly>
             <button
               className="action-btn delete-btn"
               onClick={() => onDelete(restriction.id)}
@@ -128,7 +130,7 @@ export function RestrictionTable({
             >
               <img src={deleteIcon} alt="Eliminar" className="icon-img" />
             </button>
-          </AdminOnly>
+          </AdminOnly>}
         </>
       )}
     />

@@ -58,6 +58,7 @@ const TIERS: { tier: string; hint: string }[] = [
   { tier: 'FUZZY_INGREDIENT', hint: 'Coincidencia aproximada con el nombre de un ingrediente (no de una variante): se creó la variante. Conviene revisarla.' },
   { tier: 'AI', hint: 'No coincidió con nada: la IA inventó la ficha y creó ingrediente + variante.' },
   { tier: 'MANUAL', hint: 'Lo vinculó a mano un admin (con + Agregar o ✎ Corregir). Ya cuenta como revisado.' },
+  { tier: 'AGENT', hint: 'Lo eligió un agente de Agentic Validator (Vinculador) mirando la etiqueta. Revisalo antes de validar.' },
 ];
 const TIER_HINTS: Record<string, string> = Object.fromEntries(TIERS.map((t) => [t.tier, t.hint]));
 const NO_TIER_HINT = 'No hay registro de cómo se hizo este vínculo (por ejemplo, se cargó antes de que se guardara este dato).';
