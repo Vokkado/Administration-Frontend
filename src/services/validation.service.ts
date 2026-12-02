@@ -188,6 +188,8 @@ export interface ProductPart {
   servingSizeUnit: string | null;
   isInspected: boolean;
   score: number | null;
+  /** Puntaje aproximado (a la parte le falta la tabla): se muestra con ≈. */
+  scoreApproximate?: boolean;
   /** Cuántos ingredientes, filas de la tabla y alérgenos tiene cargados. */
   ingredients: number;
   nutrition: number;

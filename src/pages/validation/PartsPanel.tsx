@@ -268,8 +268,8 @@ function PartRow({ part, index, count, busy, showScore, onMove, onSave, onOpen, 
       <span className="vw-part-counts">{counts}</span>
       {showScore && (
         <span className="vw-part-score" style={{ background: scoreColor(part.score) }}
-          title={part.score == null ? 'Puntaje de la parte: todavía sin calcular' : 'Puntaje de la parte'} aria-label="Puntaje de la parte">
-          {part.score != null ? Math.round(part.score) : '—'}
+          title={part.score == null ? 'Puntaje de la parte: todavía sin calcular' : part.scoreApproximate ? 'Puntaje de la parte, aproximado: le falta la tabla (sale del promedio de su familia)' : 'Puntaje de la parte'} aria-label="Puntaje de la parte">
+          {part.score != null ? `${part.scoreApproximate ? '≈' : ''}${Math.round(part.score)}` : '—'}
         </span>
       )}
       <span className={`vw-status ${part.isInspected ? 'vw-status--ok' : 'vw-status--pending'}`}>{part.isInspected ? 'Validada' : 'Sin validar'}</span>
