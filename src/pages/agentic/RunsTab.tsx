@@ -106,7 +106,7 @@ export function RunsTab({ onChange }: { onChange: () => void }) {
                 <div className="av-row-title">{r.productName}</div>
                 <div className="av-small av-muted">
                   {r.status === 'done' ? `Terminó ${when(r.finishedAt)}` : r.status === 'running' ? `Trabajando · ${r.currentStep ?? 'empezando'}` : `Pedido ${when(r.createdAt)}`}
-                  {r.worker ? ` · ${r.worker === 'banco' ? 'banco de prueba' : r.engine === 'api' || r.worker === 'api' ? `API · ${usd(r.costUsd, 3)}` : 'Claude Code (cuenta)'}` : ''}
+                  {r.worker ? ` · ${r.worker === 'banco' ? 'banco de prueba' : r.engine === 'openai' ? `OpenAI · ${usd(r.costUsd, 3)}` : r.engine === 'api' || r.worker === 'api' ? `API · ${usd(r.costUsd, 3)}` : 'Claude Code (cuenta)'}` : ''}
                   {r.productValidated ? ' · ya validado' : ''}
                 </div>
               </div>

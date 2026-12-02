@@ -1,11 +1,13 @@
 /**
- * Quién trabaja la cola y cuánto se gastó (2026-11-30).
+ * Quién trabaja la cola y cuánto se gastó (2026-11-30; OpenAI desde el 02/12).
  *   API (créditos): el trabajador del backend llama a la API de Anthropic con los US$ 200/mes del plan Ultra. Cada
  *     paso mide sus tokens y su costo; se frena solo al llegar al tope del mes.
+ *   OpenAI (ChatGPT): el mismo trabajador, los mismos agentes y fichas, pero responde la API de OpenAI con el modelo
+ *     elegido (se paga con la clave de OpenAI del backend, aparte de los créditos de Anthropic).
  *   Claude Code (cuenta): Claude trabaja desde Claude Code con la cuenta Ultra; no tiene costo por producto.
  */
 import { useEffect, useState } from 'react';
-import { AgenticService, type AgenticSummary, type Engine } from '../../services/agentic.service';
+import { AgenticService, ENGINE_LABEL, type AgenticSummary, type Engine } from '../../services/agentic.service';
 import { useRoles } from '../../hooks/useRoles';
 
 export const usd = (n: number | null | undefined, digits = 2) =>
@@ -25,7 +27,9 @@ export function EnginePanel({ summary, onChange }: { summary: AgenticSummary | n
     try { await fn(); if (ok) setMsg(ok); onChange(); } catch (e: any) { setMsg(e?.response?.data?.message || 'No se pudo guardar.'); } finally { setBusy(false); }
   };
   const setEngine = (engine: Engine) => act(() => AgenticService.settings({ engine }),
-    engine === 'api' ? 'Motor: API. Si hay cola, empieza a trabajar ahora.' : 'Motor: Claude Code. El trabajador por la API se frena al terminar el producto en curso.');
+    engine === 'claude-code' ? 'Motor: Claude Code. El trabajador por la API se frena al terminar el producto en curso.' : `Motor: ${ENGINE_LABEL[engine]}. Si hay cola, empieza a trabajar ahora.`);
+  const setModel = (openaiModel: string) => act(() => AgenticService.settings({ openaiModel }), `Modelo de OpenAI: ${openaiModel}.`);
+  const byApi = b?.engine === 'api' || b?.engine === 'openai';
   const saveBudget = () => {
     const n = Number(budgetInput.replace(',', '.'));
     if (!Number.isFinite(n) || n < 0 || n > 200) { setMsg('El tope va de 0 a 200 dólares.'); return; }
@@ -44,7 +48,8 @@ export function EnginePanel({ summary, onChange }: { summary: AgenticSummary | n
         <div>
           <h2>Quién trabaja</h2>
           <div className="av-seg" role="radiogroup" aria-label="Motor de los agentes">
-            {([['api', 'API (créditos) · recomendado', 'Solo, desde el backend. Usa los US$ 200/mes de créditos del plan (si no se usan, se pierden).'],
+            {([['api', 'Claude · API de Anthropic', 'Solo, desde el backend. Usa los US$ 200/mes de créditos del plan (si no se usan, se pierden).'],
+              ['openai', 'OpenAI · ChatGPT', 'Solo, desde el backend, con los mismos agentes. Se paga con la clave de OpenAI (aparte de los créditos de Anthropic).'],
               ['claude-code', 'Claude Code (cuenta)', 'Claude desde Claude Code. Gasta el uso semanal del plan (el mismo con el que programamos).']] as const).map(([k, label, hint]) => (
               <button key={k} type="button" role="radio" aria-checked={b.engine === k} disabled={!isAdmin || busy}
                 className={`av-seg-btn${b.engine === k ? ' av-seg-on' : ''}`} onClick={() => b.engine !== k && setEngine(k)}>
@@ -52,16 +57,26 @@ export function EnginePanel({ summary, onChange }: { summary: AgenticSummary | n
               </button>
             ))}
           </div>
+          {b.engine === 'openai' && (
+            <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 10, flexWrap: 'wrap' }}>
+              <label className="av-small" htmlFor="av-openai-model">Modelo de OpenAI</label>
+              <select id="av-openai-model" className="av-input" style={{ minWidth: 0, width: 'auto' }} disabled={!isAdmin || busy}
+                value={b.openaiModel ?? 'gpt-4.1'} onChange={(e) => setModel(e.target.value)}>
+                {(b.openaiModels?.length ? b.openaiModels : ['gpt-4.1']).map((m) => <option key={m} value={m}>{m}</option>)}
+              </select>
+              <span className="av-small av-muted">El paso más simple usa gpt-4.1-mini.</span>
+            </div>
+          )}
           <p className="av-small" style={{ margin: '10px 0 0' }}>
-            {b.engine === 'api' ? (
+            {byApi ? (
               w.running
-                ? <><span className="av-dot av-dot-live" style={{ display: 'inline-block', marginRight: 6 }} aria-hidden="true" />Trabajando por la API {w.mode === 'lambda' ? 'en AWS' : 'en esta compu'}</>
+                ? <><span className="av-dot av-dot-live" style={{ display: 'inline-block', marginRight: 6 }} aria-hidden="true" />Trabajando por la API {b.engine === 'openai' ? 'de OpenAI ' : ''}{w.mode === 'lambda' ? 'en AWS' : 'en esta compu'}</>
                 : <span className="av-muted">Quieto{w.lastStop ? `: ${w.lastStop}` : ''}</span>
             ) : <span className="av-muted">La cola la toma Claude desde Claude Code cuando se lo pedís.</span>}
             {w.lastError && <span className="av-bad"> · Último error: {w.lastError}</span>}
           </p>
-          {b.engine === 'api' && !w.configured && <p className="av-small av-bad" style={{ margin: '6px 0 0' }}>Falta la clave de la API en el backend (ANTHROPIC_API_KEY).</p>}
-          {isAdmin && b.engine === 'api' && w.configured && (
+          {byApi && !w.configured && <p className="av-small av-bad" style={{ margin: '6px 0 0' }}>Falta la clave de la API en el backend.</p>}
+          {isAdmin && byApi && w.configured && (
             <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
               {w.running
                 ? <button type="button" className="btn btn-outline" disabled={busy} onClick={() => act(() => AgenticService.stopWorker(), 'Se frena al terminar el producto en curso.')}>Parar</button>
@@ -78,7 +93,7 @@ export function EnginePanel({ summary, onChange }: { summary: AgenticSummary | n
           </div>
           <p className="av-small av-muted" style={{ margin: '8px 0 0', lineHeight: 1.6 }}>
             {b.apiRunsDone > 0 ? <>{b.apiRunsDone} productos por la API · promedio {usd(b.avgPerProductUsd, 3)} por producto{canDo != null ? ` · alcanza para ~${canDo} más` : ''}<br /></> : null}
-            Medido con los tokens de cada paso. La cifra oficial está en la Console de Anthropic. Se renueva el día 19.
+            Medido con los tokens de cada paso (Claude y OpenAI juntos). Las cifras oficiales están en la Console de Anthropic y en platform.openai.com. Los créditos de Anthropic se renuevan el día 19.
           </p>
           {isAdmin && (
             <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 10, flexWrap: 'wrap' }}>

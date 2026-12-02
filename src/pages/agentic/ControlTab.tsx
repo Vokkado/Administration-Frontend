@@ -34,7 +34,9 @@ export function ControlTab({ summary, onChange }: { summary: AgenticSummary | nu
           <p className="av-small av-muted" style={{ marginTop: 12 }}>
             {summary?.budget?.engine === 'api'
               ? 'Trabaja la API de Anthropic en AWS (créditos del plan): toma la cola sola, de a un producto.'
-              : 'Trabaja Claude desde Claude Code con la cuenta Ultra: toma la cola cuando se lo pedís.'}
+              : summary?.budget?.engine === 'openai'
+                ? `Trabaja la API de OpenAI (${summary.budget.openaiModel ?? 'gpt-4.1'}) en AWS: toma la cola sola, de a un producto.`
+                : 'Trabaja Claude desde Claude Code con la cuenta Ultra: toma la cola cuando se lo pedís.'}
           </p>
         </section>
       </div>
