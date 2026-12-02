@@ -9,6 +9,13 @@
 import { useState } from 'react';
 import { Button, ConfirmDialog, useToast } from '../../components/ui';
 import { ValidationService, type ValidationDetail, type ProductPart, type PartsNutrition, type PartUnit } from '../../services/validation.service';
+import { scoreColor } from '../../constants/scoreColors';
+
+/** Cómo sale el puntaje según la tabla de las partes (va debajo de "Tabla:"). */
+const MODE_HINT: Record<PartsNutrition, string> = {
+  each: 'Cada parte tiene su puntaje; el del producto sale de la mezcla, pesando cada tabla por sus gramos.',
+  one: 'Un solo puntaje: el de la tabla impresa, que ya es la mezcla.',
+};
 
 /** "120", "12,5" → número; vacío → null; texto inválido → undefined. */
 function parseGrams(raw: string): number | null | undefined {
@@ -140,9 +147,11 @@ export function PartsPanel({ productId, detail, busy, setBusy, onChanged, onOpen
               Cuando la etiqueta separa los componentes (ej. "Nachos: …  Salsa: …"). La primera parte se queda con lo que ya está cargado en el producto.
             </p>
           )}
+          <p className="vp-order-hint">{MODE_HINT[hasParts ? mode : newMode]}</p>
 
           {parts.map((part, idx) => (
             <PartRow key={`${part.id}:${part.name}:${part.amount}:${part.unit}`} part={part} index={idx} count={parts.length} busy={busy}
+              showScore={mode === 'each'}
               onMove={(to) => move(idx, to)}
               onSave={(data) => run(async () => (await ValidationService.updatePart(part.id, data)).notes, 'No se pudo guardar la parte.')}
               onOpen={() => onOpen(part.id)}
@@ -212,8 +221,10 @@ export function PartsPanel({ productId, detail, busy, setBusy, onChanged, onOpen
 }
 
 /** Una parte: orden, nombre y gramos editables en la fila, lo que tiene cargado, estado y acciones. */
-function PartRow({ part, index, count, busy, onMove, onSave, onOpen, onDelete }: {
+function PartRow({ part, index, count, busy, showScore, onMove, onSave, onOpen, onDelete }: {
   part: ProductPart; index: number; count: number; busy: boolean;
+  /** Con una tabla por parte, cada parte tiene su puntaje; con una sola tabla, el único es el del producto. */
+  showScore: boolean;
   onMove: (to: number) => void;
   onSave: (data: { name?: string; amount?: number | null; unit?: PartUnit }) => void;
   onOpen: () => void;
@@ -255,6 +266,12 @@ function PartRow({ part, index, count, busy, onMove, onSave, onOpen, onDelete }:
         {part.unit && part.unit !== 'g' && part.unit !== 'ml' && <option value={part.unit}>{part.unit}</option>}
       </select>
       <span className="vw-part-counts">{counts}</span>
+      {showScore && (
+        <span className="vw-part-score" style={{ background: scoreColor(part.score) }}
+          title={part.score == null ? 'Puntaje de la parte: todavía sin calcular' : 'Puntaje de la parte'} aria-label="Puntaje de la parte">
+          {part.score != null ? Math.round(part.score) : '—'}
+        </span>
+      )}
       <span className={`vw-status ${part.isInspected ? 'vw-status--ok' : 'vw-status--pending'}`}>{part.isInspected ? 'Validada' : 'Sin validar'}</span>
       <span className="vw-part-actions">
         <Button variant="outline" size="small" onClick={onOpen} disabled={busy}>Abrir</Button>
