@@ -838,3 +838,5 @@
 .vw-locked { margin: 0 0 12px; padding: 8px 12px; border-radius: 8px; background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; font-size: 13.5px; }
 .vw-part-of { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
 .vw-part-of a { font-weight: 600; color: inherit; }
+/* Puntaje de cada parte (solo con una tabla por parte); colores de constants/scoreColors. */
+.vw-part-score { display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 22px; padding: 0 7px; border-radius: 999px; color: #fff; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
