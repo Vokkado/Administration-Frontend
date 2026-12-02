@@ -253,3 +253,20 @@
 .av-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .av-live-thumb-off { filter: grayscale(1); opacity: .55; }
 @media (prefers-reduced-motion: reduce) { .av-shine { animation: none; } .av-tab-dot-on::after { animation: none; transform: scale(1); } }
+
+/* Código (Fuentes, Cruce, Resultado) = cuadrado y FIJO; agentes (los que piensan con IA) = círculo con animación. */
+.av-neuron-code .av-neuron-core { border-radius: 10px; animation: none !important; box-shadow: none; }
+.av-neuron-code.av-neuron-run .av-neuron-core { box-shadow: 0 0 0 3px rgba(125,181,28,.25); }
+@keyframes av-orbit { to { transform: rotate(360deg); } }
+.av-neuron-agent .av-neuron-core { position: relative; }
+.av-neuron-agent .av-neuron-core::before { content: ''; position: absolute; inset: -6px; border-radius: 50%; border: 1.5px dashed #C9D6AE;
+  animation: av-orbit 16s linear infinite; pointer-events: none; }
+.av-neuron-agent.av-neuron-done .av-neuron-core::before { border-color: #A9C878; animation-duration: 12s; }
+.av-neuron-agent.av-neuron-run .av-neuron-core::before { border-color: #7DB51C; border-style: dashed; animation-duration: 3s; }
+.av-neuron-agent.av-neuron-skip .av-neuron-core::before { animation: none; border-style: dotted; }
+.av-net-idle .av-neuron-agent .av-neuron-core::before { border-color: #CAD3BC; animation-duration: 20s; }
+
+/* La red centrada en lo que queda de pantalla (no un hueco abajo). */
+.av-live { min-height: calc(100vh - 190px); display: flex; flex-direction: column; }
+.av-live > .av-net { flex: 1; display: flex; flex-direction: column; justify-content: center; padding-bottom: 40px; }
+@media (prefers-reduced-motion: reduce) { .av-neuron-agent .av-neuron-core::before { animation: none; } }
