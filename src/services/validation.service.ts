@@ -162,7 +162,46 @@ export interface ValidationProduct {
   agentRejectSuggestion?: string | null;
   validatedAt?: string | null;
   validatedByEmail?: string | null;
+  /** Producto con partes: si este producto ES una parte, el id del producto principal. */
+  parentProductId?: string | null;
+  /** Orden de la parte dentro del producto principal (1, 2…). */
+  partPosition?: number | null;
+  /** Cuánto de esta parte trae el envase (gramos o ml); pondera la tabla de la mezcla. */
+  partAmount?: number | null;
+  partUnit?: string | null;
+  /** Producto con partes: 'each' = una tabla por parte (la del producto se calcula); 'one' = una sola tabla a mano. */
+  partsNutrition?: PartsNutrition | null;
 }
+
+/** Cómo es la tabla de un producto con partes. */
+export type PartsNutrition = 'one' | 'each';
+export type PartUnit = 'g' | 'ml' | 'u';
+
+/** Una parte de un producto (ej. "Nachos" y "Salsa"): producto oculto con su propia composición. */
+export interface ProductPart {
+  id: string;
+  name: string;
+  position: number;
+  amount: number | null;
+  unit: string | null;
+  servingSizeAmount: number | null;
+  servingSizeUnit: string | null;
+  isInspected: boolean;
+  score: number | null;
+  /** Cuántos ingredientes, filas de la tabla y alérgenos tiene cargados. */
+  ingredients: number;
+  nutrition: number;
+  allergens: number;
+}
+
+/** Los números pueden venir como texto (numeric de Postgres). */
+const num = (v: unknown): number | null => (v == null || v === '' ? null : Number.isFinite(Number(v)) ? Number(v) : null);
+const toPart = (r: any): ProductPart => ({
+  id: r.id, name: r.name ?? '', position: Number(r.position ?? 0), amount: num(r.amount), unit: r.unit ?? null,
+  servingSizeAmount: num(r.servingSizeAmount), servingSizeUnit: r.servingSizeUnit ?? null,
+  isInspected: !!r.isInspected, score: num(r.score),
+  ingredients: Number(r.ingredients ?? 0), nutrition: Number(r.nutrition ?? 0), allergens: Number(r.allergens ?? 0),
+});
 
 /** Fotos que se pueden pedir con "Falta información". */
 export type NeedsPhotoPart = 'cover' | 'nutrition' | 'ingredients';
@@ -284,6 +323,10 @@ export interface ValidationDetail {
   seals?: { id: string; code: string; name: string; source: string; isInspected: boolean }[];
   /** Controles de coherencia sobre lo guardado (kJ como kcal, azúcares > carbohidratos, coma perdida…). */
   checks?: LabelCheck[];
+  /** Partes del producto (vacío si no tiene o si él mismo es una parte). */
+  parts?: ProductPart[];
+  /** Si este producto es una parte: el producto principal. */
+  parent?: { id: string; name: string } | null;
 }
 
 export interface CategoryOption { id: string; name: string }
@@ -370,7 +413,40 @@ export class ValidationService {
 
   static async getDetail(id: string): Promise<ValidationDetail> {
     const res = await apiService.get<any>(`${BASE}/${id}`);
-    return res.data;
+    const d = res.data;
+    if (d?.product) {
+      d.product.partAmount = num(d.product.partAmount);
+      d.product.partPosition = num(d.product.partPosition);
+    }
+    if (d) d.parts = Array.isArray(d.parts) ? d.parts.map(toPart) : [];
+    return d;
+  }
+
+  // ── Productos con partes ───────────────────────────────────────────────────
+  static async getParts(id: string): Promise<ProductPart[]> {
+    const res = await apiService.get<any>(`${BASE}/${id}/parts`);
+    return Array.isArray(res.data) ? res.data.map(toPart) : [];
+  }
+  /** La PRIMERA parte se lleva todo lo cargado en el producto (ingredientes, alérgenos, tipo y, con 'each', la tabla). */
+  static async createPart(id: string, data: { name: string; amount?: number | null; unit?: PartUnit; nutrition?: PartsNutrition }): Promise<{ part: ProductPart; notes: string[] }> {
+    const res = await apiService.post<any>(`${BASE}/${id}/parts`, data);
+    return { part: toPart(res.data?.part ?? {}), notes: res.data?.notes ?? [] };
+  }
+  /** Orden de las partes: todos los ids, de la primera a la última. */
+  static async reorderParts(id: string, partIds: string[]): Promise<void> {
+    await apiService.put(`${BASE}/${id}/parts/order`, { partIds });
+  }
+  static async setPartsMode(id: string, mode: PartsNutrition): Promise<void> {
+    await apiService.put(`${BASE}/${id}/parts/mode`, { mode });
+  }
+  static async updatePart(partId: string, data: { name?: string; amount?: number | null; unit?: PartUnit }): Promise<{ notes: string[] }> {
+    const res = await apiService.patch<any>(`${BASE}/parts/${partId}`, data);
+    return { notes: res.data?.notes ?? [] };
+  }
+  /** Borrar la última parte deja el producto como uno normal. */
+  static async deletePart(partId: string): Promise<{ notes: string[] }> {
+    const res = await apiService.delete<any>(`${BASE}/parts/${partId}`);
+    return { notes: res.data?.notes ?? [] };
   }
 
   /** "Falta información: pedir fotos" (el producto sigue pendiente). */

@@ -29,6 +29,7 @@ import { checkDecree, type DecreeKey } from './decreeCheck';
 import { ArSealsPanel } from './ArSealsPanel';
 import type { ArSeal } from './arFrontCheck';
 import { ScorePreviewPanel } from './ScorePreviewPanel';
+import { PartsPanel } from './PartsPanel';
 import { NovaPanel } from './NovaPanel';
 import { AssociationSealsPanel } from './AssociationSealsPanel';
 import { KcalPanel } from './KcalPanel';
@@ -118,7 +119,8 @@ export function ValidationWizardPage() {
   const menuRef = useRef<HTMLDivElement | null>(null);
   const [showScore, setShowScore] = useState(false);
   const [showValidate, setShowValidate] = useState(false);
-  const [showLeave, setShowLeave] = useState(false);
+  // Salir con cambios sin guardar: a dónde se iba (la lista, el producto principal o una parte).
+  const [leaveTo, setLeaveTo] = useState<string | null>(null);
   const [showReject, setShowReject] = useState(false);
 
   // Aviso a quien cargó el producto al validar (prendido por defecto, mensaje editable).
@@ -192,6 +194,11 @@ export function ValidationWizardPage() {
     window.addEventListener('mousedown', onDown);
     return () => window.removeEventListener('mousedown', onDown);
   }, [menuOpen]);
+
+  // Una parte no tiene pestaña de sellos (los octógonos son del producto principal).
+  useEffect(() => {
+    if (detail?.parent && tab === 'octogonos') setTab('portada');
+  }, [detail, tab]);
 
   const set = (k: keyof Meta, v: any) => setMeta((m) => (m ? { ...m, [k]: v } : m));
 
@@ -319,12 +326,15 @@ export function ValidationWizardPage() {
     } finally { setBusy(false); }
   };
 
-  const onBack = () => { if (dirty) setShowLeave(true); else navigate('/validation'); };
+  /** Ir a otra pantalla: con cambios sin guardar, pregunta antes. */
+  const goTo = (to: string) => { if (dirty) setLeaveTo(to); else navigate(to); };
+  const onBack = () => goTo('/validation');
+  const leave = () => { const to = leaveTo ?? '/validation'; setLeaveTo(null); navigate(to); };
   const onSaveAndLeave = async () => {
-    if (imageUrlInvalid) { setShowLeave(false); setError(IMAGE_URL_ERROR); return; }
+    if (imageUrlInvalid) { setLeaveTo(null); setError(IMAGE_URL_ERROR); return; }
     setBusy(true);
-    try { await saveMeta(); toast.success('Guardado', 'Los cambios del producto quedaron guardados.'); navigate('/validation'); }
-    catch { setShowLeave(false); toast.error('No se pudo guardar', 'Revisá tu conexión e intentá de nuevo.'); }
+    try { await saveMeta(); toast.success('Guardado', 'Los cambios del producto quedaron guardados.'); leave(); }
+    catch { setLeaveTo(null); toast.error('No se pudo guardar', 'Revisá tu conexión e intentá de nuevo.'); }
     finally { setBusy(false); }
   };
 
@@ -350,6 +360,13 @@ export function ValidationWizardPage() {
   const userCover = p.labelSources?.userPhotos?.cover ?? null;
   const isUserPhoto = !!meta.image && (meta.image === userCover || meta.image.includes(`/products/${id}/cover`));
   const nameIssues = checkName(meta.name, meta.brand);
+  // Productos con partes: una parte se edita acá mismo pero se valida con el producto principal;
+  // el principal arma ingredientes y alérgenos (y, con una tabla por parte, la tabla) con sus partes.
+  const parentOf = detail.parent ?? null;
+  const isPart = !!parentOf;
+  const hasParts = !isPart && (detail.parts?.length ?? 0) > 0;
+  const partsMode = p.partsNutrition ?? 'each';
+  const visibleTabs = isPart ? TABS.filter((t) => t.key !== 'octogonos') : TABS;
 
   // Lo que queda por mirar en cada pestaña (el número al lado del nombre).
   const pending: Record<Tab, { n: number; hint: string }> = {
@@ -406,6 +423,10 @@ export function ValidationWizardPage() {
             lista es este link ("Validación › producto"), no un botón. */}
         <nav className="vw-crumbs" aria-label="Ruta">
           <a href="/validation" className="vw-crumb-link" onClick={(e) => { e.preventDefault(); onBack(); }}>Validación</a>
+          {parentOf && (<>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+            <a href={`/validation/${parentOf.id}`} className="vw-crumb-link" onClick={(e) => { e.preventDefault(); goTo(`/validation/${parentOf.id}`); }}>{parentOf.name || 'Producto principal'}</a>
+          </>)}
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
           <span className="vw-crumb-here" aria-current="page">{meta.name || 'Sin nombre'}</span>
         </nav>
@@ -455,7 +476,8 @@ export function ValidationWizardPage() {
                   <line x1="14" y1="18" x2="16" y2="18" />
                 </svg>
               </Button>
-              <div className="vw-menu-wrap" ref={menuRef}>
+              {/* Una parte no se valida, rechaza ni pide fotos sola: va con el producto principal. */}
+              {!isPart && <div className="vw-menu-wrap" ref={menuRef}>
                 <Button variant="outline" className="vw-btn-more" onClick={() => setMenuOpen((v) => !v)} aria-expanded={menuOpen} aria-haspopup="menu">
                   Más acciones
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
@@ -470,16 +492,20 @@ export function ValidationWizardPage() {
                       : <button type="button" role="menuitem" className="vw-menu-item is-danger" onClick={() => { setMenuOpen(false); setShowReject(true); }} disabled={busy}>Rechazar producto</button>}
                   </div>
                 )}
-              </div>
+              </div>}
               {/* Siempre visible; se activa solo cuando hay cambios para guardar. */}
               <Button variant="outline" onClick={onSave} disabled={busy || !dirty}
                 title={dirty ? 'Guarda los cambios y te quedás en la pantalla' : 'No hay cambios para guardar'}>
                 Guardar
               </Button>
-              <Button variant="primary" onClick={() => setShowValidate(true)} disabled={busy || !!p.isRejected}
-                title={p.isRejected ? 'Para validarlo, primero volvelo a la cola' : 'Guarda, lo valida y vuelve a la lista'}>
-                Validar
-              </Button>
+              {isPart ? (
+                <span className="vw-notify-note" title="Al validar el producto principal se validan sus partes">Se valida junto con el producto principal</span>
+              ) : (
+                <Button variant="primary" onClick={() => setShowValidate(true)} disabled={busy || !!p.isRejected}
+                  title={p.isRejected ? 'Para validarlo, primero volvelo a la cola' : 'Guarda, lo valida y vuelve a la lista'}>
+                  Validar
+                </Button>
+              )}
             </div>
           </div>
 
@@ -494,7 +520,7 @@ export function ValidationWizardPage() {
           )}
 
           <nav className="vw-tabs" aria-label="Secciones del producto">
-            {TABS.map((t) => (
+            {visibleTabs.map((t) => (
               <button
                 key={t.key}
                 type="button"
@@ -510,6 +536,19 @@ export function ValidationWizardPage() {
         </div>
 
         {error && <div className="vw-error" role="alert">{error}</div>}
+
+        {parentOf && (
+          <div className="vw-needs-photos vw-skipped-photos vw-part-of" role="note">
+            <div>
+              Parte de:{' '}
+              <a href={`/validation/${parentOf.id}`} onClick={(e) => { e.preventDefault(); goTo(`/validation/${parentOf.id}`); }}>{parentOf.name || 'Producto principal'}</a>
+              {' · '}<strong>{meta.name || 'Sin nombre'}</strong>
+              {p.partAmount != null && <> · {String(p.partAmount).replace('.', ',')} {p.partUnit ?? 'g'}</>}
+              <div style={{ marginTop: 4 }}>Se valida junto con el producto principal. Sus ingredientes y alérgenos pasan solos al producto.</div>
+            </div>
+            <Button variant="outline" size="small" onClick={() => goTo(`/validation/${parentOf.id}`)} disabled={busy}>Volver al producto</Button>
+          </div>
+        )}
 
         {/* Avisos de estado que piden una acción (los demás estados van en la etiqueta de arriba). */}
         {p.isRejected && (
@@ -528,7 +567,7 @@ export function ValidationWizardPage() {
               <strong>Los agentes sugieren rechazarlo.</strong> {p.agentRejectSuggestion}
               <div style={{ marginTop: 4 }}>No se rechazó: lo confirma una persona. Si no corresponde, validalo como siempre.</div>
             </div>
-            <Button variant="outline" size="small" onClick={() => setShowReject(true)} disabled={busy}>Rechazar…</Button>
+            {!isPart && <Button variant="outline" size="small" onClick={() => setShowReject(true)} disabled={busy}>Rechazar…</Button>}
           </div>
         )}
 
@@ -642,9 +681,15 @@ export function ValidationWizardPage() {
             {tab === 'ingredientes' && (
               // La leyenda va dentro de la card para que ésta arranque a la misma altura que las fotos.
               <div className="vw-card">
+                {/* Partes (nachos + salsa…): solo en el producto principal, no dentro de una parte. */}
+                {!isPart && (
+                  <PartsPanel productId={id} detail={detail} busy={busy} setBusy={setBusy} onChanged={loadDetail}
+                    onOpen={(partId) => goTo(`/validation/${partId}`)} />
+                )}
                 <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 12 }}><Legend /></div>
+                {hasParts && <div className="vw-locked" role="note">Se arma solo con las partes: editá cada parte.</div>}
                 <LabelChecksPanel checks={detail.checks} only={LIST_CHECKS} />
-                <CompositionStep part="ingredients" productId={id} detail={detail} busy={busy} setBusy={setBusy} onChanged={loadDetail} />
+                <CompositionStep part="ingredients" productId={id} detail={detail} busy={busy} setBusy={setBusy} onChanged={loadDetail} readOnly={hasParts} />
               </div>
             )}
 
@@ -652,13 +697,21 @@ export function ValidationWizardPage() {
             {tab === 'alergenos' && (
               <div className="vw-card">
                 <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 12 }}><Legend /></div>
-                <CompositionStep part="allergens" productId={id} detail={detail} busy={busy} setBusy={setBusy} onChanged={loadDetail} />
+                {hasParts && <div className="vw-locked" role="note">Se arma solo con las partes: editá cada parte.</div>}
+                <CompositionStep part="allergens" productId={id} detail={detail} busy={busy} setBusy={setBusy} onChanged={loadDetail} readOnly={hasParts} />
               </div>
             )}
 
             {/* TABLA NUTRICIONAL (porción, tabla y chequeo de calorías) */}
             {tab === 'tabla' && (
               <div className="vw-card">
+                {hasParts && (
+                  <div className="vw-locked" role="note">
+                    {partsMode === 'each'
+                      ? 'Tabla de la mezcla, calculada con la tabla y los gramos de cada parte.'
+                      : 'Una sola tabla para todo el producto (la mezcla).'}
+                  </div>
+                )}
                 <CompositionStep
                   part="nutrition"
                   productId={id}
@@ -666,6 +719,7 @@ export function ValidationWizardPage() {
                   busy={busy}
                   setBusy={setBusy}
                   onChanged={loadDetail}
+                  readOnly={hasParts && partsMode === 'each'}
                   // La porción va pegada a la tabla porque se carga mirando la misma parte de la
                   // etiqueta. Es un dato de la ficha: se guarda con Guardar.
                   nutritionTop={
@@ -953,12 +1007,12 @@ export function ValidationWizardPage() {
       </Modal>
 
       {/* Salir con cambios sin guardar. */}
-      <Modal show={showLeave} title="Hay cambios sin guardar" onClose={() => !busy && setShowLeave(false)} maxWidth="520px">
+      <Modal show={leaveTo !== null} title="Hay cambios sin guardar" onClose={() => !busy && setLeaveTo(null)} maxWidth="520px">
         <div className="modal-body">
           <p className="vw-dialog-text">Si salís ahora se pierden los cambios de la ficha: nombre, porción, octógonos, categoría y demás.</p>
           <div className="vw-dialog-actions">
-            <Button variant="outline" onClick={() => setShowLeave(false)} disabled={busy}>Seguir editando</Button>
-            <Button variant="danger" onClick={() => navigate('/validation')} disabled={busy}>Salir sin guardar</Button>
+            <Button variant="outline" onClick={() => setLeaveTo(null)} disabled={busy}>Seguir editando</Button>
+            <Button variant="danger" onClick={leave} disabled={busy}>Salir sin guardar</Button>
             <Button variant="primary" onClick={onSaveAndLeave} disabled={busy}>Guardar y salir</Button>
           </div>
         </div>

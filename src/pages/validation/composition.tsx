@@ -242,10 +242,12 @@ const INGREDIENT_FILTERS: { key: IngredientFilter; label: string; hint: string; 
   { key: 'other-name', label: 'Ingrediente con otro nombre', hint: 'La variante de la etiqueta pertenece a un ingrediente que se llama distinto (ej. leche en polvo → Leche)', test: (i) => !sameName(i.variantName, i.ingredientName) },
 ];
 
-export function CompositionStep({ productId, detail, busy, setBusy, onChanged, nutritionTop, part = 'all' }: {
+export function CompositionStep({ productId, detail, busy, setBusy, onChanged, nutritionTop, part = 'all', readOnly = false }: {
   productId: string; detail: ValidationDetail; busy: boolean; setBusy: (b: boolean) => void; onChanged: () => void;
   /** Va arriba de la tabla nutricional (la porción, que es un dato del producto y la guarda el wizard). */
   nutritionTop?: React.ReactNode;
+  /** Solo lectura (producto con partes: la lista se arma sola con las partes). Sin IA ni botones. */
+  readOnly?: boolean;
   /**
    * Qué mostrar: el wizard tiene una pestaña para ingredientes (con la propuesta de la IA), otra
    * para los alérgenos y otra para la tabla.
@@ -315,6 +317,9 @@ export function CompositionStep({ productId, detail, busy, setBusy, onChanged, n
     setCreatingIngredient(false);
     if (ingredient.id) setVariantEditor({ id: null, ingredientId: ingredient.id });
   };
+
+  // Producto con partes: lo que se arma solo con las partes se muestra sin controles.
+  if (readOnly) return <ReadOnlyComposition part={part} detail={detail} nutritionTop={nutritionTop} />;
 
   return (
     <>
@@ -490,6 +495,64 @@ export function CompositionStep({ productId, detail, busy, setBusy, onChanged, n
           </SortableRow>
         ))}
       </Section>
+      )}
+    </>
+  );
+}
+
+/**
+ * Ingredientes, alérgenos o tabla de un producto con partes, sin controles: se arman solos con lo
+ * cargado en cada parte (unión de listas; tabla calculada con los gramos de cada parte).
+ */
+function ReadOnlyComposition({ part, detail, nutritionTop }: {
+  part: 'all' | 'ingredients' | 'allergens' | 'nutrition'; detail: ValidationDetail; nutritionTop?: React.ReactNode;
+}) {
+  const ingredients = [...detail.ingredients].sort((a, b) => (a.position ?? 999) - (b.position ?? 999));
+  return (
+    <>
+      {(part === 'all' || part === 'ingredients') && (
+        <Section title={`Ingredientes (${ingredients.length})`}>
+          {ingredients.length === 0 && <Muted>Sin ingredientes: cargalos en cada parte.</Muted>}
+          {ingredients.map((ing, idx) => (
+            <div key={ing.variantId} style={rowBox(ing.color)}>
+              <span style={{ minWidth: 22, textAlign: 'right', color: '#6b7280' }}>{idx + 1}</span>
+              <Dot color={ing.color} hint />
+              <span>{ing.variantName}</span>
+            </div>
+          ))}
+        </Section>
+      )}
+      {(part === 'all' || part === 'allergens') && (
+        <Section title={`Alérgenos (${detail.allergens.length})`}>
+          {(['CONTAINS', 'MAY_CONTAIN'] as AllergenPresence[]).map((p) => {
+            const items = detail.allergens.filter((a) => (a.presence === 'MAY_CONTAIN' ? 'MAY_CONTAIN' : 'CONTAINS') === p);
+            return (
+              <div key={p} className="vp-allergen-group">
+                <div className="vp-allergen-group-title">
+                  {PRESENCE[p].title}
+                  <span className="vp-allergen-group-count">{items.length}</span>
+                </div>
+                {items.length === 0 ? <Muted>{PRESENCE[p].empty}</Muted> : (
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                    {items.map((a) => <span key={a.allergenId} style={chip(a.color)}><Dot color={a.color} hint /> {a.allergenName}</span>)}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </Section>
+      )}
+      {(part === 'all' || part === 'nutrition') && (
+        <Section title={`Nutrición (${detail.nutrition.length})`}>
+          {nutritionTop}
+          {detail.nutrition.length === 0 && <Muted>Todavía no se puede calcular: faltan tablas o gramos de alguna parte.</Muted>}
+          {detail.nutrition.map((n) => (
+            <div key={n.nutritionFactId} style={{ ...rowBox(n.color), justifyContent: 'space-between' }}>
+              <span><Dot color={n.color} hint /> {n.name}</span>
+              <span className="is-num">{formatNutritionValue(n.value) || '—'} {n.unit ?? ''}</span>
+            </div>
+          ))}
+        </Section>
       )}
     </>
   );
