@@ -48,8 +48,8 @@ export function EnginePanel({ summary, onChange }: { summary: AgenticSummary | n
         <div>
           <h2>Quién trabaja</h2>
           <div className="av-seg" role="radiogroup" aria-label="Motor de los agentes">
-            {([['api', 'Claude · API de Anthropic', 'Solo, desde el backend. Usa los US$ 200/mes de créditos del plan (si no se usan, se pierden).'],
-              ['openai', 'OpenAI · ChatGPT', 'Solo, desde el backend, con los mismos agentes. Se paga con la clave de OpenAI (aparte de los créditos de Anthropic).'],
+            {([['api', 'Claude · API de Anthropic · recomendado', 'Solo, desde el backend. Usa los US$ 200/mes de créditos del plan (si no se usan, se pierden).'],
+              ['openai', 'OpenAI · ChatGPT (peores resultados)', 'Medido el 02/12 con los mismos 20 productos: 7 bien contra 10 de Claude, más errores en ingredientes y se confía de más. Es 15 % más barato. Solo de respaldo.'],
               ['claude-code', 'Claude Code (cuenta)', 'Claude desde Claude Code. Gasta el uso semanal del plan (el mismo con el que programamos).']] as const).map(([k, label, hint]) => (
               <button key={k} type="button" role="radio" aria-checked={b.engine === k} disabled={!isAdmin || busy}
                 className={`av-seg-btn${b.engine === k ? ' av-seg-on' : ''}`} onClick={() => b.engine !== k && setEngine(k)}>
