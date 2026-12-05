@@ -26,7 +26,12 @@ export interface ValidatorCounts {
     userId: string; email: string; name: string | null;
     validated: number; needsPhotos: number; reviewed: number; lastAt: string | null;
   }>;
+  /** Marcas de "Falta información" del Agentic Validator (sin persona), ya sumadas en `totals.needsPhotos`. */
+  agents?: { needsPhotos: number; lastAt: string | null };
 }
+
+/** Id del detalle para ver los productos que marcaron los agentes. */
+export const AGENTS_VALIDATOR_ID = 'agents';
 
 /** Un producto que validó o marcó una persona. `at` es null en los validados antes del 9/11/2026. */
 export interface ValidatorProduct {
