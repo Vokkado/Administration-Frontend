@@ -123,8 +123,10 @@ export function ValidationListPage() {
             </Tooltip>
           )}
           {!!p.pendingScorePhotos && (
-            <Tooltip content="Un usuario mandó la foto de la tabla porque el puntaje quedó aproximado. Entrá, cargá los datos y validá.">
-              <span className="vq-needs-photos vq-score-photo">📷 Foto de tabla nueva</span>
+            <Tooltip content={p.validatedAt
+              ? 'Un usuario mandó fotos nuevas (las de "Falta información" o la de la tabla por puntaje aproximado). Sigue validado: entrá, comparalas con lo cargado y corregí lo que no coincida.'
+              : 'Un usuario mandó la foto de la tabla porque el puntaje quedó aproximado. Entrá, cargá los datos y validá.'}>
+              <span className="vq-needs-photos vq-score-photo">📷 {p.pendingScorePhotos > 1 ? 'Fotos nuevas' : 'Foto nueva'}</span>
             </Tooltip>
           )}
           {p.needsPhotos && (
@@ -193,7 +195,7 @@ export function ValidationListPage() {
               <option value="no">Con información</option>
               <option value="rejected">🚫 Rechazados</option>
               <option value="validated">✅ Validados</option>
-              <option value="scorePhotos">📷 Foto de tabla nueva</option>
+              <option value="scorePhotos">📷 Fotos nuevas</option>
             </select>
             {needsFilter === 'validated' && (
               <button type="button" className="vq-filter vq-counts-btn" onClick={() => setShowCounts(true)}

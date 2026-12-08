@@ -286,7 +286,9 @@ export function ValidationWizardPage() {
     try {
       await saveMeta();
       await ValidationService.setNeedsPhotos(id, needsPhotosNote.trim() || undefined, needsParts);
-      toast.info('Fotos pedidas', 'Vuelve a la cola cuando un usuario las saque.');
+      toast.info('Fotos pedidas', detail?.product.isInspected
+        ? 'Sigue validado. Cuando un usuario las saque, quedan para revisar en "Fotos nuevas".'
+        : 'Vuelve a la cola cuando un usuario las saque.');
       navigate('/validation');
     } catch {
       setShowNeedsPhotos(false);
@@ -408,7 +410,9 @@ export function ValidationWizardPage() {
   const status = p.isRejected
     ? { text: 'Rechazado', cls: 'vw-status--rejected', title: 'No aparece en la cola ni en la app' }
     : p.isInspected
-      ? { text: 'Validado', cls: 'vw-status--ok', title: `${validatedByText(p.validatedByEmail, p.validatedAt)}. Si cambiás algo, se guarda igual.` }
+      ? p.needsPhotos
+        ? { text: `Validado · faltan fotos · ${needsPhotosShort(p.needsPhotosParts)}`, cls: 'vw-status--ok', title: `${validatedByText(p.validatedByEmail, p.validatedAt)}. Sigue validado mientras se esperan las fotos.` }
+        : { text: 'Validado', cls: 'vw-status--ok', title: `${validatedByText(p.validatedByEmail, p.validatedAt)}. Si cambiás algo, se guarda igual.` }
       : p.needsPhotos
         ? { text: `Faltan fotos · ${needsPhotosShort(p.needsPhotosParts)}`, cls: 'vw-status--pending', title: 'Esperando que un usuario saque las fotos' }
         : { text: 'Pendiente', cls: 'vw-status--pending', title: 'En la cola de validación' };
@@ -574,7 +578,9 @@ export function ValidationWizardPage() {
         {p.needsPhotos && (
           <div className="vw-needs-photos" role="status">
             <div>
-              <strong>Esperando foto de {needsPhotosText(p.needsPhotosParts)}.</strong> El próximo usuario que lo escanee o lo busque tiene que sacarla; cuando llegue, la marca se quita sola y vuelve a la cola.
+              <strong>Esperando foto de {needsPhotosText(p.needsPhotosParts)}.</strong> El próximo usuario que lo escanee o lo busque tiene que sacarla; cuando llegue, la marca se quita sola y {p.isInspected
+                ? 'el producto sigue validado (no se pisa nada): las fotos quedan arriba a la derecha y en el filtro "Fotos nuevas" para revisar.'
+                : 'vuelve a la cola.'}
               {p.needsPhotosNote && <div style={{ marginTop: 4 }}>Nota: {p.needsPhotosNote}</div>}
             </div>
             <Button variant="outline" size="small" onClick={onClearNeedsPhotos} disabled={busy}>Quitar marca</Button>
@@ -1021,10 +1027,18 @@ export function ValidationWizardPage() {
       {/* Pedir fotos que faltan. */}
       <Modal show={showNeedsPhotos} title={p.needsPhotos ? 'Editar las fotos pedidas' : 'Pedir fotos que faltan'} onClose={() => !busy && setShowNeedsPhotos(false)} maxWidth="560px">
         <div className="modal-body vw-needs-photos-form">
-          <p className="vw-dialog-text" style={{ margin: 0 }}>
-            Para cuando ninguna fuente deja validarlo (fotos chicas, lista cortada, sin tabla). Se guarda lo hecho y el próximo
-            usuario que lo escanee o lo busque tiene que sacar las fotos que tildes; cuando lleguen, vuelve a la cola.
-          </p>
+          {p.isInspected ? (
+            <p className="vw-dialog-text" style={{ margin: 0 }}>
+              Producto <strong>validado</strong> cuyos datos parecen no coincidir con el envase (por ejemplo, lo viste en el súper).
+              El próximo usuario que lo escanee o lo busque tiene que sacar las fotos que tildes. Sigue validado y con sus datos:
+              las fotos no se leen con IA, quedan en "Fotos nuevas" para que alguien las revise y corrija lo que haga falta.
+            </p>
+          ) : (
+            <p className="vw-dialog-text" style={{ margin: 0 }}>
+              Para cuando ninguna fuente deja validarlo (fotos chicas, lista cortada, sin tabla). Se guarda lo hecho y el próximo
+              usuario que lo escanee o lo busque tiene que sacar las fotos que tildes; cuando lleguen, vuelve a la cola.
+            </p>
+          )}
           <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
             {(['cover', 'nutrition', 'ingredients'] as NeedsPhotoPart[]).map((part) => (
               <label key={part} style={{ display: 'flex', gap: 6, alignItems: 'center', cursor: 'pointer' }}>
