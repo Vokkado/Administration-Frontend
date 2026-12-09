@@ -49,7 +49,10 @@ export function checkName(name: string, brand: string): NameIssue[] {
   const n = name.trim();
   if (!n) return out;
   const fixedUnits = normalizeUnits(n);
-  if (!/\d\s*(g|Kg|ml|L)\b/.test(fixedUnits)) out.push({ text: 'Falta el peso neto al final (ej. "500 g", "1 Kg", "1,5 L").' });
+  // R1b: venta al peso (quesos de corte, fiambres) → "por Kg" al final en lugar del peso neto.
+  const porKg = /\bpor Kg$/.test(fixedUnits);
+  if (!porKg && /\((kg|kilo)\)\s*$/i.test(fixedUnits)) out.push({ text: 'Venta al peso: terminá el nombre en "por Kg" (no "(Kg)").', fix: fixedUnits.replace(/\s*\((kg|kilo)\)\s*$/i, ' por Kg') });
+  else if (!porKg && !/\d\s*(g|Kg|ml|L)\b/.test(fixedUnits)) out.push({ text: 'Falta el peso neto al final (ej. "500 g", "1 Kg", "1,5 L"; venta al peso: "por Kg").' });
   else if (fixedUnits !== n) out.push({ text: `Unidades: "${fixedUnits}".`, fix: fixedUnits });
   const b = brand.trim();
   // Sin espacios, puntos ni mayúsculas ("Dr. Lemon" = "DR.LEMON"); las marcas de relleno no cuentan.
