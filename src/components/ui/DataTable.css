@@ -256,6 +256,26 @@ body.dt-resizing {
   align-items: center;
 }
 
+/* Acciones fijas a la derecha: si la tabla es más ancha que la pantalla (Ingredientes en una
+   notebook), el lápiz de editar no queda escondido al final del scroll horizontal. */
+.dt-table th.dt-actions-th,
+.dt-table td.dt-actions-cell {
+  position: sticky;
+  right: 0;
+  z-index: 1;
+}
+.dt-table th.dt-actions-th {
+  background: var(--color-primary-dark);
+}
+.dt-table td.dt-actions-cell {
+  background: var(--color-white);
+  box-shadow: -6px 0 8px -6px rgba(0, 0, 0, 0.18);
+}
+.dt-table tbody tr:hover td.dt-actions-cell,
+.dt-table tbody tr.row-inactive td.dt-actions-cell {
+  background: var(--color-grey-50);
+}
+
 /* Al ser flex, se alinea con justify-content: el text-align de la celda no le aplica. */
 .dt-table td.dt-actions-cell.dt-align-center .dt-actions { justify-content: center; }
 .dt-table td.dt-actions-cell.dt-align-right .dt-actions { justify-content: flex-end; }

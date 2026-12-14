@@ -308,7 +308,7 @@ export function DataTable<T>({
             })}
             {hasActions && (
               <th
-                className={cellClass(hideActionsOnMobile && 'dt-hide-mobile', alignClass(actionsAlign))}
+                className={cellClass('dt-actions-th', hideActionsOnMobile && 'dt-hide-mobile', alignClass(actionsAlign))}
                 style={actionsWidth ? { width: actionsWidth } : undefined}
               >
                 {actionsHeader}
