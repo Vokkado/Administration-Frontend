@@ -237,7 +237,7 @@ export function IngredientsPage() {
     setFormData({
       name: ingredient.name,
       toxicityLevel: ingredient.toxicityLevel || 'NONE',
-      score: ingredient.score.toString(),
+      score: ingredient.score?.toString() ?? '',
       reason: ingredient.reason || '',
       isInspected: ingredient.isInspected,
       isNutritive: ingredient.isNutritive || false,
