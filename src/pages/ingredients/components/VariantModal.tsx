@@ -374,7 +374,7 @@ export function VariantModal({
                           <span className="autocomplete-item-row">
                             <span className="autocomplete-item-name">{ing.name}</span>
                             <span className="autocomplete-item-meta">
-                              {ing.score} · {RISK_LABELS[ing.toxicityLevel as RiskLevel] ?? '—'}
+                              {ing.score ?? '—'} · {RISK_LABELS[ing.toxicityLevel as RiskLevel] ?? '—'}
                             </span>
                             <OriginBadge createdByAi={ing.createdByAi} inspected={ing.isInspected} approved={ing.inValidatedProduct} />
                           </span>

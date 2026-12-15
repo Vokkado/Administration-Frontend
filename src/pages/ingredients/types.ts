@@ -9,7 +9,7 @@ export interface Ingredient {
   id: string;
   name: string;
   toxicityLevel?: string;
-  score: number;
+  score?: number | null;
   reason?: string;
   isInspected: boolean;
   /** Quién lo validó en esta pantalla y cuándo (null si nadie / antes del registro). */

@@ -75,7 +75,8 @@ export function IngredientTable({
   onFilterReasonChange,
   onViewProducts,
 }: IngredientTableProps) {
-  const getScoreColor = (score: number): string => {
+  const getScoreColor = (score: number | null | undefined): string => {
+    if (score == null) return '#9E9E9E';
     if (score >= 8) return '#388E3C';
     if (score >= 5) return '#FBC02D';
     if (score >= 3) return '#F57C00';
@@ -114,7 +115,9 @@ export function IngredientTable({
         />
       ),
       render: (ingredient) => {
-        const riskKey = (ingredient.toxicityLevel || 'NONE') as keyof typeof RISK_LABELS;
+        // Sin nivel cargado no es "Ninguno": se muestra aparte para que se note que falta.
+        if (!ingredient.toxicityLevel) return <span className="badge badge-risk" style={{ color: '#9E9E9E', borderColor: '#9E9E9E' }}>Sin cargar</span>;
+        const riskKey = ingredient.toxicityLevel as keyof typeof RISK_LABELS;
         return (
           <span 
             className={`badge badge-risk badge-risk-${riskKey}`}
@@ -144,7 +147,7 @@ export function IngredientTable({
             borderColor: getScoreColor(ingredient.score)
           }}
         >
-          {ingredient.score === 0 ? 'No se evalúa' : `${ingredient.score}/10`}
+          {ingredient.score == null ? 'Sin cargar' : ingredient.score === 0 ? 'No se evalúa' : `${ingredient.score}/10`}
         </span>
       ),
     },
