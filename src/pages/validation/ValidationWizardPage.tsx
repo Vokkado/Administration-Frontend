@@ -995,7 +995,7 @@ export function ValidationWizardPage() {
                     aria-label="Mensaje del aviso"
                   />
                   <span className="vw-notify-note">
-                    Título: "¡Tu producto fue validado!" · {notifyMessage.length}/200
+                    Título: "¡Gracias! 🥑" · {notifyMessage.length}/200
                     {notifyMessage !== DEFAULT_APPROVAL_MESSAGE && (
                       <> · <button type="button" className="vw-notify-reset" onClick={() => setNotifyMessage(DEFAULT_APPROVAL_MESSAGE)}>volver al mensaje de siempre</button></>
                     )}
