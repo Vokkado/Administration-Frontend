@@ -1,0 +1,707 @@
+:where(.page-billing-plans) {
+  .plan-table-container {
+    background: #fff;
+    border-radius: 12px;
+    /* Scroll horizontal cuando la tabla no entra (como el resto de las tablas del admin); también recorta las esquinas. */
+    overflow-x: auto;
+    border: 1px solid #eadfd0;
+  }
+
+  .plan-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .plan-name {
+    font-weight: 600;
+  }
+
+  .plan-code {
+    font-size: 12px;
+    color: #8a7a66;
+  }
+
+  .plan-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .action-btn {
+    border: none;
+    background: transparent;
+    padding: 6px;
+    cursor: pointer;
+  }
+
+  .history-btn {
+    font: inherit;
+    font-size: 13px;
+    color: #8a5a1f;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .icon-img {
+    width: 18px;
+    height: 18px;
+  }
+
+  /* Modal */
+  .modal-form {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .plan-modal-form {
+    flex: 1;
+    min-height: 0;
+    padding: 0;
+  }
+
+  .plan-modal-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px 24px;
+    scrollbar-gutter: stable;
+  }
+
+  /* Precio con promoción: el anterior tachado, más chico y apagado, y el que se cobra. */
+  .plan-price-promo {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  /* Texto solo para el lector de pantalla. */
+  .plan-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .plan-compare-at {
+    color: var(--color-text-muted);
+    font-size: 0.9em;
+  }
+
+  .plan-note {
+    margin: 0;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: #fbf3e6;
+    color: #6b5435;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  /* Las dos columnas tienen la misma estructura (etiqueta + control de igual alto), así que
+     alinear arriba deja etiquetas y controles a la misma altura. */
+  .plan-row {
+    display: grid;
+    grid-template-columns: 1fr 140px;
+    gap: 12px;
+    align-items: start;
+  }
+
+  .plan-row .input {
+    height: 48px;
+  }
+
+  .plan-select {
+    cursor: pointer;
+  }
+
+  .plan-label-spacer {
+    visibility: hidden;
+  }
+
+  .plan-check-inline {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 48px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-primary-dark);
+    cursor: pointer;
+  }
+
+  .form-group label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+
+  /* El espaciado lo da el gap del cuerpo del modal: el margen global de .form-group lo duplicaba. */
+  .plan-modal-body .form-group {
+    margin-bottom: 0;
+  }
+
+  /* Mismo borde, radio, padding y foco que los campos de <Input>. */
+  .plan-modal-body .textarea {
+    width: 100%;
+    border-radius: 8px;
+    border: 2px solid var(--color-border);
+    padding: 12px 16px;
+    font-size: 16px;
+    font-family: inherit;
+    background: var(--color-white);
+    resize: vertical;
+    transition: all 0.2s ease;
+  }
+
+  .plan-modal-body .textarea:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(91, 136, 6, 0.1);
+  }
+
+  .plan-checks {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .plan-check {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 8px;
+    align-items: start;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-primary-dark);
+    cursor: pointer;
+  }
+
+  .plan-check input {
+    margin-top: 3px;
+  }
+
+  .plan-check-hint {
+    grid-column: 2;
+    font-weight: 400;
+    font-size: 12px;
+    color: #8a7a66;
+  }
+
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+
+  .plan-modal-actions {
+    padding: 12px 24px 16px;
+    border-top: 1px solid #f0e8dc;
+    background: #fff;
+  }
+
+  /* Historial */
+  .plan-history {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px 24px;
+    max-height: 60vh;
+    overflow-y: auto;
+  }
+
+  .plan-history-empty {
+    margin: 0;
+    color: #8a7a66;
+  }
+
+  .plan-history-item header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 13px;
+  }
+
+  .plan-history-item header span {
+    color: #8a7a66;
+  }
+
+  .plan-history-item ul {
+    margin: 6px 0 0;
+    padding-left: 18px;
+    font-size: 13px;
+  }
+
+  .plan-history-field {
+    font-weight: 600;
+  }
+
+  @media (max-width: 767px) {
+    .plan-modal-body,
+    .plan-history {
+      padding: 16px;
+    }
+
+    .plan-row {
+      grid-template-columns: 1fr;
+    }
+
+    /* Apilado, el checkbox ya no está al lado del campo: el espaciador solo dejaría un hueco. */
+    .plan-label-spacer {
+      display: none;
+    }
+
+    .plan-check-inline {
+      height: auto;
+    }
+
+    .plan-modal-actions {
+      padding: 12px 16px;
+    }
+  }
+}
+
+/* Pestañas de los modales (ModalTabs). Las de la página usan PageTabs, como Ingredientes. */
+:where(.page-billing-plans) {
+  .billing-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    border-bottom: 2px solid var(--color-border-light);
+    overflow-x: auto;
+    padding-bottom: 8px;
+  }
+
+  .billing-tab {
+    padding: 12px 24px;
+    background: transparent;
+    border: none;
+    border-bottom: 3px solid transparent;
+    color: var(--color-text-secondary);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+  }
+
+  .billing-tab:hover,
+  .billing-tab.active {
+    color: var(--color-primary);
+  }
+
+  .billing-tab.active {
+    border-bottom-color: var(--color-primary);
+  }
+
+  /* Pestaña Nutricionistas */
+  .access-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px 20px;
+    margin-bottom: 16px;
+  }
+
+  /* Los grupos traen un margen abajo (para apilarlos): acá van en fila, alineados por la base. */
+  .access-filters .filter-button-group {
+    margin-bottom: 0;
+  }
+
+  .access-plan-filter {
+    min-width: 160px;
+  }
+
+  /* Como un botón de filtro: mismo alto, borde, radio y letra. */
+  .access-filter-select {
+    width: 100%;
+    /* El alto de un .filter-btn (texto + 10px de padding arriba y abajo + borde): el select nativo suma espacio propio. */
+    height: calc(1.2em + 24px);
+    padding: 0 36px 0 16px;
+    border: 2px solid var(--color-border-light);
+    border-radius: 10px;
+    background: var(--color-white);
+    color: #555;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+    cursor: pointer;
+  }
+
+  .access-filter-select:hover,
+  .access-filter-select:focus-visible {
+    border-color: var(--color-primary);
+    outline: none;
+  }
+
+  .access-over {
+    color: var(--color-danger, #b3261e);
+    font-weight: 600;
+  }
+
+  .access-impact {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+
+  .access-impact p {
+    margin: 0;
+  }
+
+  .access-impact .history-btn {
+    align-self: flex-start;
+    border: none;
+    background: transparent;
+    padding: 0;
+    cursor: pointer;
+  }
+
+  .plan-note-warning {
+    background: #fdf0d8;
+    color: #6b4a12;
+  }
+
+  /* Modal de acceso */
+  .access-summary {
+    margin: 0;
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 6px 16px;
+    font-size: 14px;
+  }
+
+  .access-summary > div {
+    display: contents;
+  }
+
+  .access-summary dt {
+    color: #8a7a66;
+  }
+
+  .access-summary dd {
+    margin: 0;
+  }
+
+  .access-note {
+    display: block;
+    color: #8a7a66;
+    font-style: italic;
+  }
+
+  .access-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .access-duration {
+    border: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .access-duration legend {
+    font-weight: 600;
+    margin-bottom: 4px;
+    padding: 0;
+  }
+
+  /* Cuántos tienen hoy el plan, debajo de la pregunta (dato del momento en que se abrió el modal). */
+  .plan-apply-count {
+    margin: 0 0 4px;
+    font-size: 13px;
+    color: var(--color-text-muted);
+  }
+
+  .access-duration .plan-check-inline {
+    height: auto;
+  }
+
+  .access-date-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding-left: 24px;
+  }
+
+  .access-date {
+    max-width: 200px;
+  }
+
+  .access-quick {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .access-quick-btn {
+    font: inherit;
+    font-size: 13px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    border: 1px solid #eadfd0;
+    background: #fff;
+    color: #6b5435;
+    cursor: pointer;
+  }
+
+  .access-quick-btn:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+  }
+
+  .access-field-error {
+    margin: 0 0 0 24px;
+    font-size: 13px;
+    color: var(--color-danger, #b3261e);
+  }
+
+  @media (max-width: 640px) {
+    .access-summary {
+      grid-template-columns: 1fr;
+    }
+  }
+}
+
+/* Pestaña Cupones */
+:where(.page-billing-plans) {
+  /* Modales en pestañas (plan, nuevo cupón, detalle del cupón): ver ModalTabs. */
+  .modal-form-tabs {
+    flex-shrink: 0;
+    margin: 0;
+    padding: 4px 24px 0;
+  }
+
+  .modal-form-tabs .billing-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 12px 18px;
+  }
+
+  /* Algo obligatorio sin completar en esa pestaña. */
+  .modal-tab-missing {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #d97706;
+  }
+
+  /* Mismo alto en todas las pestañas: el modal no salta al cambiar. */
+  .modal-tab-panel {
+    min-height: 420px;
+    padding-top: 20px;
+  }
+
+  .coupon-amount-row,
+  .coupon-generate-row,
+  .coupon-usage-row,
+  .plan-pair-row {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  /* En su pestaña, la lista de códigos usa el alto del panel (que ya scrollea). */
+  .modal-tab-panel .coupon-codes {
+    max-height: none;
+  }
+
+  /* Pestaña Revisiones: un caso a la vez, con el selector arriba. */
+  .review-switch {
+    margin-bottom: 12px;
+  }
+
+  .review-switch .filter-button-group {
+    margin-bottom: 0;
+  }
+
+  .review-intro {
+    margin-bottom: 16px;
+  }
+
+  .review-reason {
+    display: block;
+    max-width: 320px;
+    white-space: normal;
+    line-height: 1.4;
+  }
+
+  .coupon-detail h4 {
+    margin: 8px 0;
+    font-size: 15px;
+  }
+
+  .coupon-section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .coupon-section-head .history-btn {
+    border: none;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .coupon-codes {
+    list-style: none;
+    margin: 0 0 8px;
+    padding: 2px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 8px;
+    max-height: 240px;
+    overflow-y: auto;
+    font-size: 13px;
+  }
+
+  .coupon-codes-more {
+    grid-column: 1 / -1;
+  }
+
+  /* Cada código en su casilla: se nota que son individuales. */
+  .coupon-code {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    padding: 6px 6px 6px 10px;
+    border: 1px solid var(--color-border-light);
+    border-radius: 8px;
+    background: var(--color-surface);
+  }
+
+  .coupon-code-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .coupon-code-value {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--color-text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .coupon-code-usage {
+    font-size: 11px;
+    color: var(--color-text-muted);
+  }
+
+  /* Código único ya canjeado: tachado y apagado, ya no sirve. */
+  .coupon-code.is-used {
+    background: var(--color-grey-50);
+    border-style: dashed;
+  }
+
+  .coupon-code.is-used .coupon-code-value {
+    text-decoration: line-through;
+    text-decoration-thickness: 2px;
+    color: var(--color-text-muted);
+    font-weight: 500;
+  }
+
+  .coupon-code-copy {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--color-primary);
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+  }
+
+  .coupon-code-copy:hover:not(:disabled) {
+    background: var(--color-success-light);
+    border-color: var(--color-primary-light);
+  }
+
+  .coupon-code-copy:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 1px;
+  }
+
+  .coupon-code-copy.is-copied {
+    color: var(--color-success-darker);
+    background: var(--color-success-light);
+  }
+
+  .coupon-code-copy:disabled {
+    color: var(--color-grey-300);
+    cursor: not-allowed;
+  }
+
+  .coupon-code-live {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .coupon-add-codes {
+    display: grid;
+    grid-template-columns: 110px 1fr auto;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .coupon-redemptions {
+    width: 100%;
+    font-size: 13px;
+  }
+
+  @media (max-width: 640px) {
+    .coupon-add-codes,
+    .coupon-amount-row,
+    .coupon-generate-row,
+    .coupon-usage-row,
+    .plan-pair-row {
+      grid-template-columns: 1fr;
+    }
+
+    .modal-form-tabs {
+      padding: 4px 16px 0;
+    }
+
+    .modal-form-tabs .billing-tab {
+      padding: 10px 12px;
+    }
+
+    .modal-tab-panel {
+      min-height: 0;
+    }
+  }
+}
