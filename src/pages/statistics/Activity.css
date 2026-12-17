@@ -84,6 +84,8 @@ span.activity-muted { margin: 0; }
 
 .activity-two { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; margin-bottom: 16px; }
 .activity-two > .activity-card { margin: 0; }
+.activity-halves { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.activity-section { margin: 0 0 10px; font-size: 16px; color: var(--color-primary-dark); }
 .activity-card-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
 
 .activity-bars-info { min-height: 36px; margin: 0; font-size: 13px; color: var(--color-grey-600); }
@@ -205,4 +207,9 @@ button.activity-account:focus-visible { outline: 2px solid var(--color-primary);
   .activity-table td:first-child { display: block; font-weight: 600; }
   .activity-table td:first-child small { font-weight: 400; }
   .activity-table td[data-label]::before { content: attr(data-label); text-align: left; white-space: normal; color: var(--color-grey-600); }
+}
+
+@media (max-width: 360px) {
+  .activity-segmented { min-width: 0; }
+  .activity-segmented button { min-width: 0; padding: 0 4px; font-size: 13px; }
 }

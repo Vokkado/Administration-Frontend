@@ -26,7 +26,7 @@ export interface ActivityReport {
   /** Abrieron la app. since: desde qué día se registra (null = todavía no hay datos). */
   opens: { value: number; noScan: number; since: string | null };
   series: SeriesPoint[];
-  funnel: { signups: number; scanned: number; repeated: number; active: number };
+  funnel: { signups: number; profiled: number; scanned: number; repeated: number; active: number };
   /** week1 / month1 en null: todavía no pasaron los días para saberlo. */
   cohorts: { month: string; signups: number; scanned: number; week1: number | null; month1: number | null }[];
 }
@@ -52,15 +52,28 @@ export interface MissingReport {
 
 export interface NotificationsReport {
   days: number;
-  types: { type: string; notices: number; sent: number; failed: number; noPhone: number; last: string }[];
-  reach: { android: number; ios: number; off: number };
+  /** Se cuentan personas, no teléfonos. ignored = le llegó y no lo tocó; unknown = su versión de la app no lo informa. */
+  types: { type: string; notices: number; sent: number; failed: number; noPhone: number; opened: number; ignored: number; unknown: number; last: string }[];
+  people: { id: string; type: string; title: string | null; at: string; openedAt: string | null; name: string | null; email: string | null; status: string }[];
+  reach: { people: number; on: number; off: number; none: number; android: number; ios: number };
+}
+
+export interface PermissionCount { granted: number; denied: number; undetermined: number }
+
+export interface DevicesReport {
+  days: number;
+  permissions: { platform: string; devices: number; camera: PermissionCount; notifications: PermissionCount }[];
+  versions: { version: string; devices: number }[];
+  firstUse: { opened: number; signedIn: number; cameraScreen: number; cameraGranted: number; codeRead: number; result: number };
+  blocked: { id: string; name: string | null; email: string | null; platform: string; camera: string | null; notifications: string | null; appVersion: string | null; last: string }[];
 }
 
 export interface UserActivity {
   user: { id: string; name: string | null; email: string | null; createdAt: string; lastAccess: string | null };
   days: number;
-  events: { kind: 'scan' | 'search' | 'miss' | 'open'; at: string; text: string | null; detail: string | null; found: number | null }[];
-  /** false: la política de privacidad vigente todavía no permite guardar búsquedas, códigos ni aperturas con el usuario. */
+  events: { kind: 'scan' | 'search' | 'miss' | 'open' | 'push'; at: string; text: string | null; detail: string | null; found: number | null }[];
+  phones: { platform: string; osVersion: string | null; deviceModel: string | null; appVersion: string | null; notifications: string | null; camera: string | null; last: string }[];
+  /** false: esta persona todavía no aceptó la política que permite guardar su actividad. */
   linked: boolean;
 }
 
@@ -91,8 +104,11 @@ export const AppMetricsService = {
   async getMissing(days: string, includeTeam: boolean): Promise<MissingReport> {
     return (await apiService.get<Envelope<MissingReport>>(`/admin/metrics/missing?days=${days}&includeTeam=${includeTeam}`)).data;
   },
-  async getNotifications(days: string): Promise<NotificationsReport> {
-    return (await apiService.get<Envelope<NotificationsReport>>(`/admin/metrics/notifications?days=${days}`)).data;
+  async getNotifications(days: string, includeTeam: boolean): Promise<NotificationsReport> {
+    return (await apiService.get<Envelope<NotificationsReport>>(`/admin/metrics/notifications?days=${days}&includeTeam=${includeTeam}`)).data;
+  },
+  async getDevices(days: string, includeTeam: boolean): Promise<DevicesReport> {
+    return (await apiService.get<Envelope<DevicesReport>>(`/admin/metrics/devices?days=${days}&includeTeam=${includeTeam}`)).data;
   },
   async getUserActivity(id: string, days: string): Promise<UserActivity> {
     return (await apiService.get<Envelope<UserActivity>>(`/admin/metrics/users/${id}/activity?days=${days}`)).data;

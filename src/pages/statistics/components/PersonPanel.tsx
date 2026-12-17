@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { LoadingSpinner, NotificationBanner, SearchInput } from '../../../components/ui';
 import { AppMetricsService, type TeamAccount, type UserActivity } from '../../../services/appMetrics.service';
 import { Segmented } from './MetricControls';
+import { PERMISSION_TEXT, PUSH_STATUS, platformName } from './devices';
 
 const PERIODS = [{ value: '30', label: '30 días' }, { value: '60', label: '60 días' }, { value: '90', label: '90 días' }];
 const ZONE = 'America/Montevideo';
@@ -15,6 +16,7 @@ function describe(e: Event): { what: string; text: string; note?: string } {
   if (e.kind === 'scan') return { what: 'Escaneó', text: e.text ?? '', note: e.detail ?? undefined };
   if (e.kind === 'search') return { what: 'Buscó', text: `“${e.text}”`, note: e.found ? `Encontró ${e.found}` : 'No estaba' };
   if (e.kind === 'miss') return { what: 'No encontró el código', text: e.text ?? '' };
+  if (e.kind === 'push') return { what: 'Le mandamos un aviso', text: e.text ?? '', note: PUSH_STATUS[e.detail ?? 'unknown'] };
   return { what: 'Abrió la app', text: '' };
 }
 
@@ -96,10 +98,16 @@ export function PersonPanel() {
             <p className="activity-muted">
               Se registró el {shortDate(data.user.createdAt)}. {data.user.lastAccess ? `Último uso: ${shortDate(data.user.lastAccess)}.` : 'Nunca entró a la app.'}
             </p>
+            {data.phones.map((p, i) => (
+              <p key={i} className="activity-muted">
+                {p.deviceModel || platformName(p.platform)}{p.appVersion && `, versión ${p.appVersion}`}. Cámara: {(PERMISSION_TEXT[p.camera ?? ''] ?? 'no se sabe').toLowerCase()}.
+                Notificaciones: {(PERMISSION_TEXT[p.notifications ?? ''] ?? 'no se sabe').toLowerCase()}.
+              </p>
+            ))}
             {!data.linked && (
               <p className="activity-muted">
-                Por ahora solo se ven los escaneos. Las búsquedas, los códigos que faltan y los días que abrió la app aparecen
-                cuando la persona acepte la Política de Privacidad que los nombre.
+                Todavía no aceptó la Política de Privacidad nueva: por ahora solo se ven los escaneos. Lo demás se registra desde que
+                la acepte.
               </p>
             )}
           </section>

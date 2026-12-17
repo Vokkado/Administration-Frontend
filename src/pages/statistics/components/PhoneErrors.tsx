@@ -43,7 +43,7 @@ export function PhoneErrors({ days }: { days: string }) {
           </div>
           <section className="activity-card">
             <h3>Qué falló en el teléfono</h3>
-            <p className="activity-muted">Primero los que cierran la app. Solo los mandan las versiones que ya traen este registro.</p>
+            <p className="activity-muted">Primero los que cierran la app. “La app se cerró sola” es un cierre del teléfono (memoria o una falla del sistema): sabemos la pantalla, no el motivo exacto. Solo los mandan las versiones que ya traen este registro.</p>
             {data.groups.length === 0 ? <p className="activity-muted">Ningún error en este período.</p> : (
               <table className="activity-table activity-table-text">
                 <thead><tr><th>Error</th><th>Cierra la app</th><th>Veces</th><th>Versiones</th><th>Última vez</th></tr></thead>

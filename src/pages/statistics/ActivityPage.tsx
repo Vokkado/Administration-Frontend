@@ -9,6 +9,7 @@ import { UsagePanel } from './components/UsagePanel';
 import { ErrorsPanel } from './components/ErrorsPanel';
 import { MissingPanel } from './components/MissingPanel';
 import { PersonPanel } from './components/PersonPanel';
+import { DevicesPanel } from './components/DevicesPanel';
 import { NotificationsPanel } from './components/NotificationsPanel';
 import './Activity.css';
 
@@ -17,13 +18,15 @@ const TABS = [
   { key: 'faltan' as const, label: 'Qué buscan' },
   { key: 'persona' as const, label: 'Por persona' },
   { key: 'avisos' as const, label: 'Notificaciones' },
+  { key: 'permisos' as const, label: 'Permisos' },
   { key: 'errores' as const, label: 'Errores' },
 ];
 const DESCRIPTIONS = {
   uso: 'Cuánta gente usa la app de verdad, y cuánta la deja.',
   faltan: 'Lo que escanean y no tenemos, y lo que escriben en el buscador.',
   persona: 'Qué hizo cada uno en la app, por fecha.',
-  avisos: 'Los avisos que mandamos a los teléfonos.',
+  avisos: 'Los avisos que mandamos, quién entró y a quién le podemos avisar.',
+  permisos: 'Lo que puede frenar a alguien: permisos, versión vieja o el primer uso.',
   errores: 'Lo que falla en el servidor y dentro del teléfono.',
 };
 
@@ -45,6 +48,7 @@ export function ActivityPage() {
       {tab === 'faltan' && <MissingPanel />}
       {tab === 'persona' && <PersonPanel />}
       {tab === 'avisos' && <NotificationsPanel />}
+      {tab === 'permisos' && <DevicesPanel />}
       {tab === 'errores' && <ErrorsPanel />}
     </AdminLayout>
   );

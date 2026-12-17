@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { LoadingSpinner, NotificationBanner } from '../../../components/ui';
 import { AppMetricsService, type ActivityFilters, type ActivityReport, type SeriesGroup, type SeriesPoint } from '../../../services/appMetrics.service';
 import { MetricBars } from './MetricBars';
-import { MetricSelect, Segmented, Tile } from './MetricControls';
+import { MetricSelect, Segmented, Tile, Steps } from './MetricControls';
 import { TeamAccountsModal } from './TeamAccountsModal';
 
 type Metric = 'active' | 'opened' | 'scans' | 'signups';
@@ -74,6 +74,7 @@ export function UsagePanel() {
   };
   const steps: [string, number][] = data ? [
     ['Se registraron', data.funnel.signups],
+    ['Completaron el perfil', data.funnel.profiled],
     ['Escanearon alguna vez', data.funnel.scanned],
     ['Escanearon en 2 días o más', data.funnel.repeated],
     ['Activos en los últimos 30 días', data.funnel.active],
@@ -137,12 +138,7 @@ export function UsagePanel() {
             <section className="activity-card">
               <h3>Hasta dónde llegan</h3>
               <p className="activity-muted">Los que se registraron en los últimos 90 días</p>
-              {steps.map(([label, n]) => (
-                <div key={label} className="activity-step">
-                  <div><span>{label}</span><strong>{n} · {percent(n, data.funnel.signups)}</strong></div>
-                  <div className="activity-track"><span style={{ width: `${data.funnel.signups ? (n / data.funnel.signups) * 100 : 0}%` }} /></div>
-                </div>
-              ))}
+              <Steps steps={steps} total={data.funnel.signups} />
             </section>
           </div>
 
