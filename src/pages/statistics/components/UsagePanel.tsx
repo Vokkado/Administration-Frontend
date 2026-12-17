@@ -5,10 +5,11 @@ import { MetricBars } from './MetricBars';
 import { MetricSelect, Segmented, Tile } from './MetricControls';
 import { TeamAccountsModal } from './TeamAccountsModal';
 
-type Metric = 'active' | 'scans' | 'signups';
+type Metric = 'active' | 'opened' | 'scans' | 'signups';
 
 const METRICS: { value: Metric; label: string }[] = [
   { value: 'active', label: 'Usuarios activos' },
+  { value: 'opened', label: 'Abrieron la app' },
   { value: 'scans', label: 'Escaneos' },
   { value: 'signups', label: 'Cuentas nuevas' },
 ];
@@ -43,7 +44,7 @@ function toBar(p: SeriesPoint, group: SeriesGroup, metric: Metric) {
     key: p.start,
     label: group === 'month' ? monthName(p.start).slice(0, 3) : dayMonth(p.start),
     value: p[metric],
-    detail: `${when}: ${count(p.active, 'activo', 'activos')} · ${count(p.scans, 'escaneo', 'escaneos')} · ${count(p.signups, 'cuenta nueva', 'cuentas nuevas')}`,
+    detail: `${when}: ${count(p.opened, 'abrió la app', 'abrieron la app')} · ${count(p.active, 'activo', 'activos')} · ${count(p.scans, 'escaneo', 'escaneos')} · ${count(p.signups, 'cuenta nueva', 'cuentas nuevas')}`,
   };
 }
 
@@ -117,6 +118,10 @@ export function UsagePanel() {
               detail={data.churn.before
                 ? `${data.churn.lost} de los ${data.churn.before} activos de los ${data.days} días anteriores no volvieron a escanear`
                 : `No hubo activos en los ${data.days} días anteriores`} />
+            <Tile label="Abrieron y no escanearon" value={data.opens.since ? data.opens.noScan : '–'}
+              detail={data.opens.since
+                ? `De ${data.opens.value} que abrieron la app en ${data.days} días. Se registra desde el ${dayMonth(data.opens.since)}`
+                : 'Todavía no hay datos'} />
             <Tile label="Productos escaneados" value={data.products.value}
               detail={`Distintos, en ${data.days} días. Escaneos en total: ${data.products.scans}`} />
           </div>

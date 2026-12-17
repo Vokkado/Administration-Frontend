@@ -76,7 +76,7 @@ span.activity-muted { margin: 0; }
 
 .activity-card h3 { margin: 0 0 4px; font-size: 16px; color: var(--color-primary-dark); }
 
-.activity-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+.activity-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; margin-bottom: 16px; }
 .activity-tile { display: flex; flex-direction: column; margin: 0; }
 .activity-tile-label { font-size: 14px; font-weight: 600; color: var(--color-grey-700); }
 .activity-tile-value { margin: 4px 0; font-size: 32px; font-weight: 700; line-height: 1.2; }
