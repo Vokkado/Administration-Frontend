@@ -56,6 +56,23 @@ export interface NotificationsReport {
   reach: { android: number; ios: number; off: number };
 }
 
+export interface UserActivity {
+  user: { id: string; name: string | null; email: string | null; createdAt: string; lastAccess: string | null };
+  days: number;
+  events: { kind: 'scan' | 'search' | 'miss' | 'open'; at: string; text: string | null; detail: string | null; found: number | null }[];
+  /** false: la política de privacidad vigente todavía no permite guardar búsquedas, códigos ni aperturas con el usuario. */
+  linked: boolean;
+}
+
+export interface PhoneErrorsReport {
+  days: number;
+  groups: {
+    id: string; message: string; stack: string | null; screen: string | null; fatal: boolean; times: number; users: number;
+    versions: string[]; systems: string[]; devices: string[]; first: string; last: string;
+  }[];
+  versions: { version: string; times: number; fatal: number }[];
+}
+
 export interface TeamAccount { id: string; name: string | null; email: string | null; isTeam: boolean; scans: number }
 
 interface Envelope<T> { data: T }
@@ -76,6 +93,14 @@ export const AppMetricsService = {
   },
   async getNotifications(days: string): Promise<NotificationsReport> {
     return (await apiService.get<Envelope<NotificationsReport>>(`/admin/metrics/notifications?days=${days}`)).data;
+  },
+  async getUserActivity(id: string, days: string): Promise<UserActivity> {
+    return (await apiService.get<Envelope<UserActivity>>(`/admin/metrics/users/${id}/activity?days=${days}`)).data;
+  },
+  async getPhoneErrors(days: string, version: string): Promise<PhoneErrorsReport> {
+    const qs = new URLSearchParams({ days });
+    if (version) qs.set('version', version);
+    return (await apiService.get<Envelope<PhoneErrorsReport>>(`/admin/metrics/phone-errors?${qs}`)).data;
   },
   async getTeamAccounts(search: string): Promise<TeamAccount[]> {
     const qs = search.trim() ? `?search=${encodeURIComponent(search.trim())}` : '';

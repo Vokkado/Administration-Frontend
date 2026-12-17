@@ -44,7 +44,7 @@ function toBar(p: SeriesPoint, group: SeriesGroup, metric: Metric) {
     key: p.start,
     label: group === 'month' ? monthName(p.start).slice(0, 3) : dayMonth(p.start),
     value: p[metric],
-    detail: `${when}: ${count(p.opened, 'abrió la app', 'abrieron la app')} · ${count(p.active, 'activo', 'activos')} · ${count(p.scans, 'escaneo', 'escaneos')} · ${count(p.signups, 'cuenta nueva', 'cuentas nuevas')}`,
+    detail: `${when}: ${metric === 'opened' ? `${count(p.opened, 'abrió la app', 'abrieron la app')} · ` : ''} ${count(p.active, 'activo', 'activos')} · ${count(p.scans, 'escaneo', 'escaneos')} · ${count(p.signups, 'cuenta nueva', 'cuentas nuevas')}`,
   };
 }
 
@@ -118,10 +118,8 @@ export function UsagePanel() {
               detail={data.churn.before
                 ? `${data.churn.lost} de los ${data.churn.before} activos de los ${data.days} días anteriores no volvieron a escanear`
                 : `No hubo activos en los ${data.days} días anteriores`} />
-            <Tile label="Abrieron y no escanearon" value={data.opens.since ? data.opens.noScan : '–'}
-              detail={data.opens.since
-                ? `De ${data.opens.value} que abrieron la app en ${data.days} días. Se registra desde el ${dayMonth(data.opens.since)}`
-                : 'Todavía no hay datos'} />
+            <Tile label="Abrieron y no escanearon" value={data.opens.noScan}
+              detail={`De ${data.opens.value} que abrieron la app en ${data.days} días`} />
             <Tile label="Productos escaneados" value={data.products.value}
               detail={`Distintos, en ${data.days} días. Escaneos en total: ${data.products.scans}`} />
           </div>
@@ -129,7 +127,7 @@ export function UsagePanel() {
           <div className="activity-two">
             <section className="activity-card">
               <div className="activity-card-head">
-                <MetricSelect label="Ver" value={metric} options={METRICS} onChange={(v) => setMetric(v as Metric)} />
+                <MetricSelect label="Ver" value={metric} options={METRICS.filter((m) => m.value !== 'opened' || data.opens.since)} onChange={(v) => setMetric(v as Metric)} />
                 <Segmented label="Agrupar por" value={filters.group} options={GROUPS} onChange={(v) => set({ group: v as SeriesGroup })} />
               </div>
               <MetricBars bars={data.series.map((p) => toBar(p, data.group, metric))} ongoing

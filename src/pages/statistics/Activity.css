@@ -163,6 +163,20 @@ span.activity-muted { margin: 0; }
 .activity-account small { font-size: 13px; color: var(--color-grey-600); }
 .activity-account span small { display: block; }
 
+button.activity-account { width: 100%; border-width: 0 0 1px; background: none; font: inherit; font-size: 14px; text-align: left; }
+button.activity-account:focus-visible { outline: 2px solid var(--color-primary); outline-offset: -2px; }
+.activity-person-hint { margin: 14px 0 0; }
+.activity-person-mail { margin-bottom: 4px; overflow-wrap: anywhere; }
+.activity-day::first-letter { text-transform: uppercase; }
+.activity-event { display: flex; gap: 14px; padding: 10px 0; border-top: 1px solid var(--color-grey-200); font-size: 14px; }
+.activity-event time { flex-shrink: 0; width: 44px; color: var(--color-grey-600); font-variant-numeric: tabular-nums; }
+.activity-event span { min-width: 0; overflow-wrap: anywhere; }
+.activity-event small { display: block; font-size: 12px; color: var(--color-grey-600); }
+
+.activity-details { margin-top: 4px; font-weight: 400; }
+.activity-details summary { display: inline-flex; align-items: center; min-height: 44px; font-size: 13px; font-weight: 600; text-decoration: underline; cursor: pointer; }
+.activity-details pre { max-height: 260px; margin: 8px 0 0; padding: 10px; border-radius: 8px; background: var(--color-grey-100); font-size: 12px; white-space: pre-wrap; overflow: auto; overflow-wrap: anywhere; }
+
 @media (max-width: 1100px) {
   .activity-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .activity-two { grid-template-columns: minmax(0, 1fr); }

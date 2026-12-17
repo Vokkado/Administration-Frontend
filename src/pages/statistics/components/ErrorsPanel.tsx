@@ -3,8 +3,11 @@ import { LoadingSpinner, NotificationBanner } from '../../../components/ui';
 import { AppMetricsService, type ErrorsReport } from '../../../services/appMetrics.service';
 import { MetricBars } from './MetricBars';
 import { Segmented, Tile } from './MetricControls';
+import { PhoneErrors } from './PhoneErrors';
 
 const PERIODS = [{ value: '1', label: '24 horas' }, { value: '7', label: '7 días' }, { value: '30', label: '30 días' }];
+
+const PLACES = [{ value: 'servidor', label: 'Servidor' }, { value: 'telefono', label: 'Teléfono' }];
 
 const number = (n: number) => n.toLocaleString('es-UY');
 const time = (ms: number) => (ms < 1000 ? `${ms} ms` : `${(ms / 1000).toFixed(1).replace('.', ',')} s`);
@@ -19,7 +22,21 @@ const when = (iso: string | null) => (iso
 const shortPath = (path: string) => path.replace(/[0-9a-f]{8}-[0-9a-f-]{27}/gi, '…').replace(/^\/api/, '') || '/';
 
 export function ErrorsPanel() {
+  const [where, setWhere] = useState('servidor');
   const [days, setDays] = useState('7');
+
+  return (
+    <>
+      <div className="activity-toolbar">
+        <Segmented label="Dónde" value={where} options={PLACES} onChange={setWhere} />
+        <Segmented label="Período" value={days} options={PERIODS} onChange={setDays} />
+      </div>
+      {where === 'telefono' ? <PhoneErrors days={days} /> : <ServerErrors days={days} />}
+    </>
+  );
+}
+
+function ServerErrors({ days }: { days: string }) {
   const [data, setData] = useState<ErrorsReport | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -36,7 +53,6 @@ export function ErrorsPanel() {
 
   return (
     <>
-      <div className="activity-toolbar"><Segmented label="Período" value={days} options={PERIODS} onChange={setDays} /></div>
       {error && <NotificationBanner type="error" message={error} />}
       {loading && !data && <LoadingSpinner />}
 
