@@ -42,6 +42,7 @@ const TagsPage = lazy(() => import('./pages/tags/TagsPage').then(m => ({ default
 const NotificationsPage = lazy(() => import('./pages/notifications/NotificationsPage').then(m => ({ default: m.NotificationsPage })));
 const ProductStatisticsPage = lazy(() => import('./pages/statistics/ProductStatisticsPage').then(m => ({ default: m.ProductStatisticsPage })));
 const UserStatisticsPage = lazy(() => import('./pages/statistics/UserStatisticsPage').then(m => ({ default: m.UserStatisticsPage })));
+const ActivityPage = lazy(() => import('./pages/statistics/ActivityPage').then(m => ({ default: m.ActivityPage })));
 const BadgesPage = lazy(() => import('./pages/statistics/BadgesPage').then(m => ({ default: m.BadgesPage })));
 const LegalPage = lazy(() => import('./pages/legal/LegalPage').then(m => ({ default: m.LegalPage })));
 const AppVersionsPage = lazy(() => import('./pages/app-versions/AppVersionsPage').then(m => ({ default: m.AppVersionsPage })));
@@ -301,6 +302,15 @@ function App() {
               element={
                 <ProtectedRoute>
                   <NotificationsPage />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/statistics/activity"
+              element={
+                <ProtectedRoute>
+                  <ActivityPage />
                 </ProtectedRoute>
               }
             />
