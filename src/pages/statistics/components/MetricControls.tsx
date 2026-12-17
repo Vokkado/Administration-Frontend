@@ -25,6 +25,19 @@ export function MetricSelect({ label, value, options, onChange }: ControlProps) 
   );
 }
 
+/** Pasos de un recorrido, con su parte del total. */
+export function Steps({ steps, total }: { steps: [string, number][]; total: number }) {
+  return steps.map(([label, n]) => {
+    const part = total ? Math.round((n / total) * 100) : 0;
+    return (
+      <div key={label} className="activity-step">
+        <div><span>{label}</span><strong>{n} · {part}%</strong></div>
+        <div className="activity-track"><span style={{ width: `${part}%` }} /></div>
+      </div>
+    );
+  });
+}
+
 export function Tile({ label, value, detail }: { label: string; value: string | number; detail: string }) {
   return (
     <div className="activity-card activity-tile">
