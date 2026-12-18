@@ -1,0 +1,22 @@
+name: Chequeos
+
+# Corre scripts/check.sh en cada PR: lo mismo que el hook de Claude en la nube.
+# Sin condiciones ni secretos de deploy, a propósito.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: bash scripts/check.sh
