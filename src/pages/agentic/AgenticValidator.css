@@ -18,20 +18,22 @@
 
 .av-green { color: var(--color-primary, #5B8806); }
 
-/* ─── Tarjeta del inicio ─── */
+/* ─── Mosaico del inicio (2026-12-17): mismo tamaño que .dashboard-tile, con puntitos y un borde que "respira" ─── */
 .av-card {
-  position: relative; display: block; min-height: 236px; box-sizing: border-box; overflow: hidden;
-  border-radius: 16px; background: var(--color-white, #FCFCFC); border: 1px solid var(--color-border-light, #E8EBE8);
-  box-shadow: 0 6px 24px rgba(34,82,29,.08); text-decoration: none; color: var(--color-primary-dark, #22521D);
-  padding: 20px; transition: transform .15s ease, box-shadow .15s ease;
+  position: relative; display: flex; align-items: center; gap: 12px; height: 100%; min-height: 100px; box-sizing: border-box;
+  padding: 12px 16px 12px 14px; border: 1px solid #9DBB5E; border-radius: 8px; text-decoration: none;
+  color: var(--color-primary-dark, #22521D);
+  background-color: #F7F9F2; background-image: radial-gradient(#D3DEBB 1.2px, transparent 1.5px); background-size: 16px 16px;
+  animation: av-glow 3.2s ease-in-out infinite;
 }
-.av-card:hover, .av-card:focus-visible { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(34,82,29,.14); }
-.av-card-palta { position: absolute; right: 18px; top: 16px; }
-.av-card-badge { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .14em; color: #fff; background: var(--color-primary, #5B8806); border-radius: 999px; padding: 4px 10px; }
-.av-card-title { display: block; margin-top: 34px; font-size: 24px; font-weight: 700; letter-spacing: .1em; line-height: 1.2; position: relative; }
-.av-card-sub { display: block; margin-top: 6px; font-size: 13px; color: #4B5563; position: relative; }
-.av-card-status { display: flex; align-items: center; gap: 8px; margin-top: 18px; font-size: 13px; color: #374151; position: relative; }
-.av-card-go { position: absolute; right: 20px; bottom: 18px; font-weight: 600; color: var(--color-primary, #5B8806); font-size: 14px; }
+.av-card:focus-visible { outline: 2px solid var(--color-primary, #5B8806); outline-offset: 2px; }
+.av-card:hover { text-decoration: none; }
+.av-card-body { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.av-card-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.av-card-title { font-size: 14px; font-weight: 700; letter-spacing: .05em; line-height: 1.2; }
+.av-card-badge { font-size: 11px; font-weight: 600; color: #fff; background: var(--color-primary, #5B8806); border-radius: 999px; padding: 1px 7px; }
+.av-card-status { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #374151; }
+@media (prefers-reduced-motion: reduce) { .av-card { animation: none; } }
 .av-dot { width: 8px; height: 8px; border-radius: 50%; background: #9CA3AF; flex: none; }
 .av-dot-live { background: var(--color-primary, #5B8806); animation: av-pulse 1.4s ease-in-out infinite; }
 

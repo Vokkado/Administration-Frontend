@@ -14,3 +14,47 @@
     padding: var(--spacing-xl) var(--spacing-lg);
   }
 }
+
+/* Camino de vuelta para pantallas sin PageHeader (PanelBreadcrumb): mismo aspecto que .page-breadcrumb. */
+.panel-breadcrumb {
+  margin: 0 0 var(--spacing-md);
+}
+
+.panel-breadcrumb ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  color: var(--color-grey-500);
+}
+
+.panel-breadcrumb li + li::before {
+  content: '/';
+  margin: 0 8px;
+  color: var(--color-grey-300);
+}
+
+.panel-breadcrumb a {
+  color: var(--color-grey-500);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.panel-breadcrumb a:hover {
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+
+.panel-breadcrumb a:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+.panel-breadcrumb [aria-current='page'] {
+  font-weight: 600;
+  color: var(--color-primary-dark);
+}

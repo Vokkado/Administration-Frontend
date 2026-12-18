@@ -1,244 +1,286 @@
-/* Navbar Styles */
+/* Header del panel (rediseño 2026-12-18): 64px, borde fino abajo, pestañas y un solo botón de cuenta. */
 .navbar {
-  background: var(--color-white);
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
-  padding: 16px 24px;
-  backdrop-filter: blur(10px);
-  min-height: 80px;
   position: relative;
-  /* backdrop-filter hace de la barra su propio contexto de apilamiento: sin z-index, el menú desplegable
-     (z-index 100 adentro de la barra) quedaba debajo del contenido animado de la página (tarjetas del dashboard). */
+  /* Encima del contenido de la página, para que el menú de la cuenta no quede debajo de nada animado. */
   z-index: 20;
+  padding: 0 var(--spacing-lg);
+  background: var(--color-white);
+  border-bottom: 1px solid #E1E6D6;
 }
 
 /* Mismo ancho útil que .admin-main (que descuenta su padding lateral), para que el logo
-   y el usuario queden alineados con los bordes del contenido. */
+   y la cuenta queden alineados con los bordes del contenido. */
 .navbar-content {
   max-width: calc(var(--content-max-width) - 2 * var(--spacing-lg));
+  min-height: var(--navbar-height);
   margin: 0 auto;
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  min-height: 48px;
+  gap: 32px;
 }
 
-/* Contenido de la página en el header (las pestañas del dashboard): a la derecha de "Vokkado". El usuario
-   queda a la derecha de todo; si no entra, pasa al menú (Navbar decide cuándo con navbar--compact). */
-.navbar-center {
-  flex: 1;
-  min-width: 0;
-  margin-left: 32px;
-}
-
-.navbar-center .page-tabs {
-  margin: 0;
-}
-
-.navbar-center .page-tab {
-  padding: 10px 16px;
-}
+/* ─── Logo ─── */
 
 .navbar-brand {
+  flex: none;
   display: flex;
   align-items: center;
-  gap: 12px;
-  cursor: pointer;
-  transition: transform 0.2s ease;
+  gap: 10px;
+  text-decoration: none;
 }
 
-.navbar-brand:hover {
-  transform: scale(1.02);
+.navbar-brand:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 4px;
+  border-radius: 6px;
 }
 
 .navbar-logo {
-  width: 48px;
-  height: 48px;
-  transition: transform 0.3s ease;
+  width: 32px;
+  height: 32px;
 }
 
-.navbar-logo:hover {
-  transform: rotate(10deg) scale(1.1);
-}
-
-.navbar-brand h1 {
+.navbar-brand-name {
   font-family: 'Lexend', sans-serif;
-  font-size: 24px;
+  font-size: 20px;
   font-weight: 700;
   color: var(--color-primary-dark);
-  margin: 0;
-  background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
 }
 
-.navbar-user {
+/* ─── Pestañas ─── */
+
+.navbar-tabs {
+  align-self: stretch;
+  min-width: 0;
+  display: flex;
+  gap: 28px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.navbar-tab {
   display: flex;
   align-items: center;
-  gap: 16px;
-}
-
-.user-badge {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: var(--color-friendly-white);
-  padding: 8px 16px;
-  border-radius: 20px;
-  border: 1px solid var(--color-border);
-}
-
-.user-email {
-  font-family: 'Lexend', sans-serif;
-  color: var(--color-primary-dark);
+  padding-top: 2px;
+  border-bottom: 2px solid transparent;
   font-size: 14px;
   font-weight: 500;
+  color: #5B6655;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.15s ease;
 }
 
-/* A la vista (no compacto), un email o roles largos no empujan la barra: se cortan con … y el texto
-   completo queda en el title. En el desplegable se ven enteros. */
-.navbar:not(.navbar--compact) .user-email {
-  display: block;
-  max-width: 220px;
+.navbar-tab:hover {
+  /* El mismo verde que la pestaña activa. */
+  color: var(--color-primary);
+  /* Sin el subrayado global de a:hover (la activa ya tiene su línea abajo). */
+  text-decoration: none;
+}
+
+/* Más grueso sin cambiar font-weight: un contorno del mismo color engrosa las letras sin ensancharlas,
+   así ni la pestaña ni las de al lado se corren. */
+.navbar-tab:hover,
+.navbar-tab--active {
+  -webkit-text-stroke: 0.5px currentColor;
+}
+
+.navbar-tab--active {
+  border-bottom-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.navbar-tab:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+
+/* ─── Cuenta ─── */
+
+.navbar-account {
+  position: relative;
+  flex: none;
+  margin-left: auto;
+}
+
+.navbar-account-button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 4px 12px 4px 4px;
+  border: 1px solid #E1E6D6;
+  border-radius: 999px;
+  background: var(--color-white);
+  font: inherit;
+  color: var(--color-primary-dark);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.navbar-account-button:hover,
+.navbar-account-button[aria-expanded='true'] {
+  border-color: var(--color-primary-light);
+  background: #FBFCF7;
+}
+
+.navbar-account-button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.navbar-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--color-primary-dark);
+  color: #F3F5EE;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.navbar-account-role {
+  max-width: 200px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  font-size: 13px;
+  font-weight: 500;
 }
 
-/* Hamburger button — hidden on desktop */
-.navbar-hamburger {
-  display: none;
-  flex-direction: column;
-  justify-content: center;
-  gap: 5px;
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 8px;
-  border-radius: 8px;
-  transition: background 0.2s ease;
+.navbar-account-chevron {
+  width: 14px;
+  height: 14px;
+  transition: transform 0.15s ease;
 }
 
-.navbar-hamburger:hover {
-  background: var(--color-friendly-white);
+.navbar-account-button[aria-expanded='true'] .navbar-account-chevron {
+  transform: rotate(180deg);
 }
 
-.hamburger-line {
-  display: block;
-  width: 24px;
-  height: 2.5px;
-  background: var(--color-primary-dark);
-  border-radius: 2px;
-  transition: all 0.3s ease;
-}
-
-/* Animated X when open */
-.hamburger-line.open:nth-child(1) {
-  transform: translateY(7.5px) rotate(45deg);
-}
-
-.hamburger-line.open:nth-child(2) {
-  opacity: 0;
-}
-
-.hamburger-line.open:nth-child(3) {
-  transform: translateY(-7.5px) rotate(-45deg);
-}
-
-/* Overlay — mobile only */
-.navbar-overlay {
-  display: none;
-}
-
-/* ── Responsive ── */
-@media (max-width: 767px) {
-  .navbar {
-    padding: 12px 16px;
-    min-height: 60px;
-  }
-
-  .navbar-brand h1 {
-    font-size: 1.1rem;
-  }
-
-  /* En celular las pestañas no entran al lado del logo: van en una segunda fila, pegadas al borde de abajo. */
-  .navbar-content--with-center {
-    flex-wrap: wrap;
-  }
-
-  .navbar-center {
-    order: 3;
-    flex-basis: 100%;
-    margin: 8px 0 -12px;
-  }
-
-  .navbar-center .page-tab {
-    padding: 10px 12px;
-  }
-
-  .navbar-logo {
-    width: 36px;
-    height: 36px;
-  }
-}
-
-/* Menú compacto: el email, el rol y los dos botones van en el desplegable de la hamburguesa. Navbar
-   pone navbar--compact por debajo de 1024px (en tablet se salían de la pantalla), o de 1440px si la página
-   suma contenido al header (las pestañas del dashboard no entran junto con todo eso). */
-/* Show hamburger */
-.navbar--compact .navbar-hamburger {
-  display: flex;
-}
-
-/* Hide user section by default, show as dropdown */
-.navbar--compact .navbar-user {
-  display: none;
+.navbar-menu {
   position: absolute;
-  top: 100%;
+  top: calc(100% + 8px);
   right: 0;
-  left: 0;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 12px;
-  background: var(--color-white);
-  padding: 16px 20px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
-  border-top: 1px solid var(--color-border-light);
   z-index: 100;
-  animation: navSlideDown 0.2s ease-out;
+  width: 280px;
+  max-width: calc(100vw - 32px);
+  box-sizing: border-box;
+  padding: 8px;
+  border: 1px solid #E1E6D6;
+  border-radius: 12px;
+  background: var(--color-white);
+  box-shadow: 0 12px 32px rgba(34, 82, 29, 0.14);
+  animation: navMenuIn 0.15s ease-out;
 }
 
-.navbar--compact .navbar-user--open {
+.navbar-menu-header {
+  margin-bottom: 6px;
+  padding: 10px 12px 12px;
+  border-bottom: 1px solid #EEF1E8;
+}
+
+.navbar-menu-email {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-primary-dark);
+}
+
+.navbar-menu-role {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  color: #5B6655;
+}
+
+.navbar-menu-item {
   display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  box-sizing: border-box;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  color: var(--color-primary-dark);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
 }
 
-.navbar--compact .user-badge {
-  justify-content: center;
+.navbar-menu-item:hover {
+  background: #F3F5EE;
 }
 
-.navbar--compact .user-email {
-  display: block;
+.navbar-menu-item:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
 }
 
-/* Overlay */
-.navbar--compact .navbar-overlay {
-  display: block;
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 50;
+.navbar-menu-icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--color-primary);
 }
 
+.navbar-menu-icon--exit {
+  color: var(--color-secondary);
+}
 
-@keyframes navSlideDown {
+@keyframes navMenuIn {
   from {
     opacity: 0;
-    transform: translateY(-8px);
+    transform: translateY(-4px);
   }
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navbar-menu {
+    animation: none;
+  }
+}
+
+/* ─── Celular: las pestañas pasan a una segunda fila, pegadas al borde de abajo; el botón de cuenta queda con el avatar ─── */
+@media (max-width: 767px) {
+  .navbar {
+    padding: 0 var(--spacing-md);
+  }
+
+  .navbar-content {
+    flex-wrap: wrap;
+    column-gap: 16px;
+    min-height: 56px;
+    padding-top: 6px;
+  }
+
+  .navbar-brand-name {
+    font-size: 18px;
+  }
+
+  .navbar-tabs {
+    order: 3;
+    flex-basis: 100%;
+    min-height: 44px;
+    gap: 22px;
+  }
+
+  .navbar-account-role {
+    display: none;
+  }
+
+  .navbar-account-button {
+    padding-right: 10px;
   }
 }
