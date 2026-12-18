@@ -1,0 +1,8 @@
+# Quién revisa los archivos de riesgo. Solo bloquea un merge si la protección de la rama exige revisión de dueños.
+/.github/          @dlhsernicolas @JuanAndresMacedo @SoyLaw @bel1408
+/.claude/          @dlhsernicolas @JuanAndresMacedo @SoyLaw @bel1408
+/scripts/check.sh  @dlhsernicolas @JuanAndresMacedo @SoyLaw @bel1408
+/CLAUDE.md         @dlhsernicolas @JuanAndresMacedo @SoyLaw @bel1408
+/REVIEW.md         @dlhsernicolas @JuanAndresMacedo @SoyLaw @bel1408
+/package.json      @dlhsernicolas @JuanAndresMacedo @SoyLaw @bel1408
+/vercel.json       @dlhsernicolas @JuanAndresMacedo @SoyLaw @bel1408
