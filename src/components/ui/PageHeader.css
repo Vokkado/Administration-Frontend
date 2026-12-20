@@ -48,6 +48,10 @@
   text-decoration: underline;
 }
 
+.page-breadcrumb-text {
+  color: var(--color-grey-500);
+}
+
 .page-breadcrumb-current {
   color: var(--color-primary-dark);
   font-weight: 600;
