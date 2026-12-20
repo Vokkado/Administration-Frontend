@@ -61,3 +61,13 @@ export function checkName(name: string, brand: string): NameIssue[] {
   if (b && !placeholder && !bare(n).includes(bare(b))) out.push({ text: `Falta la marca en el nombre ("${b}").` });
   return out;
 }
+
+// Bebidas alcohólicas por el nombre (misma idea que el atributo "Alcohol" del backend, attributeKeywords).
+const ALCOHOL_RE = /\b(cervezas?|vinos?|sidras?|licor(es)?|ron|whiske?y|cognac|conac|vodka|grapp?a|gin|tequila|fernet|vermouth|vermut|espumantes?|champagne|champana|amaretto|aguardiente|tannat|malbec|merlot|cabernet|chardonnay|sauvignon|moscatel)\b/;
+const NOT_ALCOHOL_RE = /\b(sin alcohol|0[.,]0\s*%?|desalcoholizad[oa]s?|vinagres?|licor de cacao|alcohol de azucar|alcoholes de azucar)\b/;
+
+/** true si el nombre parece de una bebida alcohólica (para avisar si falta la graduación). */
+export function looksAlcoholic(name: string): boolean {
+  const n = name.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  return ALCOHOL_RE.test(n) && !NOT_ALCOHOL_RE.test(n);
+}
