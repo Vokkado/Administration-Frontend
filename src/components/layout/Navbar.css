@@ -265,9 +265,11 @@
 
   .navbar-content {
     flex-wrap: wrap;
+    /* El gap de escritorio (32px) separaba demasiado las filas; sin nada, las pestañas quedaban pegadas al botón de cuenta. */
+    row-gap: 10px;
     column-gap: 16px;
     min-height: 56px;
-    padding-top: 6px;
+    padding-top: 8px;
   }
 
   .navbar-brand-name {
@@ -277,7 +279,7 @@
   .navbar-tabs {
     order: 3;
     flex-basis: 100%;
-    min-height: 44px;
+    min-height: 40px;
     gap: 22px;
   }
 
