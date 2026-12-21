@@ -67,7 +67,19 @@ export interface ValidationQueueItem {
   validatedByEmail?: string | null;
   /** Fotos de tabla que mandaron usuarios (puntaje aproximado) y nadie revisó todavía. */
   pendingScorePhotos?: number;
+  /** Las 4 fotos de la etiqueta: cuál está y cuál falta. */
+  labelPhotos?: QueueLabelPhotos;
 }
+
+/**
+ * Estado de una foto de la etiqueta en la cola:
+ * ok = está · missing = se revisó y no está · skipped = el envase no trae esa parte ·
+ * none = no hay foto de sellos (no es una falta) · unknown = nunca se revisó.
+ */
+export type QueuePhotoState = 'ok' | 'missing' | 'skipped' | 'none' | 'unknown';
+export interface QueueLabelPhoto { state: QueuePhotoState; at: string | null }
+export type QueueLabelPhotoKey = 'cover' | 'ingredients' | 'nutritionFacts' | 'seals';
+export type QueueLabelPhotos = Record<QueueLabelPhotoKey, QueueLabelPhoto>;
 
 export interface ValidationIngredient {
   variantId: string;
