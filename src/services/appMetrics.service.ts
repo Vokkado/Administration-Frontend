@@ -65,6 +65,14 @@ export interface DevicesReport {
   permissions: { platform: string; devices: number; camera: PermissionCount; notifications: PermissionCount }[];
   versions: { version: string; devices: number }[];
   firstUse: { opened: number; signedIn: number; cameraScreen: number; cameraGranted: number; codeRead: number; result: number };
+  /** Registro de las instalaciones nuevas (desde la app de 2026-12-20; antes llega vacío o no llega). */
+  signup?: {
+    opened: number; welcome: number; emailForm: number; emailSent: number; emailConfirmed: number; emailSignedIn: number;
+    socialStarted: number; socialSignedIn: number; loginScreen: number; signedIn: number; profileDone: number;
+    onboardingDone: number; stuckOnCode: number;
+  };
+  /** Fallas de registro e inicio de sesión: paso, motivo, en cuántos teléfonos y cuántas veces. */
+  authFailures?: { step: string; reason: string; devices: number; times: number }[];
   blocked: { id: string; name: string | null; email: string | null; platform: string; camera: string | null; notifications: string | null; appVersion: string | null; last: string }[];
 }
 
