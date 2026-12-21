@@ -5,6 +5,8 @@
  */
 
 import { useNavigate } from 'react-router-dom';
+import { usePanelNavigation } from '../../hooks/usePanelNavigation';
+import { sectionHref } from '../../config/panelSections';
 import './PageHeader.css';
 
 export interface BreadcrumbItem {
@@ -13,7 +15,7 @@ export interface BreadcrumbItem {
   to?: string;
   /** Alternativa a `to` para niveles que no son una ruta (por ejemplo, volver a una pestaña). */
   onClick?: () => void;
-  // Sin `to` ni `onClick` el item es la página actual: se muestra como texto, no como link.
+  // Sin `to` ni `onClick` es texto: el último es la página actual; uno del medio, un nivel sin pantalla propia (el grupo).
 }
 
 export interface CountBadge {
@@ -33,9 +35,12 @@ interface PageHeaderProps {
   actions?: React.ReactNode;
   /** Contenido entre el breadcrumb y el título (por ejemplo, las pestañas de la página). */
   aboveTitle?: React.ReactNode;
-  /** Destino del primer item del breadcrumb. */
+  /** Destino del primer item del breadcrumb si la pantalla no está en las secciones del panel. */
   backTo?: string;
-  /** Ruta completa a mostrar. Por defecto: Dashboard / {title}. */
+  /**
+   * Ruta completa a mostrar. Por defecto: pestaña / grupo / {title} (General / Catálogo / Productos), según
+   * config/panelSections.ts. Si el primer item va a /dashboard, se reemplaza por pestaña / grupo.
+   */
   breadcrumb?: BreadcrumbItem[];
 }
 
@@ -52,8 +57,16 @@ export function PageHeader({
   breadcrumb,
 }: PageHeaderProps) {
   const navigate = useNavigate();
+  const { location } = usePanelNavigation();
   const singular = countLabelSingular || countLabel.replace(/s$/, '');
-  const trail: BreadcrumbItem[] = breadcrumb ?? [{ label: 'Dashboard', to: backTo }, { label: title }];
+
+  // Dónde está la pantalla en el panel (2026-12-18): la pestaña lleva al inicio en esa pestaña; el grupo es solo texto.
+  const start: BreadcrumbItem[] = location
+    ? [{ label: location.section.label, to: sectionHref(location.section.key) }, { label: location.group.name }]
+    : [{ label: 'Inicio', to: backTo }];
+  const trail: BreadcrumbItem[] = breadcrumb
+    ? breadcrumb[0]?.to === '/dashboard' ? [...start, ...breadcrumb.slice(1)] : breadcrumb
+    : [...start, { label: title }];
 
   return (
     <div className="page-header">
@@ -70,8 +83,10 @@ export function PageHeader({
                 >
                   {item.label}
                 </button>
-              ) : (
+              ) : i === trail.length - 1 ? (
                 <span className="page-breadcrumb-current" aria-current="page">{item.label}</span>
+              ) : (
+                <span className="page-breadcrumb-text">{item.label}</span>
               )}
             </span>
           ))}

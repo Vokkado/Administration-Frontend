@@ -12,6 +12,7 @@ import deleteIcon from '../../../../assets/icons/trashcan.png';
 import { AdminOnly } from '../../../components/routing/AdminOnly';
 import { ValidatedBy } from '../../ingredients/components/ValidationStatus';
 import { scoreColor } from '../../../constants/scoreColors';
+import { LabelPhotoThumbs } from '../../validation/LabelPhotoThumbs';
 
 /** Mismos colores que la app (constants/scoreColors). */
 const getScoreColor = (score: number | null): string => scoreColor(score);
@@ -187,6 +188,14 @@ export function ProductTable({
         hideOnMobile: true,
         width: '160px',
         render: (product) => product.barcode,
+      },
+      {
+        // Si tiene cada foto de la etiqueta (portada, ingredientes, tabla, sellos). Igual que en Validar productos.
+        key: 'photos',
+        header: 'Fotos',
+        hideOnMobile: true,
+        width: '170px',
+        render: (product) => <LabelPhotoThumbs photos={product.labelPhotos} />,
       },
       {
         key: 'category',

@@ -78,7 +78,7 @@ export function LegalPage() {
   };
 
   return (
-    <AdminLayout className="page-legal">
+    <AdminLayout className="page-legal" breadcrumb>
       <div className="legal-page-tabs">
         {TABS.map((tab) => (
           <button

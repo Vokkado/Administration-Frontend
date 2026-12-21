@@ -41,7 +41,7 @@ export function AgenticValidatorPage() {
   const working = liveStatus ?? (summary?.counts.running ?? 0) > 0;
 
   return (
-    <AdminLayout className="page-agentic">
+    <AdminLayout className="page-agentic" breadcrumb>
       <div className="av-page">
         {/* Encabezado mínimo (02/12, pedido del usuario): solo el nombre y las secciones como texto subrayado. Los
             contadores y el gasto están en Control; la pantalla la ocupa lo que está pasando. */}

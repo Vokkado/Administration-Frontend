@@ -9,6 +9,7 @@ import { validatedByText } from '../../utils/validatedBy';
 import { useNavigate } from 'react-router-dom';
 import { AdminLayout } from '../../components/layout/AdminLayout';
 import { Button, DataTable, Pagination, SearchInput, PageHeader, Tooltip } from '../../components/ui';
+import { LabelPhotoThumbs } from './LabelPhotoThumbs';
 import type { DataTableColumn, DataTableSort } from '../../components/ui/DataTable';
 import { usePaginatedList, type PaginatedFetchParams } from '../../hooks/usePaginatedList';
 import { ValidationService, needsPhotosText, needsPhotosShort, skippedPhotosText, type LinkColor, type ValidationQueueItem } from '../../services/validation.service';
@@ -144,6 +145,10 @@ export function ValidationListPage() {
     },
     { key: 'brand', header: 'Marca', hideOnMobile: true, width: '160px', render: (p) => p.brand || '—' },
     { key: 'barcode', header: 'Código', hideOnMobile: true, width: '170px', render: (p) => <span style={{ fontFamily: 'monospace', fontSize: 13 }}>{p.barcode || '—'}</span> },
+    {
+      key: 'photos', header: 'Fotos', hideOnMobile: true, width: '170px',
+      render: (p) => <LabelPhotoThumbs photos={p.labelPhotos} />,
+    },
     {
       key: 'createdAt',
       header: 'Creado',

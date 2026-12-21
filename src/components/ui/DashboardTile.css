@@ -1,0 +1,110 @@
+.dashboard-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  height: 100%;
+  min-height: 100px;
+  padding: 16px 18px;
+  box-sizing: border-box;
+  border: 1px solid #E1E6D6;
+  border-radius: 8px;
+  background: var(--color-white);
+  color: var(--color-primary-dark);
+  text-decoration: none;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.dashboard-tile:hover {
+  border-color: var(--color-primary-light);
+  background: #FBFCF7;
+  /* Sin el subrayado global de a:hover: el hover se nota en el nombre, más grueso. */
+  text-decoration: none;
+}
+
+.dashboard-tile:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Contenedor de las dos versiones del ícono (línea y rellena), una encima de la otra. */
+.dashboard-tile-icon-box {
+  flex: none;
+  display: grid;
+  color: var(--color-primary);
+}
+
+.dashboard-tile-icon {
+  /* Al pasar el mouse se ve la versión rellena. */
+  grid-area: 1 / 1;
+  width: 20px;
+  height: 20px;
+}
+
+.dashboard-tile-icon-filled {
+  opacity: 0;
+}
+
+.dashboard-tile:hover .dashboard-tile-icon-outline,
+.dashboard-tile:focus-visible .dashboard-tile-icon-outline {
+  opacity: 0;
+}
+
+.dashboard-tile:hover .dashboard-tile-icon-filled,
+.dashboard-tile:focus-visible .dashboard-tile-icon-filled {
+  opacity: 1;
+}
+
+.dashboard-tile-title {
+  /* Lugar para el contador de arriba a la derecha. */
+  padding-right: 36px;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+/* Más grueso al pasar el mouse sin cambiar font-weight: un contorno del mismo color engrosa cada letra
+   sin ensancharla, así ninguna se corre de lugar. */
+.dashboard-tile:hover .dashboard-tile-title,
+.dashboard-tile:focus-visible .dashboard-tile-title {
+  /* El mismo verde que el ícono y que las pestañas del header al pasar el mouse. */
+  color: var(--color-primary);
+  -webkit-text-stroke: 0.5px currentColor;
+}
+
+/* Solo para lectores de pantalla: a la vista va en el title del link. */
+.dashboard-tile-desc {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.dashboard-tile-pending {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  display: grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 7px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  background: var(--color-primary);
+  color: var(--color-white);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.dashboard-tile-total {
+  position: absolute;
+  top: 16px;
+  right: 18px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-secondary);
+}

@@ -6,7 +6,7 @@
 
 export { Button } from './Button';
 export { ConfirmDialog } from './ConfirmDialog';
-export { DashboardCard } from './DashboardCard';
+export { DashboardTile } from './DashboardTile';
 export { DataTable } from './DataTable';
 export { ColumnFilter } from './ColumnFilter';
 export { DateRangePicker } from './DateRangePicker';
@@ -41,6 +41,6 @@ export type { DateRange } from './DateRangePicker';
 export type { FilterOption } from './FilterButtonGroup';
 export type { CountBadge } from './PageHeader';
 export type { PageTab } from './PageTabs';
-export type { DashboardCardProps } from './DashboardCard';
+export type { DashboardTileProps } from './DashboardTile';
 export type { HeatmapPoint } from './ScanHeatmapMap';
 export type { StatCardProps } from './StatCard';

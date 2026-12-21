@@ -98,7 +98,7 @@
   --shadow-xl: 0 8px 16px rgba(0, 0, 0, 0.2);
 
   /* ========== Layout ========== */
-  --navbar-height: 80px;
+  --navbar-height: 64px;
   --content-max-width: 1760px;
 
   /* ========== Transitions ========== */

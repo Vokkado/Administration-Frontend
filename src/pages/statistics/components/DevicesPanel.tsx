@@ -5,6 +5,19 @@ import { Segmented, Steps } from './MetricControls';
 import { PERMISSION_TEXT, platformName } from './devices';
 
 const PERIODS = [{ value: '30', label: '30 días' }, { value: '60', label: '60 días' }, { value: '90', label: '90 días' }];
+const STEP_TEXT: Record<string, string> = {
+  signup: 'Crear cuenta con mail', verify: 'Poner el código', resend: 'Reenviar el código', account: 'Crear la cuenta en Vokkado',
+  login: 'Entrar con mail', google: 'Entrar con Google', apple: 'Entrar con Apple',
+};
+/** Los motivos más comunes, en palabras. El resto se muestra con el nombre técnico. */
+const REASON_TEXT: Record<string, string> = {
+  CodeMismatchException: 'Código equivocado', ExpiredCodeException: 'Código vencido', LimitExceededException: 'Demasiados intentos',
+  TooManyRequestsException: 'Demasiados intentos', UsernameExistsException: 'El mail ya tenía cuenta',
+  InvalidPasswordException: 'Contraseña que no cumple las reglas', NotAuthorizedException: 'Mail o contraseña incorrectos',
+  UserNotFoundException: 'No hay cuenta con ese mail', UserNotConfirmedException: 'No confirmó el mail',
+  UserNotConfirmed: 'No confirmó el mail', network: 'Sin conexión', cancelled: 'Lo canceló', createUser: 'Falló nuestro servidor',
+  http409: 'El mail ya tiene cuenta con otro método', noIdToken: 'Google no devolvió la cuenta', '10': 'Error de configuración de Google',
+};
 const day = (iso: string) => new Date(iso).toLocaleDateString('es-UY', { day: '2-digit', month: '2-digit', timeZone: 'America/Montevideo' });
 
 function PermissionTable({ title, rows }: { title: string; rows: { platform: string; count: PermissionCount }[] }) {
@@ -47,6 +60,7 @@ export function DevicesPanel() {
   }, [days, includeTeam]);
 
   const f = data?.firstUse;
+  const s = data?.signup;
 
   return (
     <>
@@ -97,6 +111,53 @@ export function DevicesPanel() {
               </table>
             </section>
           </div>
+
+          {s && s.opened > 0 && (
+            <div className="activity-two">
+              <section className="activity-card">
+                <h3>Registro</h3>
+                <p className="activity-muted">Teléfonos que instalaron la app en estos {data.days} días. Cada paso cuenta a los que hicieron el anterior.</p>
+                <Steps total={s.opened} steps={[
+                  ['Abrieron la app', s.opened],
+                  ['Vieron la bienvenida', s.welcome],
+                  ['Abrieron "Crear cuenta" con mail', s.emailForm],
+                  ['Pidieron el código', s.emailSent],
+                  ['Pusieron el código', s.emailConfirmed],
+                  ['Entraron con mail', s.emailSignedIn],
+                ]} />
+                <Steps total={s.opened} steps={[
+                  ['Tocaron Google o Apple', s.socialStarted],
+                  ['Entraron con Google o Apple', s.socialSignedIn],
+                  ['Abrieron "Iniciar sesión"', s.loginScreen],
+                  ['Entraron a su cuenta (por cualquier camino)', s.signedIn],
+                  ['Completaron el perfil', s.profileDone],
+                  ['Completaron perfil y restricciones', s.onboardingDone],
+                ]} />
+                {s.stuckOnCode > 0 && (
+                  <p className="activity-muted">{s.stuckOnCode} pidieron el código y no lo pusieron: no tienen cuenta todavía.</p>
+                )}
+              </section>
+              <section className="activity-card">
+                <h3>Fallas al registrarse o entrar</h3>
+                <p className="activity-muted">Cada error que vio la gente, en todos los teléfonos usados en el período.</p>
+                {!data.authFailures?.length ? <p className="activity-muted">Ninguna falla en este período.</p> : (
+                  <table className="activity-table activity-table-text">
+                    <thead><tr><th>Paso</th><th>Motivo</th><th>Teléfonos</th><th>Veces</th></tr></thead>
+                    <tbody>
+                      {data.authFailures.map((x) => (
+                        <tr key={`${x.step}:${x.reason}`}>
+                          <td>{STEP_TEXT[x.step] ?? x.step}</td>
+                          <td data-label="Motivo">{REASON_TEXT[x.reason] ?? x.reason}</td>
+                          <td data-label="Teléfonos">{x.devices}</td>
+                          <td data-label="Veces">{x.times}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                )}
+              </section>
+            </div>
+          )}
 
           <section className="activity-card">
             <h3>Quiénes tienen algo sin activar</h3>

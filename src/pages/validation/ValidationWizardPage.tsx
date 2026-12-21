@@ -34,7 +34,7 @@ import { NovaPanel } from './NovaPanel';
 import { AssociationSealsPanel } from './AssociationSealsPanel';
 import { KcalPanel } from './KcalPanel';
 import { LabelChecksPanel, LIST_CHECKS, TABLE_CHECKS } from './LabelChecksPanel';
-import { NAME_RULE_HINT, BRAND_RULE_HINT, checkName, normalizeBrand } from './nameRules';
+import { NAME_RULE_HINT, BRAND_RULE_HINT, checkName, looksAlcoholic, normalizeBrand } from './nameRules';
 import { NOVA4_HINT } from '../../constants/nova';
 import './ValidationWizardPage.css';
 
@@ -362,6 +362,8 @@ export function ValidationWizardPage() {
   const userCover = p.labelSources?.userPhotos?.cover ?? null;
   const isUserPhoto = !!meta.image && (meta.image === userCover || meta.image.includes(`/products/${id}/cover`));
   const nameIssues = checkName(meta.name, meta.brand);
+  // Bebida alcohólica sin graduación: sin el dato no salen los avisos de alcohol ni se saca del puntaje.
+  const missingAlcohol = meta.alcoholGraduation === '' && looksAlcoholic(meta.name);
   // Productos con partes: una parte se edita acá mismo pero se valida con el producto principal;
   // el principal arma ingredientes y alérgenos (y, con una tabla por parte, la tabla) con sus partes.
   const parentOf = detail.parent ?? null;
@@ -373,8 +375,8 @@ export function ValidationWizardPage() {
   // Lo que queda por mirar en cada pestaña (el número al lado del nombre).
   const pending: Record<Tab, { n: number; hint: string }> = {
     portada: {
-      n: (!meta.image || isUserPhoto ? 1 : 0) + nameIssues.length,
-      hint: 'Portada del usuario o sin portada, y avisos sobre el nombre',
+      n: (!meta.image || isUserPhoto ? 1 : 0) + nameIssues.length + (missingAlcohol ? 1 : 0),
+      hint: 'Portada del usuario o sin portada, avisos sobre el nombre y graduación alcohólica faltante',
     },
     ingredientes: {
       n: detail.ingredients.filter((i) => i.color !== 'green').length,
@@ -633,6 +635,13 @@ export function ValidationWizardPage() {
                     </div>
                     <div className="form-group">
                       <Input label="Código de barras" value={meta.barcode} onChange={(e) => set('barcode', e.target.value)} fullWidth />
+                    </div>
+                    <div className="form-group">
+                      <Input label="Graduación alcohólica (% vol)" type="number" value={meta.alcoholGraduation} onChange={(e) => set('alcoholGraduation', e.target.value)} fullWidth />
+                      <small className="vw-rule-hint">Como figura en el envase (ej. 4,7). Sin alcohol: 0. Vacío si no es bebida.</small>
+                      {missingAlcohol && (
+                        <small className="vw-rule-warn">⚠️ Por el nombre parece una bebida alcohólica: cargá la graduación (si es sin alcohol, poné 0).</small>
+                      )}
                     </div>
                     {(() => {
                       // Ofrecer las portadas que publican súper/marca por código de barras.
@@ -908,9 +917,6 @@ export function ValidationWizardPage() {
                       {(ORIGIN_COUNTRIES.some(([c]) => c === meta.originCountry) ? ORIGIN_COUNTRIES : [...ORIGIN_COUNTRIES, [meta.originCountry, meta.originCountry] as [string, string]])
                         .map(([c, n]) => <option key={c} value={c}>{n}</option>)}
                     </select>
-                  </div>
-                  <div className="form-group">
-                    <Input label="Graduación alcohólica (% vol)" type="number" value={meta.alcoholGraduation} onChange={(e) => set('alcoholGraduation', e.target.value)} fullWidth />
                   </div>
                 </div>
               </div>
