@@ -1,3 +1,4 @@
+import type { QueueLabelPhotos } from '../../services/validation.service';
 export type AllergenPresence = 'CONTAINS' | 'MAY_CONTAIN';
 
 export interface ProductAllergen {
@@ -88,6 +89,8 @@ export interface Product {
     /** Quién lo validó y cuándo. Viene en el listado. */
     validatedByEmail?: string | null;
     validatedAt?: string | null;
+    /** Si tiene cada foto de la etiqueta (columna "Fotos"). Viene en el listado. */
+    labelPhotos?: QueueLabelPhotos;
     createdAt: string;
     updatedAt: string;
 }

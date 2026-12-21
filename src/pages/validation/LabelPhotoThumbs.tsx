@@ -6,6 +6,7 @@
  */
 import type { QueueLabelPhoto, QueueLabelPhotos } from '../../services/validation.service';
 import { LABEL_PHOTO_PARTS } from './labelPhotoParts';
+import './LabelPhotoThumbs.css';
 
 function describe(label: string, photo: QueueLabelPhoto): string {
   switch (photo.state) {
