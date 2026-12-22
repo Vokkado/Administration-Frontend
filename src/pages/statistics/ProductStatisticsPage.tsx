@@ -27,7 +27,7 @@ const MEASURES: Measure<ProductMeasure>[] = [
     key: 'toCart', label: 'Al carrito', one: 'vez al carrito', many: 'veces al carrito', fromScans: true,
     note: ({ toCart, scans }) => (scans ? `${((toCart / scans) * 100).toLocaleString('es-UY', { maximumFractionDigits: 1 })} % de los escaneos` : 'Sin escaneos'),
   },
-  { key: 'carts', label: 'Compras completadas', one: 'compra completada', many: 'compras completadas' },
+  { key: 'carts', label: 'Compras', one: 'compra completada', many: 'compras completadas' },
 ];
 
 export function ProductStatisticsPage() {
