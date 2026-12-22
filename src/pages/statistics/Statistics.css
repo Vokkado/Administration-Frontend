@@ -62,9 +62,9 @@
 .vk-map .leaflet-bar { margin: 12px 0 0 12px; border: 1px solid var(--vk-line); border-radius: 12px; box-shadow: 0 1px 4px #0002; overflow: hidden; }
 .vk-map .leaflet-bar a { width: 40px; height: 40px; border-color: var(--vk-line); background: var(--color-surface); color: var(--color-primary-dark); line-height: 38px; }
 .vk-map .leaflet-bar a:hover { background: var(--vk-mist); }
-.vk-spot { display: grid; place-items: center; border: 1.5px solid var(--color-surface); border-radius: 50%; background: var(--color-accent); box-shadow: 0 1px 5px #0005; color: var(--color-on-accent); font-size: 12px; font-weight: 600; transition: background 0.15s ease; }
-.vk-spot:hover,
-.vk-spot:focus-visible { background: var(--color-primary-hover); }
+.vk-map .vk-spot { display: grid; place-items: center; border: 1.5px solid var(--color-surface); border-radius: 50%; background: var(--color-accent); box-shadow: 0 1px 5px #0005; color: var(--color-on-accent); font-size: 12px; font-weight: 600; transition: background 0.15s ease; }
+.vk-map .vk-spot:hover,
+.vk-map .vk-spot:focus-visible { background: var(--color-primary-hover); }
 .vk-map .leaflet-tooltip { padding: 7px 11px; border: 0; border-radius: 10px; background: var(--color-accent); box-shadow: none; color: var(--color-on-accent); font-size: 13px; }
 .vk-map .leaflet-tooltip::before { display: none; }
 .vk-map-grid .vk-chart.small { height: 220px; }
