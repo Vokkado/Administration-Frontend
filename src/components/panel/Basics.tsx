@@ -22,7 +22,7 @@ export function Segmented<K extends string>({ label, value, options, onChange }:
 }
 
 export function Card({ title, note, side, className = '', children }: {
-  title: string; note?: string; side?: ReactNode; className?: string; children: ReactNode;
+  title: string; note?: ReactNode; side?: ReactNode; className?: string; children: ReactNode;
 }) {
   return (
     <section className={`vk-card ${className}`}>
@@ -46,7 +46,7 @@ export function Chip({ tone = 'flat', title, children }: { tone?: Tone; title?: 
 
 export function Difference({ value, previous }: { value: number; previous: number }) {
   const d = value - previous;
-  return <><Chip tone={d > 0 ? 'up' : d < 0 ? 'down' : 'flat'}>{d === 0 ? 'Igual' : `${d > 0 ? '▲' : '▼'} ${number(Math.abs(d))}`}</Chip>antes {number(previous)}</>;
+  return <Chip tone={d > 0 ? 'up' : d < 0 ? 'down' : 'flat'} title={`En el período anterior: ${number(previous)}`}>{d === 0 ? 'Igual' : `${d > 0 ? '▲' : '▼'} ${number(Math.abs(d))}`}</Chip>;
 }
 
 /** Los pasos de un recorrido, con su parte del total. team: cuántos son socios. */

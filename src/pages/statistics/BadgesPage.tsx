@@ -4,14 +4,20 @@
  */
 import { useState, type ReactNode } from 'react';
 import { IoBarcodeOutline, IoCalendarOutline, IoCameraOutline, IoCartOutline } from 'react-icons/io5';
-import { Card, count, Empty, Loaded, nameOf, number, Paged, PanelPage, PanelTop, TeamSwitch, useMetric } from '../../components/panel';
+import {
+  Bone, Card, count, Empty, Loaded, nameOf, number, Paged, PagerBones, PanelPage, PanelTop, TeamSwitch, TextBone,
+  useMetric,
+} from '../../components/panel';
 import { StatisticsService, type Badge, type BadgeMetric, type BadgesReport } from '../../services/statistics.service';
 import { Avocado } from './components/Avocado';
 import { BadgeDrawer } from './components/BadgeDrawer';
-import { BadgePreview } from './components/BadgePreview';
+import { BadgePreview, BadgePreviewBones } from './components/BadgePreview';
 import { FAMILIES, LEVELS, METRICS, levelOf, shortName } from './components/badges';
 import './Statistics.css';
 
+const NEAR_ROWS = 6;
+const PREVIEW = { title: 'Así se vería en la app', note: 'Con los datos de una persona de ejemplo' };
+const NEAR = { title: 'A punto de subir', note: 'Ya hicieron la mitad o más del nivel que sigue' };
 const ICONS: Record<BadgeMetric, ReactNode> = { scans: <IoBarcodeOutline />, uploads: <IoCameraOutline />, carts: <IoCartOutline />, days: <IoCalendarOutline /> };
 
 export function BadgesPage() {
@@ -24,7 +30,21 @@ export function BadgesPage() {
   return (
     <PanelPage>
       <PanelTop title="Insignias"><TeamSwitch value={includeTeam} onChange={setIncludeTeam} /></PanelTop>
-      <Loaded metric={report}>
+      <Loaded metric={report} skeleton={(
+        <>
+          <section className="vk-card">
+            <p className="vk-big"><Bone width="1.8ch" /> <span><Bone width="140px" /></span></p>
+            <p className="vk-sub"><TextBone like="tienen al menos una insignia. Abajo, el nivel más alto al que llegó cada una." /></p>
+            <ol className="vk-ladder">
+              {LEVELS.map(({ tier, name }) => <li key={tier}><Avocado tier={tier} size={64} /><b>{name}</b><strong><Bone width="1.4ch" /></strong><span className="vk-sub">personas</span></li>)}
+            </ol>
+          </section>
+          <div className="vk-badges">
+            <div className="vk-grid">{METRICS.map((m) => <FamilyBones key={m} metric={m} />)}</div>
+            <div className="vk-grid vk-badges-side"><Card {...PREVIEW}><BadgePreviewBones /></Card><Card {...NEAR}><NearBones /></Card></div>
+          </div>
+        </>
+      )}>
         {(data) => (
           <>
             <Ladder data={data} />
@@ -33,7 +53,7 @@ export function BadgesPage() {
                 {METRICS.map((m) => <Family key={m} metric={m} badges={data.badges} onEdit={setEditing} />)}
               </div>
               <div className="vk-grid vk-badges-side">
-                <Card title="Así se vería en la app" note="Con los datos de una persona de ejemplo"><BadgePreview badges={data.badges} /></Card>
+                <Card {...PREVIEW}><BadgePreview badges={data.badges} /></Card>
                 <Near key={`${includeTeam}`} data={data} />
               </div>
             </div>
@@ -65,15 +85,34 @@ function Ladder({ data: { withBadge, people, ladder } }: { data: BadgesReport })
   );
 }
 
+function FamilyHead({ metric }: { metric: BadgeMetric }) {
+  return (
+    <div className="vk-family">
+      <span className="vk-icon" aria-hidden>{ICONS[metric]}</span>
+      <div><h2>{FAMILIES[metric].name}</h2><p className="vk-sub">{FAMILIES[metric].what}</p></div>
+    </div>
+  );
+}
+
+function FamilyBones({ metric }: { metric: BadgeMetric }) {
+  return (
+    <section className="vk-card">
+      <FamilyHead metric={metric} />
+      <ol className="vk-path">
+        {LEVELS.map(({ tier, name }) => (
+          <li key={tier}><button type="button" disabled><i className="vk-round vk-block" style={{ width: 46 }} /><b><TextBone like={name} /></b><span><TextBone like={`50 ${FAMILIES[metric].many}`} /></span><span className="vk-sub"><TextBone like="0 personas" /></span></button></li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
 function Family({ metric, badges, onEdit }: { metric: BadgeMetric; badges: Badge[]; onEdit: (b: Badge) => void }) {
-  const { name, what, one, many } = FAMILIES[metric];
+  const { one, many } = FAMILIES[metric];
   const levels = badges.filter((b) => b.metric === metric).sort((a, b) => levelOf(a.tier) - levelOf(b.tier));
   return (
     <section className="vk-card">
-      <div className="vk-family">
-        <span className="vk-icon" aria-hidden>{ICONS[metric]}</span>
-        <div><h2>{name}</h2><p className="vk-sub">{what}</p></div>
-      </div>
+      <FamilyHead metric={metric} />
       <ol className="vk-path">
         {levels.map((b) => (
           <li key={b.id}>
@@ -90,11 +129,28 @@ function Family({ metric, badges, onEdit }: { metric: BadgeMetric; badges: Badge
   );
 }
 
+function NearBones() {
+  return (
+    <>
+      <ul className="vk-rows">
+        {Array.from({ length: NEAR_ROWS }, (_, i) => (
+          <li key={i}>
+            <i className="vk-round vk-block" style={{ width: 40 }} />
+            <span className="vk-grow"><b><TextBone like="Nombre Apellido" /></b><span className="vk-sub"><TextBone like="Le faltan 15 escaneos para Explorador Crack" /></span></span>
+            <b><Bone width="48px" /></b>
+          </li>
+        ))}
+      </ul>
+      <PagerBones />
+    </>
+  );
+}
+
 function Near({ data }: { data: BadgesReport }) {
   return (
-    <Card title="A punto de subir" note="Ya hicieron la mitad o más del nivel que sigue">
+    <Card {...NEAR}>
       {data.near.length === 0 ? <Empty title="Nadie está cerca todavía" /> : (
-        <Paged items={data.near} size={6}>
+        <Paged items={data.near} size={NEAR_ROWS}>
           {(page) => (
             <ul className="vk-rows">
               {page.map((p) => {

@@ -5,6 +5,7 @@ import type { MonthCount, Page, WhoReport } from '../../services/statistics.serv
 import { LineChart } from './LineChart';
 import { Empty, Loaded, Pager } from './Basics';
 import { monthName } from './period';
+import { Bone, PagerBones, TextBone } from './Skeleton';
 import { count, number, percent } from './text';
 import type { Metric } from './useMetric';
 
@@ -57,7 +58,7 @@ export function Pyramid({ data }: { data: WhoReport }) {
           ))}
         </tbody>
       </table>
-      {data.unknown > 0 && <p className="vk-sub vk-after">{count(data.unknown, 'persona no dijo', 'personas no dijeron')} su edad o género.</p>}
+      {data.unknown > 0 && <p className="vk-sub vk-after">{data.unknown === 1 ? 'Otra persona no dijo su edad o género, o eligió otro.' : `Otras ${number(data.unknown)} personas no dijeron su edad o género, o eligieron otro.`}</p>}
     </>
   );
 }
@@ -90,41 +91,56 @@ export function ProductPhoto({ src, big = false }: { src: string | null; big?: b
   return <img className={className} src={src} alt="" loading="lazy" onError={() => setFailed(src)} />;
 }
 
-interface Column<T, S extends string> { sort?: S; label: string; cell: (row: T) => ReactNode; zero?: (row: T) => boolean; className?: string }
+interface Column<T, S extends string> {
+  sort?: S; label: string; cell: (row: T) => ReactNode; zero?: (row: T) => boolean; className?: string;
+  /** Lo que se ve mientras carga, si no es un número. */
+  bone?: ReactNode;
+}
 
 /**
  * Tabla ordenada y paginada por el servidor. En el celular quedan la primera columna y la que ordena: las demás se ven al
  * tocar la fila.
  */
 export function RankTable<T extends { id: string }, S extends string>({ metric, first, columns, sort, onSort, page, size, onPage, onOpen, empty }: {
-  metric: Metric<Page<T>>; first: { label: string; cell: (row: T) => ReactNode }; columns: Column<T, S>[]; sort: S; onSort: (s: S) => void;
+  metric: Metric<Page<T>>; first: { label: string; cell: (row: T) => ReactNode; bone: ReactNode; like: [string, string] }; columns: Column<T, S>[]; sort: S; onSort: (s: S) => void;
   page: number; size: number; onPage: (page: number) => void; onOpen: (row: T) => void; empty: ReactNode;
 }) {
   const hidden = (c: Column<T, S>) => `${c.className ?? ''}${c.sort === sort ? ' on' : ' extra'}`;
+  const table = (rows: ReactNode) => (
+    <table className="vk-table">
+      <thead>
+        <tr>
+          <th scope="col">{first.label}</th>
+          {columns.map((c) => (
+            <th key={c.label} scope="col" className={hidden(c)} aria-sort={c.sort === sort ? 'descending' : undefined}>
+              {c.sort ? <button type="button" onClick={() => onSort(c.sort!)}>{c.label}{c.sort === sort && <IoArrowDown aria-hidden />}</button> : c.label}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>{rows}</tbody>
+    </table>
+  );
   return (
-    <Loaded metric={metric}>
+    <Loaded metric={metric} skeleton={(
+      <div className="vk-shine">
+        {table(Array.from({ length: size }, (_, i) => (
+          <tr key={i}>
+            <td><span className="vk-who">{first.bone}<span className="vk-grow"><b><TextBone like={first.like[0]} /></b><span className="vk-sub"><TextBone like={first.like[1]} /></span></span></span></td>
+            {columns.map((c) => <td key={c.label} className={hidden(c)}>{c.bone ?? <Bone width="26px" />}</td>)}
+          </tr>
+        )))}
+        <PagerBones />
+      </div>
+    )}>
       {({ items, total }) => (items.length === 0 ? empty : (
         <>
-          <table className="vk-table">
-            <thead>
-              <tr>
-                <th scope="col">{first.label}</th>
-                {columns.map((c) => (
-                  <th key={c.label} scope="col" className={hidden(c)} aria-sort={c.sort === sort ? 'descending' : undefined}>
-                    {c.sort ? <button type="button" onClick={() => onSort(c.sort!)}>{c.label}{c.sort === sort && <IoArrowDown aria-hidden />}</button> : c.label}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {items.map((row) => (
-                <tr key={row.id} onClick={() => onOpen(row)}>
-                  <td><button type="button" className="vk-who">{first.cell(row)}</button></td>
-                  {columns.map((c) => <td key={c.label} className={`${hidden(c)}${c.zero?.(row) ? ' zero' : ''}`}>{c.cell(row)}</td>)}
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          {table(items.map((row) => (
+            <tr key={row.id} onClick={() => onOpen(row)}>
+              <td><button type="button" className="vk-who">{first.cell(row)}</button></td>
+              {columns.map((c) => <td key={c.label} className={`${hidden(c)}${c.zero?.(row) ? ' zero' : ''}`}>{c.cell(row)}</td>)}
+            </tr>
+          )))}
           <Pager page={page} size={size} total={total} onPage={onPage} />
         </>
       ))}

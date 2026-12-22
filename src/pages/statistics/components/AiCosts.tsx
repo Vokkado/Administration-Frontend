@@ -1,5 +1,5 @@
 import {
-  addDays, Bars, Card, Chip, count, dayMonth, Empty, LineChart, Loaded, longDay, today, useMetric,
+  addDays, BarBones, Bars, Bone, ChartBones, Card, Chip, count, dayMonth, Empty, LineChart, Loaded, longDay, today, useMetric,
 } from '../../../components/panel';
 import type { Period } from '../../../services/appMetrics.service';
 import { StatisticsService, type AiCostReport } from '../../../services/statistics.service';
@@ -13,7 +13,12 @@ export function AiCosts({ period }: { period: Period }) {
   const report = useMetric(`${period.from}|${period.to}`, () => StatisticsService.getAiCosts(period), 'No se pudo leer el gasto en IA. Probá de nuevo en unos segundos.');
   return (
     <Card className="vk-below" title="Gasto en IA" note="Solo lo ven los administradores" side={<Chip>Se mide desde el {dayMonth(FIRST_COST)}</Chip>}>
-      <Loaded metric={report}>
+      <Loaded metric={report} skeleton={(
+        <div className="vk-map-grid vk-shine">
+          <div><p className="vk-big"><Bone width="4.2ch" /></p><p className="vk-sub"><Bone width="180px" /></p><ChartBones small /></div>
+          <div><BarBones names={TOP + 1} /></div>
+        </div>
+      )}>
         {(data) => (data.calls === 0 ? <Empty title="Sin gasto en estas fechas" /> : (
           <div className="vk-map-grid">
             <div>

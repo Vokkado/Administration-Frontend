@@ -9,6 +9,11 @@ export function Bone({ width }: { width: string }) {
   return <i className="vk-bone" style={{ width }} />;
 }
 
+/** Un texto que falta y puede ocupar más de un renglón: uno parecido, tapado, para que corte donde va a cortar el de verdad. */
+export function TextBone({ like }: { like: string }) {
+  return <i className="vk-bone text" aria-hidden="true">{like}</i>;
+}
+
 /** Envuelve los huesos: los hace brillar y avisa a los lectores de pantalla. */
 export function Skeleton({ children }: { children: ReactNode }) {
   return (
@@ -34,7 +39,7 @@ export function LineBones({ i = 0 }: { i?: number }) {
 }
 
 /** Una lista. shape: lo que va adelante de cada fila; end: lo que va al final. */
-export function RowBones({ rows = 8, shape, end, pager = false }: { rows?: number; shape?: 'icon' | 'avatar'; end?: 'number' | 'chip' | 'button'; pager?: boolean }) {
+export function RowBones({ rows = 8, shape, end, pager = false }: { rows?: number; shape?: 'icon' | 'avatar' | 'photo'; end?: 'number' | 'chip' | 'button'; pager?: boolean }) {
   return (
     <>
       <ul className="vk-rows">
@@ -67,6 +72,51 @@ export function StepBones({ labels }: { labels: string[] }) {
       <div className="vk-track"><i className="vk-block" style={{ width: `${100 - (i * 78) / labels.length}%` }} /></div>
     </div>
   ));
+}
+
+/** Barras acostadas. names: los que ya se saben, o cuántas van a ser. */
+export function BarBones({ names }: { names: string[] | number }) {
+  const total = typeof names === 'number' ? names : names.length;
+  return several(total).map((i) => (
+    <div key={i} className="vk-bar">
+      <div><span>{typeof names === 'number' ? <Bone width={`${96 + ((i * 37) % 60)}px`} /> : names[i]}</span><b><Bone width="56px" /></b></div>
+      <div className="vk-track thin"><i className="vk-block" style={{ width: `${100 - (i * 74) / total}%` }} /></div>
+    </div>
+  ));
+}
+
+/** La barra partida en colores y su lista. */
+export function StackBones({ names }: { names: string[] }) {
+  return (
+    <>
+      <div className="vk-stack"><i className="vk-block" style={{ flex: 1 }} /></div>
+      <ul className="vk-stack-list">{names.map((name) => <li key={name}><i className="vk-block" /><span>{name}</span><b><Bone width="56px" /></b></li>)}</ul>
+    </>
+  );
+}
+
+const AGES = ['< 18', '18 a 24', '25 a 34', '35 a 44', '45 a 54', '55 o más'];
+const AGE_WIDTHS = [8, 78, 64, 44, 46, 26];
+
+export function PyramidBones() {
+  return (
+    <table className="vk-pyramid">
+      <thead><tr><th scope="col"><i className="vk-block" />Mujeres</th><td /><th scope="col"><i className="vk-block" />Hombres</th></tr></thead>
+      <tbody>
+        {AGES.map((age, i) => (
+          <tr key={age}>
+            <td><div><i className="vk-block" style={{ width: `${AGE_WIDTHS[i]}%` }} /></div></td>
+            <th scope="row">{age}</th>
+            <td><div><i className="vk-block" style={{ width: `${AGE_WIDTHS[i] * 0.7}%` }} /></div></td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+export function FigureBones({ names }: { names: string[] }) {
+  return <dl className="vk-figures">{names.map((name) => <div key={name}><dd><Bone width="1.8ch" /></dd><dt>{name}</dt></div>)}</dl>;
 }
 
 /** Las líneas de la grilla van donde las dibuja LineChart. */

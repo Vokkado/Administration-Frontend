@@ -1,8 +1,11 @@
 import { Link } from 'react-router-dom';
-import { Drawer, Figures, Loaded, MonthChart, ProductPhoto, Pyramid, rangeText, Stack, useMetric } from '../../../components/panel';
+import {
+  ChartBones, Drawer, FigureBones, Figures, Loaded, MonthChart, ProductPhoto, Pyramid, PyramidBones, rangeText, Stack,
+  StackBones, useMetric,
+} from '../../../components/panel';
 import { SCORE_COLORS, scoreColor } from '../../../constants/scoreColors';
 import { StatisticsService, type ProductDetail, type RankedProduct, type StatsFilters } from '../../../services/statistics.service';
-import { verdictParts } from './scores';
+import { VERDICT_NAMES, verdictParts } from './scores';
 
 export function Score({ score, approximate }: Pick<RankedProduct, 'score' | 'approximate'>) {
   const color = scoreColor(score);
@@ -27,7 +30,19 @@ export function ProductDrawer({ product, filters, onClose }: { product: RankedPr
         <span className={product.validated ? undefined : 'warn'}>{product.validated ? 'Validado' : 'Sin validar'}</span>
       </div>
       <p className="vk-sub">{rangeText(filters.period)}</p>
-      <Loaded metric={detail}>{(data) => <Detail data={data} />}</Loaded>
+      <Loaded metric={detail} skeleton={(
+        <div className="vk-shine">
+          <FigureBones names={['Escaneos', 'Usuarios', 'Veces al carrito']} />
+          <h3>Escaneos por mes</h3>
+          <ChartBones small />
+          <h3>Qué les dijo la app</h3>
+          <StackBones names={VERDICT_NAMES} />
+          <h3>Quiénes lo escanearon</h3>
+          <PyramidBones />
+        </div>
+      )}>
+        {(data) => <Detail data={data} />}
+      </Loaded>
       <div className="vk-actions"><Link className="vk-button main" to={`/validation/${product.id}`}>{product.validated ? 'Ver ficha' : 'Validar'}</Link></div>
     </Drawer>
   );
@@ -36,7 +51,7 @@ export function ProductDrawer({ product, filters, onClose }: { product: RankedPr
 function Detail({ data: { stats, months, verdicts, people } }: { data: ProductDetail }) {
   return (
     <>
-      <Figures items={[[stats.scans, 'Escaneos'], [stats.people, stats.people === 1 ? 'Persona' : 'Personas'], [stats.toCart, 'Veces al carrito']]} />
+      <Figures items={[[stats.scans, 'Escaneos'], [stats.people, stats.people === 1 ? 'Usuario' : 'Usuarios'], [stats.toCart, 'Veces al carrito']]} />
       <h3>Escaneos por mes</h3>
       <MonthChart months={months} />
       <h3>Qué les dijo la app</h3>
