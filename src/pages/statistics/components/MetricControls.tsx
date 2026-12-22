@@ -25,24 +25,30 @@ export function MetricSelect({ label, value, options, onChange }: ControlProps) 
   );
 }
 
-/** Pasos de un recorrido, con su parte del total. */
-export function Steps({ steps, total }: { steps: [string, number][]; total: number }) {
-  return steps.map(([label, n]) => {
+/** Pasos de un recorrido, con su parte del total. El tercer número es cuántos son socios. */
+export function Steps({ steps, total }: { steps: [string, number, number?][]; total: number }) {
+  return steps.map(([label, n, team = 0]) => {
     const part = total ? Math.round((n / total) * 100) : 0;
     return (
       <div key={label} className="activity-step">
         <div><span>{label}</span><strong>{n} · {part}%</strong></div>
-        <div className="activity-track"><span style={{ width: `${part}%` }} /></div>
+        <div className="activity-track">
+          <span style={{ width: `${total ? ((n - team) / total) * 100 : 0}%` }} />
+          {team > 0 && <span className="team" style={{ width: `${(team / total) * 100}%` }} />}
+        </div>
+        {team > 0 && <small className="activity-team-note">{team} {team === 1 ? 'socio' : 'socios'}</small>}
       </div>
     );
   });
 }
 
-export function Tile({ label, value, detail }: { label: string; value: string | number; detail: string }) {
+/** team: qué parte del número es de los socios, con la marca amarilla. */
+export function Tile({ label, value, detail, team }: { label: string; value: string | number; detail: string; team?: string }) {
   return (
     <div className="activity-card activity-tile">
       <span className="activity-tile-label">{label}</span>
       <span className="activity-tile-value">{value}</span>
+      {team && <span className="activity-team-note">{team}</span>}
       <span className="activity-tile-detail">{detail}</span>
     </div>
   );

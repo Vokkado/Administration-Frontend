@@ -16,6 +16,7 @@ function describe(e: Event): { what: string; text: string; note?: string } {
   if (e.kind === 'scan') return { what: 'Escaneó', text: e.text ?? '', note: e.detail ?? undefined };
   if (e.kind === 'search') return { what: 'Buscó', text: `“${e.text}”`, note: e.found ? `Encontró ${e.found}` : 'No estaba' };
   if (e.kind === 'miss') return { what: 'No encontró el código', text: e.text ?? '' };
+  if (e.kind === 'adminScan') return { what: 'Escaneó con el escáner admin', text: e.text ?? '', note: `${e.detail} · ${e.found ? 'Mandó fotos' : 'Sin fotos'}` };
   if (e.kind === 'push') return { what: 'Le mandamos un aviso', text: e.text ?? '', note: PUSH_STATUS[e.detail ?? 'unknown'] };
   return { what: 'Abrió la app', text: '' };
 }
