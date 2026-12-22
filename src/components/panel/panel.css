@@ -36,7 +36,8 @@
 .vk-back svg { width: 18px; height: 18px; }
 
 /* Arriba: título, socios, filtros y fechas */
-.vk-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+.vk-top { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 10px; }
+.vk-top h1 { flex: 1; }
 .vk-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .vk-control { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 16px; border: 1px solid var(--vk-line); border-radius: 12px; background: var(--color-surface); transition: border-color 0.15s ease; }
 .vk-page .vk-control { font-size: 14px; font-weight: 500; }
@@ -367,6 +368,10 @@ button.vk-square:disabled { opacity: 0.3; cursor: default; }
 .vk-fields { display: grid; gap: 14px; }
 .vk-fields label { display: grid; gap: 6px; font-size: 14px; font-weight: 500; }
 .vk-unit { display: grid; grid-template-columns: 120px 1fr; align-items: center; gap: 12px; font-weight: 400; }
+.vk-refresh { justify-content: center; width: 44px; padding: 0; }
+.vk-page .vk-refresh:disabled { cursor: default; }
+.vk-refresh[aria-busy='true'] svg { animation: vk-turn 0.9s linear infinite; }
+@keyframes vk-turn { to { transform: rotate(1turn); } }
 .vk-wrong { margin-top: 14px; padding: 10px 14px; border-radius: 12px; background: var(--vk-red-bg); color: var(--vk-red); font-size: 14px; }
 .vk-switch { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 20px; padding: 16px 0; border-top: 1px solid var(--vk-line); cursor: pointer; }
 .vk-switch b { display: block; font-weight: 600; }
@@ -379,7 +384,8 @@ button.vk-square:disabled { opacity: 0.3; cursor: default; }
   .vk-skeleton,
   .vk-arrived,
   .vk-skeleton .vk-card::after,
-  .vk-shine::after { animation: none; }
+  .vk-shine::after,
+  .vk-refresh[aria-busy='true'] svg { animation: none; }
 }
 
 @media (max-width: 1180px) {
@@ -393,10 +399,12 @@ button.vk-square:disabled { opacity: 0.3; cursor: default; }
   .vk-grid.two,
   .vk-grid.three,
   .vk-grid.people { grid-template-columns: minmax(0, 1fr); }
-  .vk-kpi { padding: 16px 12px 14px 14px; }
+  .vk-kpi { padding: 16px 4px 14px 13px; }
   .vk-kpi > span { font-size: 13px; white-space: nowrap; letter-spacing: -0.01em; }
   .vk-kpi strong { font-size: 28px; }
   .vk-grid.three.even { grid-template-columns: minmax(0, 1fr); }
+  /* La flecha de actualizar queda al lado del título. */
+  .vk-top > .vk-filters { order: 1; width: 100%; }
   .vk-table .medals { display: none; }
   .vk-table th { white-space: normal; }
 }
