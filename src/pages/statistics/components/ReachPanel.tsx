@@ -1,11 +1,10 @@
 import { useState } from 'react';
 import { IoNotificationsOutline, IoWarningOutline } from 'react-icons/io5';
+import {
+  agoText, Card, Chip, count, Empty, hourText, Loaded, type Metric, number, Paged, Steps, times, useMetric,
+} from '../../../components/panel';
 import { AppMetricsService, type DevicesReport, type NotificationsReport, type Period, type PermissionCount } from '../../../services/appMetrics.service';
-import { Card, Chip, Empty, Loaded, Paged, Steps } from './ActivityBits';
 import { PERMISSION_TEXT, PUSH_STATUS, platformName } from './devices';
-import { agoText, hourText } from './period';
-import { count, number, times } from './text';
-import { useMetric, type Metric } from './useMetric';
 
 /** Con menos teléfonos, los porcentajes engañan. */
 const MIN_PHONES = 10;
@@ -33,7 +32,7 @@ export function ReachPanel({ notices, period, includeTeam, version }: {
   return (
     <>
       <Loaded metric={notices}>{(data) => <Notices data={data} />}</Loaded>
-      <div className="act-below"><Loaded metric={devices}>{(data) => <Phones data={data} />}</Loaded></div>
+      <div className="vk-below"><Loaded metric={devices}>{(data) => <Phones data={data} />}</Loaded></div>
     </>
   );
 }
@@ -42,11 +41,11 @@ function Notices({ data }: { data: NotificationsReport }) {
   const { reach, types, people } = data;
   return (
     <>
-      <div className="act-grid two">
+      <div className="vk-grid two">
         <Card title="A quién le podemos avisar" note="De los que usaron la app desde que empiezan estas fechas">
-          <p className="act-big">{number(reach.on)} <span>de {count(reach.people, 'persona', 'personas')}</span></p>
-          <div className="act-track"><i style={{ width: `${reach.people ? (reach.on / reach.people) * 100 : 0}%` }} /></div>
-          <ul className="act-rows">
+          <p className="vk-big">{number(reach.on)} <span>de {count(reach.people, 'persona', 'personas')}</span></p>
+          <div className="vk-track"><i style={{ width: `${reach.people ? (reach.on / reach.people) * 100 : 0}%` }} /></div>
+          <ul className="vk-rows">
             <Total title="Android" note="Con notificaciones activadas" value={reach.android} />
             <Total title="iPhone" note={reach.ios ? 'Con notificaciones activadas' : 'Falta configurarlo con Apple'} value={reach.ios} />
             {reach.off > 0 && <Total title="Apagadas" note="Las apagaron, o su teléfono dejó de recibirlas" value={reach.off} />}
@@ -56,15 +55,15 @@ function Notices({ data }: { data: NotificationsReport }) {
         <Card title="Avisos mandados">
           {types.length === 0 ? <Empty title="Ningún aviso en estas fechas">Se registran desde diciembre de 2026.</Empty> : (
             <>
-              <ul className="act-rows">
+              <ul className="vk-rows">
                 {types.map((t) => (
                   <li key={t.type}>
-                    <span className="act-icon" aria-hidden><IoNotificationsOutline /></span>
-                    <span className="act-grow">
+                    <span className="vk-icon" aria-hidden><IoNotificationsOutline /></span>
+                    <span className="vk-grow">
                       <b>{TYPES[t.type] ?? 'Otros avisos'}</b>
-                      <span className="act-sub">Llegó a {number(t.sent)}{t.noPhone > 0 && ` · ${number(t.noPhone)} sin notificaciones`}{t.failed > 0 && ` · ${number(t.failed)} fallaron`}</span>
+                      <span className="vk-sub">Llegó a {number(t.sent)}{t.noPhone > 0 && ` · ${number(t.noPhone)} sin notificaciones`}{t.failed > 0 && ` · ${number(t.failed)} fallaron`}</span>
                     </span>
-                    <span className="act-chips">
+                    <span className="vk-chips">
                       {t.opened > 0 && <Chip tone="up">{number(t.opened)} {t.opened === 1 ? 'entró' : 'entraron'}</Chip>}
                       {t.ignored > 0 && <Chip tone="warn">{number(t.ignored)} no {t.ignored === 1 ? 'entró' : 'entraron'}</Chip>}
                       {t.unknown > 0 && <Chip>{number(t.unknown)} no se sabe</Chip>}
@@ -72,7 +71,7 @@ function Notices({ data }: { data: NotificationsReport }) {
                   </li>
                 ))}
               </ul>
-              <p className="act-sub">“No se sabe”: su versión de la app todavía no avisa si tocaron el aviso (lo hace desde la 1.0.8).</p>
+              <p className="vk-sub">“No se sabe”: su versión de la app todavía no avisa si tocaron el aviso (lo hace desde la 1.0.8).</p>
             </>
           )}
         </Card>
@@ -83,25 +82,25 @@ function Notices({ data }: { data: NotificationsReport }) {
 }
 
 function Total({ title, note, value }: { title: string; note: string; value: number }) {
-  return <li><span className="act-grow"><b>{title}</b><span className="act-sub">{note}</span></span><b>{number(value)}</b></li>;
+  return <li><span className="vk-grow"><b>{title}</b><span className="vk-sub">{note}</span></span><b>{number(value)}</b></li>;
 }
 
 function Sent({ people }: { people: NotificationsReport['people'] }) {
   const [status, setStatus] = useState('');
   const present = STATUSES.filter((s) => people.some((p) => p.status === s));
   return (
-    <Card className="act-below" title="Persona por persona" note="Los últimos 200. El nombre aparece si aceptó la Política de Privacidad nueva." side={(
-      <select className="act-select" aria-label="Mostrar" value={status} onChange={(e) => setStatus(e.target.value)}>
+    <Card className="vk-below" title="Persona por persona" note="Los últimos 200. El nombre aparece si aceptó la Política de Privacidad nueva." side={(
+      <select className="vk-select" aria-label="Mostrar" value={status} onChange={(e) => setStatus(e.target.value)}>
         <option value="">Todos</option>
         {present.map((s) => <option key={s} value={s}>{PUSH_STATUS[s]}</option>)}
       </select>
     )}>
       <Paged key={status} items={people.filter((p) => !status || p.status === status)}>
         {(page) => (
-          <ul className="act-rows">
+          <ul className="vk-rows">
             {page.map((p) => (
               <li key={p.id}>
-                <span className="act-grow"><b>{p.name || p.email || 'Sin identificar'}</b><span className="act-sub">{TYPES[p.type] ?? 'Otro aviso'} · {agoText(p.at)}, {hourText(p.at)}</span></span>
+                <span className="vk-grow"><b>{p.name || p.email || 'Sin identificar'}</b><span className="vk-sub">{TYPES[p.type] ?? 'Otro aviso'} · {agoText(p.at)}, {hourText(p.at)}</span></span>
                 <Chip tone={p.status === 'opened' ? 'up' : p.status === 'failed' ? 'down' : p.status === 'ignored' ? 'warn' : 'flat'}>{PUSH_STATUS[p.status]}{p.openedAt && ` · ${agoText(p.openedAt)}, ${hourText(p.openedAt)}`}</Chip>
               </li>
             ))}
@@ -117,12 +116,12 @@ function Phones({ data }: { data: DevicesReport }) {
   const phones = permissions.reduce((n, p) => n + p.devices, 0);
   return (
     <>
-      <div className="act-grid two">
+      <div className="vk-grid two">
         <Card title="Permisos del teléfono" note={phones >= MIN_PHONES ? `${phonesText(phones)} usados desde que empiezan estas fechas` : undefined}>
           {phones < MIN_PHONES ? (
             <Empty title={phones === 0 ? 'Todavía no hay teléfonos con este dato' : `${phonesText(phones)} ${phones === 1 ? 'manda' : 'mandan'} este dato`}>Se completa a medida que instalen la 1.0.8.</Empty>
           ) : (
-            <ul className="act-rows">
+            <ul className="vk-rows">
               {permissions.flatMap((p) => [
                 <Permission key={`${p.platform}-c`} title={`Cámara · ${platformName(p.platform)}`} of={p.devices} value={p.camera} />,
                 <Permission key={`${p.platform}-n`} title={`Notificaciones · ${platformName(p.platform)}`} of={p.devices} value={p.notifications} />,
@@ -141,7 +140,7 @@ function Phones({ data }: { data: DevicesReport }) {
                 { label: 'Abrieron “Crear cuenta” con mail', value: s.emailForm }, { label: 'Pidieron el código', value: s.emailSent },
                 { label: 'Pusieron el código', value: s.emailConfirmed }, { label: 'Entraron con mail', value: s.emailSignedIn },
               ]} />
-              {s.stuckOnCode > 0 && <p className="act-drop">{number(s.stuckOnCode)} pidieron el código y no lo pusieron: no tienen cuenta todavía.</p>}
+              {s.stuckOnCode > 0 && <p className="vk-drop">{number(s.stuckOnCode)} pidieron el código y no lo pusieron: no tienen cuenta todavía.</p>}
             </>
           )}
         </Card>
@@ -166,14 +165,14 @@ function Phones({ data }: { data: DevicesReport }) {
         )}
       </div>
       {failures.length > 0 && (
-        <Card className="act-below" title="Fallas al registrarse o entrar" note="Cada error que vio la gente, en los teléfonos usados desde que empiezan estas fechas">
+        <Card className="vk-below" title="Fallas al registrarse o entrar" note="Cada error que vio la gente, en los teléfonos usados desde que empiezan estas fechas">
           <Paged items={failures}>
             {(page) => (
-              <ul className="act-rows">
+              <ul className="vk-rows">
                 {page.map((x) => (
                   <li key={`${x.step}:${x.reason}`}>
-                    <span className="act-icon bad" aria-hidden><IoWarningOutline /></span>
-                    <span className="act-grow"><b>{REASON_TEXT[x.reason] ?? x.reason}</b><span className="act-sub">{STEP_TEXT[x.step] ?? x.step} · {phonesText(x.devices)}</span></span>
+                    <span className="vk-icon bad" aria-hidden><IoWarningOutline /></span>
+                    <span className="vk-grow"><b>{REASON_TEXT[x.reason] ?? x.reason}</b><span className="vk-sub">{STEP_TEXT[x.step] ?? x.step} · {phonesText(x.devices)}</span></span>
                     <b>{times(x.times)}</b>
                   </li>
                 ))}
@@ -183,14 +182,14 @@ function Phones({ data }: { data: DevicesReport }) {
         </Card>
       )}
       {blocked.length > 0 && (
-        <Card className="act-below" title="Quiénes tienen algo sin activar" note="Primero los que negaron la cámara: no pueden escanear">
+        <Card className="vk-below" title="Quiénes tienen algo sin activar" note="Primero los que negaron la cámara: no pueden escanear">
           <Paged items={blocked}>
             {(page) => (
-              <ul className="act-rows">
+              <ul className="vk-rows">
                 {page.map((b, i) => (
                   <li key={`${b.id}-${i}`}>
-                    <span className="act-grow"><b>{b.name || b.email || 'Sin nombre'}</b><span className="act-sub">{platformName(b.platform)}{b.appVersion && ` · ${b.appVersion}`} · {agoText(b.last)}</span></span>
-                    <span className="act-chips">
+                    <span className="vk-grow"><b>{b.name || b.email || 'Sin nombre'}</b><span className="vk-sub">{platformName(b.platform)}{b.appVersion && ` · ${b.appVersion}`} · {agoText(b.last)}</span></span>
+                    <span className="vk-chips">
                       {b.camera !== 'granted' && <Chip tone="down">Cámara: {(PERMISSION_TEXT[b.camera ?? ''] ?? 'no se sabe').toLowerCase()}</Chip>}
                       {b.notifications !== 'granted' && <Chip tone="warn">Notificaciones: {(PERMISSION_TEXT[b.notifications ?? ''] ?? 'no se sabe').toLowerCase()}</Chip>}
                     </span>
@@ -208,7 +207,7 @@ function Phones({ data }: { data: DevicesReport }) {
 function Permission({ title, of, value }: { title: string; of: number; value: PermissionCount }) {
   return (
     <li>
-      <span className="act-grow"><b>{title}</b><span className="act-sub">{number(value.denied)} lo negaron · {number(value.undetermined)} no contestaron</span></span>
+      <span className="vk-grow"><b>{title}</b><span className="vk-sub">{number(value.denied)} lo negaron · {number(value.undetermined)} no contestaron</span></span>
       <b>{number(value.granted)} de {number(of)}</b>
     </li>
   );

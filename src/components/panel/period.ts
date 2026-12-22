@@ -1,4 +1,4 @@
-import type { Period, SeriesGroup } from '../../../services/appMetrics.service';
+import type { Period, SeriesGroup } from '../../services/appMetrics.service';
 
 /** Días como "AAAA-MM-DD": se comparan como texto y no dependen de la hora de la computadora. */
 export const ZONE = 'America/Montevideo';
@@ -31,6 +31,13 @@ export const rangeText = ({ from, to }: Period) => {
   if (from === to) return fullDay(from);
   return `${from.slice(0, 4) === to.slice(0, 4) ? dayMonth(from) : fullDay(from)} – ${fullDay(to)}`;
 };
+
+/** Un punto del gráfico: el día, el mes entero o de qué día a qué día. */
+export function whenText({ start, end }: { start: string; end: string }) {
+  if (start === end) return longDay(start);
+  const wholeMonth = start === monthStart(start) && end === addDays(monthStart(start, 1), -1);
+  return wholeMonth ? `${monthName(start)} ${start.slice(0, 4)}` : `${dayMonth(start)} al ${dayMonth(end)}`;
+}
 
 /** "Hoy", "Ayer" o la fecha. */
 export function agoText(at: string) {

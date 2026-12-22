@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { IoCalendarOutline, IoChevronBack, IoChevronDown, IoChevronForward } from 'react-icons/io5';
-import type { Period } from '../../../services/appMetrics.service';
+import type { Period } from '../../services/appMetrics.service';
 import {
   addDays, comparable, daysIn, fullDay, longDay, monthName, monthStart, presets, previousOf, rangeText, samePeriod, today, weekday,
 } from './period';
@@ -20,15 +20,15 @@ export function PeriodPicker({ value, onChange }: { value: Period; onChange: (p:
   const close = () => { setOpen(false); button.current?.focus(); };
 
   return (
-    <div className="act-anchor act-dates" ref={box}>
-      <button type="button" ref={button} className="act-control" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(!open)}>
+    <div className="vk-anchor vk-dates" ref={box}>
+      <button type="button" ref={button} className="vk-control" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(!open)}>
         <IoCalendarOutline aria-hidden />
-        <span className="act-dates-text">{preset ? <>{preset.label} <small>{rangeText(value)}</small></> : rangeText(value)}</span>
-        <IoChevronDown aria-hidden className="act-caret" />
+        <span className="vk-dates-text">{preset ? <>{preset.label} <small>{rangeText(value)}</small></> : rangeText(value)}</span>
+        <IoChevronDown aria-hidden className="vk-caret" />
       </button>
       {open && (
         <>
-          <div className="act-scrim" onClick={() => setOpen(false)} />
+          <div className="vk-scrim" onClick={() => setOpen(false)} />
           <Calendar value={value} onCancel={close} onApply={(p) => { onChange(p); close(); }} />
         </>
       )}
@@ -48,7 +48,7 @@ function Calendar({ value, onApply, onCancel }: { value: Period; onApply: (p: Pe
 
   useEffect(() => {
     // El atajo elegido puede quedar afuera de la fila en el celular.
-    const chosen = panel.current?.querySelector<HTMLElement>('.act-presets [aria-pressed=true]');
+    const chosen = panel.current?.querySelector<HTMLElement>('.vk-presets [aria-pressed=true]');
     if (chosen?.parentElement) chosen.parentElement.scrollLeft = chosen.offsetLeft - 16;
     panel.current?.focus({ preventScroll: true });
   }, []);
@@ -80,14 +80,14 @@ function Calendar({ value, onApply, onCancel }: { value: Period; onApply: (p: Pe
   const renderMonth = (start: string, back: boolean, forward: boolean) => {
     const days = Array.from({ length: Number(addDays(monthStart(start, 1), -1).slice(8)) }, (_, i) => addDays(start, i));
     return (
-      <div className="act-month" key={start}>
-        <div className="act-month-head">
-          {back ? <button type="button" className="act-square" aria-label="Mes anterior" onClick={() => setMonth(monthStart(month, -1))}><IoChevronBack aria-hidden /></button> : <span className="act-square" />}
+      <div className="vk-month" key={start}>
+        <div className="vk-month-head">
+          {back ? <button type="button" className="vk-square" aria-label="Mes anterior" onClick={() => setMonth(monthStart(month, -1))}><IoChevronBack aria-hidden /></button> : <span className="vk-square" />}
           <b>{monthName(start)} {start.slice(0, 4)}</b>
-          {forward ? <button type="button" className="act-square" aria-label="Mes siguiente" disabled={monthStart(start, 1) > now} onClick={() => setMonth(monthStart(month, 1))}><IoChevronForward aria-hidden /></button> : <span className="act-square" />}
+          {forward ? <button type="button" className="vk-square" aria-label="Mes siguiente" disabled={monthStart(start, 1) > now} onClick={() => setMonth(monthStart(month, 1))}><IoChevronForward aria-hidden /></button> : <span className="vk-square" />}
         </div>
-        <div className="act-week" aria-hidden>{WEEK.map((d) => <span key={d}>{d}</span>)}</div>
-        <div className="act-week">
+        <div className="vk-week" aria-hidden>{WEEK.map((d) => <span key={d}>{d}</span>)}</div>
+        <div className="vk-week">
           {days.map((day, i) => {
             const at = weekday(day);
             const inside = day >= shown.from && day <= shown.to;
@@ -96,7 +96,7 @@ function Calendar({ value, onApply, onCancel }: { value: Period; onApply: (p: Pe
               (at === 0 || i === 0) && 'left', (at === 6 || i === days.length - 1) && 'right',
             ].filter(Boolean).join(' ');
             return (
-              <button key={day} type="button" data-day={day} className={`act-day ${state}`} disabled={day > now} aria-label={longDay(day)} aria-pressed={inside}
+              <button key={day} type="button" data-day={day} className={`vk-day ${state}`} disabled={day > now} aria-label={longDay(day)} aria-pressed={inside}
                 style={i === 0 ? { gridColumnStart: at + 1 } : undefined} onClick={() => pick(day)} onKeyDown={(e) => move(e, day)}
                 onPointerEnter={(e) => { if (picking && e.pointerType === 'mouse') setHover(day); }}>
                 {i + 1}
@@ -109,29 +109,29 @@ function Calendar({ value, onApply, onCancel }: { value: Period; onApply: (p: Pe
   };
 
   return (
-    <div className="act-pop act-calendar" role="dialog" aria-label="Elegir fechas" ref={panel} tabIndex={-1}>
-      <div className="act-presets">
+    <div className="vk-pop vk-calendar" role="dialog" aria-label="Elegir fechas" ref={panel} tabIndex={-1}>
+      <div className="vk-presets">
         {presets().map((p) => (
           <button key={p.label} type="button" aria-pressed={!picking && samePeriod(p.period, range)} onClick={() => choose(p.period)}>{p.label}</button>
         ))}
       </div>
-      <div className="act-months-box">
-        <div className="act-ends">
+      <div className="vk-months-box">
+        <div className="vk-ends">
           <div className={picking ? '' : 'on'}><small>Desde</small><b>{fullDay(shown.from)}</b></div>
           <IoChevronForward aria-hidden />
           <div className={picking ? 'on' : ''}><small>Hasta</small><b>{picking && !hover ? 'Elegí el día' : fullDay(shown.to)}</b></div>
         </div>
-        <div className="act-months">
+        <div className="vk-months">
           {twoMonths() ? [renderMonth(month, true, false), renderMonth(monthStart(month, 1), false, true)] : renderMonth(month, true, true)}
         </div>
       </div>
-      <div className="act-calendar-foot">
+      <div className="vk-calendar-foot">
         <p aria-live="polite">
           <b>{count(daysIn(shown), 'día', 'días')}</b>
           {comparable(shown) ? `Se compara con ${rangeText(previousOf(shown))}` : 'Sin comparar: no hay datos de antes'}
         </p>
-        <button type="button" className="act-button" onClick={onCancel}>Cancelar</button>
-        <button type="button" className="act-button main" onClick={() => onApply(range)}>Aplicar</button>
+        <button type="button" className="vk-button" onClick={onCancel}>Cancelar</button>
+        <button type="button" className="vk-button main" onClick={() => onApply(range)}>Aplicar</button>
       </div>
     </div>
   );

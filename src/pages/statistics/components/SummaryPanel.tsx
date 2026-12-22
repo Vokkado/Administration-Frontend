@@ -1,15 +1,14 @@
 import { useState, type ReactNode } from 'react';
 import { IoBarcodeOutline, IoChevronForward, IoNotificationsOutline, IoSearchOutline, IoWarningOutline } from 'react-icons/io5';
 import {
-  AppMetricsService, type ActivityReport, type Compared, type NotificationsReport, type PeopleFilters, type SeriesGroup, type SeriesPoint,
+  Card, type ChartPoint, Chip, comparable, count, dayMonth, defaultGroup, Difference, Empty, FIRST_DAY, initials,
+  LineChart, Loaded, monthName, number, percent, PlotFrame, previousOf, Steps, today, useMetric, whenText,
+} from '../../../components/panel';
+import {
+  AppMetricsService, type ActivityReport, type NotificationsReport, type PeopleFilters, type SeriesGroup,
 } from '../../../services/appMetrics.service';
 import type { ActivityTab } from '../ActivityPage';
-import { ActivityChart, type ChartPoint } from './ActivityChart';
-import { Card, Chip, Empty, Loaded, Segmented, Steps } from './ActivityBits';
 import type { Pending } from './missing';
-import { addDays, FIRST_DAY, comparable, dayMonth, defaultGroup, longDay, monthName, monthStart, previousOf, rangeText, today } from './period';
-import { count, initials, number, percent } from './text';
-import { useMetric } from './useMetric';
 
 type Measure = 'active' | 'scans' | 'opened' | 'signups' | 'uploads';
 const MEASURES: { key: Measure; label: string; one: string; many: string }[] = [
@@ -19,7 +18,6 @@ const MEASURES: { key: Measure; label: string; one: string; many: string }[] = [
   { key: 'signups', label: 'Cuentas nuevas', one: 'cuenta nueva', many: 'cuentas nuevas' },
   { key: 'uploads', label: 'Productos cargados', one: 'producto cargado', many: 'productos cargados' },
 ];
-const GROUPS: { value: SeriesGroup; label: string }[] = [{ value: 'day', label: 'Día' }, { value: 'week', label: 'Semana' }, { value: 'month', label: 'Mes' }];
 /** Qué no hicieron los que se quedaron en cada paso. */
 const LOST = ['', 'completaron el perfil', 'escanearon nada', 'volvieron a escanear otro día'];
 
@@ -42,13 +40,13 @@ export function SummaryPanel({ filters, version, pending, reach, errors, onGo }:
     <Loaded metric={report}>
       {(data) => (
         <>
-          <section className="act-card act-hero">
-            <div className="act-kpis" role="group" aria-label="Qué ver en el gráfico">
+          <section className="vk-card vk-hero">
+            <div className="vk-kpis" role="group" aria-label="Qué ver en el gráfico">
               {MEASURES.map((m) => <Kpi key={m.key} measure={m} data={data} filters={filters} active={measure === m.key} onClick={() => setMeasure(m.key)} />)}
             </div>
             <Plot data={data} filters={filters} measure={measure} group={group} onGroup={setGroup} />
           </section>
-          <div className="act-grid three">
+          <div className="vk-grid three">
             <Todo pending={pending} reach={reach} errors={errors} onGo={onGo} />
             <Funnel data={data} />
             <Return data={data} filters={filters} />
@@ -58,11 +56,6 @@ export function SummaryPanel({ filters, version, pending, reach, errors, onGo }:
       )}
     </Loaded>
   );
-}
-
-function Difference({ value, previous }: Compared) {
-  const d = value - previous;
-  return <><Chip tone={d > 0 ? 'up' : d < 0 ? 'down' : 'flat'}>{d === 0 ? 'Igual' : `${d > 0 ? '▲' : '▼'} ${number(Math.abs(d))}`}</Chip>antes {number(previous)}</>;
 }
 
 function Kpi({ measure, data, filters, active, onClick }: {
@@ -77,16 +70,10 @@ function Kpi({ measure, data, filters, active, onClick }: {
   else if (comparable(filters.period)) note = <Difference {...data[key]} />;
   else note = 'Sin datos anteriores';
   return (
-    <button type="button" className="act-kpi" aria-pressed={active} onClick={onClick}>
+    <button type="button" className="vk-kpi" aria-pressed={active} onClick={onClick}>
       <span>{label}</span><strong>{value === null ? '–' : number(value)}</strong><small>{note}</small>
     </button>
   );
-}
-
-function whenText({ start, end }: SeriesPoint) {
-  if (start === end) return longDay(start);
-  const wholeMonth = start === monthStart(start) && end === addDays(monthStart(start, 1), -1);
-  return wholeMonth ? `${monthName(start)} ${start.slice(0, 4)}` : `${dayMonth(start)} al ${dayMonth(end)}`;
 }
 
 function Plot({ data, filters, measure, group, onGroup }: {
@@ -118,19 +105,11 @@ function Plot({ data, filters, measure, group, onGroup }: {
   });
 
   return (
-    <div className="act-plot">
-      <div className="act-head">
-        <div className="act-legend">
-          {data.team ? <><span><i />Usuarios</span><span><i className="team" />Socios</span></> : (
-            <><span><i />{rangeText(filters.period)}</span>{compare && <span><i className="previous" />Antes: {rangeText(previousOf(filters.period))}</span>}</>
-          )}
-        </div>
-        <Segmented label="Agrupar por" value={group} options={GROUPS} onChange={onGroup} />
-      </div>
-      <ActivityChart points={points} name={`${label} por fecha`} live={filters.period.to === today()} />
-      {measure === 'opened' && <p className="act-sub">Puede faltar gente: no se guarda la apertura de quien no aceptó la política de privacidad nueva.</p>}
-      {measure === 'uploads' && <p className="act-sub">Los que cargó una persona y no se rechazaron. No incluye los importados de los súper.</p>}
-    </div>
+    <PlotFrame period={filters.period} before={compare ? previousOf(filters.period) : null} team={!!data.team} group={group} onGroup={onGroup}>
+      <LineChart points={points} name={`${label} por fecha`} live={filters.period.to === today()} />
+      {measure === 'opened' && <p className="vk-sub">Puede faltar gente: no se guarda la apertura de quien no aceptó la política de privacidad nueva.</p>}
+      {measure === 'uploads' && <p className="vk-sub">Los que cargó una persona y no se rechazaron. No incluye los importados de los súper.</p>}
+    </PlotFrame>
   );
 }
 
@@ -147,12 +126,12 @@ function Todo({ pending, reach, errors = 0, onGo }: Pick<Props, 'pending' | 'rea
   return (
     <Card title="Para atender">
       {open.length === 0 ? <Empty title="Nada pendiente">No hay nada para atender en estas fechas.</Empty> : (
-        <ul className="act-todo">
+        <ul className="vk-todo">
           {open.map((i) => (
             <li key={i.title}>
               <button type="button" onClick={() => onGo(i.tab)}>
-                <span className={`act-icon ${i.tone}`} aria-hidden>{i.icon}</span>
-                <span className="act-grow"><b>{i.title}</b><span className="act-sub">{i.note}</span></span>
+                <span className={`vk-icon ${i.tone}`} aria-hidden>{i.icon}</span>
+                <span className="vk-grow"><b>{i.title}</b><span className="vk-sub">{i.note}</span></span>
                 <IoChevronForward aria-hidden />
               </button>
             </li>
@@ -178,7 +157,7 @@ function Funnel({ data }: { data: ActivityReport }) {
       {f.signups === 0 ? <Empty title="Nadie se registró en estas fechas">Probá con un período más largo.</Empty> : (
         <>
           <Steps steps={steps} />
-          {drops[worst] > 0 && <p className="act-drop">El corte más grande: <b>{number(drops[worst])} de {number(steps[worst - 1].value)}</b> no {LOST[worst]}.</p>}
+          {drops[worst] > 0 && <p className="vk-drop">El corte más grande: <b>{number(drops[worst])} de {number(steps[worst - 1].value)}</b> no {LOST[worst]}.</p>}
         </>
       )}
     </Card>
@@ -191,7 +170,7 @@ function Return({ data, filters }: { data: ActivityReport; filters: PeopleFilter
     <Card title="¿Vuelven?" note="Por mes de registro" side={comparable(filters.period) && before > 0 && (
       <Chip tone={lost / before > 0.5 ? 'down' : 'flat'} title={`${lost} de los ${before} activos del período anterior no volvieron a escanear`}>{percent(lost, before)} dejó de escanear</Chip>
     )}>
-      <table className="act-heat">
+      <table className="vk-heat">
         <thead><tr><th>Mes</th><th>Escanearon</th><th>Volvieron 1.ª semana</th><th>Volvieron días 8 a 30</th></tr></thead>
         <tbody>
           {data.cohorts.map((c) => (
@@ -219,13 +198,13 @@ function Heat({ value, of }: { value: number | null; of: number }) {
 
 function AdminScanner({ data }: { data: NonNullable<ActivityReport['adminScanner']> }) {
   return (
-    <Card className="act-below" title="Escáner admin" note="El del botón naranja de la app. No suma en los escaneos." side={<Chip tone="warn">{count(data.scans, 'escaneo', 'escaneos')}</Chip>}>
+    <Card className="vk-below" title="Escáner admin" note="El del botón naranja de la app. No suma en los escaneos." side={<Chip tone="warn">{count(data.scans, 'escaneo', 'escaneos')}</Chip>}>
       {data.people.length === 0 ? <Empty title="Nadie lo usó en estas fechas" /> : (
-        <ul className="act-rows">
+        <ul className="vk-rows">
           {data.people.map((p) => (
             <li key={p.id}>
-              <span className="act-avatar team" aria-hidden>{initials(p.name || '?')}</span>
-              <span className="act-grow"><b>{p.name || 'Sin nombre'}</b><span className="act-sub">{count(p.products, 'producto', 'productos')} · {number(p.withPhotos)} con fotos mandadas</span></span>
+              <span className="vk-avatar team" aria-hidden>{initials(p.name || '?')}</span>
+              <span className="vk-grow"><b>{p.name || 'Sin nombre'}</b><span className="vk-sub">{count(p.products, 'producto', 'productos')} · {number(p.withPhotos)} con fotos mandadas</span></span>
               <b>{count(p.scans, 'escaneo', 'escaneos')}</b>
             </li>
           ))}
