@@ -15,7 +15,7 @@
 }
 
 .toast {
-  --toast-bg: rgba(234, 243, 222, 0.82);
+  --toast-bg: rgba(252, 252, 252, 0.94);
   --toast-bar: var(--color-primary-dark);
   --toast-ink: var(--color-primary-dark);
   --toast-icon: var(--color-primary-dark);
@@ -25,7 +25,7 @@
   gap: 12px;
   padding: 14px 10px 14px 16px;
   border-left: 5px solid var(--toast-bar);
-  border-radius: 0 10px 10px 0;
+  border-radius: 12px;
   background: var(--toast-bg);
   -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
@@ -37,10 +37,10 @@
   animation: toast-in 0.2s ease-out;
 }
 
-.toast--success { --toast-bg: rgba(234, 243, 222, 0.82); --toast-bar: var(--color-primary-dark); --toast-ink: var(--color-primary-dark); --toast-icon: var(--color-primary-dark); }
+.toast--success { --toast-bg: rgba(252, 252, 252, 0.94); --toast-bar: var(--color-primary-dark); --toast-ink: var(--color-primary-dark); --toast-icon: var(--color-primary-dark); }
 .toast--error   { --toast-bg: rgba(253, 236, 236, 0.82); --toast-bar: var(--vk-red); --toast-ink: var(--vk-red); --toast-icon: var(--vk-red); }
 .toast--warning { --toast-bg: rgba(254, 244, 220, 0.82); --toast-bar: var(--vk-amber); --toast-ink: var(--vk-amber); --toast-icon: var(--vk-amber); }
-.toast--info    { --toast-bg: rgba(230, 240, 252, 0.82); --toast-bar: var(--color-primary-dark); --toast-ink: var(--color-primary-dark); --toast-icon: var(--color-primary-dark); }
+.toast--info    { --toast-bg: rgba(252, 252, 252, 0.94); --toast-bar: var(--color-primary-dark); --toast-ink: var(--color-primary-dark); --toast-icon: var(--color-primary-dark); }
 
 .toast-icon { flex-shrink: 0; margin-top: 1px; color: var(--toast-icon); }
 .toast-body { flex: 1; min-width: 0; padding-top: 1px; overflow-wrap: anywhere; }

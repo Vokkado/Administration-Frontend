@@ -776,7 +776,7 @@
 .vw-cover-option img { width: 64px; height: 64px; object-fit: contain; }
 .ar-toggle { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; cursor: pointer; }
 .dc-label input { margin-right: 4px; vertical-align: middle; }
-.vw-notify { display: flex; flex-direction: column; gap: 6px; margin: 4px 0 12px; padding: 10px 12px; border-radius: 12px; background: rgba(46, 125, 50, 0.06); }
+.vw-notify { display: flex; flex-direction: column; gap: 6px; margin: 4px 0 12px; padding: 10px 12px; border-radius: 12px; background: var(--vk-idle); }
 .vw-notify-check { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; cursor: pointer; }
 .vw-notify-check input { width: 18px; height: 18px; margin: 0; accent-color: var(--color-primary); }
 .vw-notify-msg { width: 100%; font: inherit; padding: 8px; border-radius: 12px; border: 1px solid var(--vk-line); resize: vertical; box-sizing: border-box; }

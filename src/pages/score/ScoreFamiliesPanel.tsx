@@ -140,7 +140,7 @@ export function ScoreFamiliesPanel() {
               <span className="sf-preview-detail">{clean || '(sin texto)'}</span>
             </div>
             <div className="modal-actions">
-              <Button type="button" variant="secondary" onClick={closeEdit} disabled={saving}>Cancelar</Button>
+              <Button type="button" variant="outline" onClick={closeEdit} disabled={saving}>Cancelar</Button>
               <Button type="submit" variant="primary" disabled={invalid || saving || clean === editing.reason}>
                 {saving ? 'Guardando…' : 'Guardar'}
               </Button>

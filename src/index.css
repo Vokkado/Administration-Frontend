@@ -148,3 +148,23 @@ a {
 a:hover {
   text-decoration: underline;
 }
+
+/* Tildes y opciones: el verde de la marca, no el azul del navegador. */
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--color-primary-dark);
+}
+
+/* Elegir archivo: mismo botón que el resto. */
+input[type="file"]::file-selector-button {
+  min-height: 34px;
+  margin-right: 10px;
+  padding: 0 14px;
+  border: 1px solid var(--vk-line, #E3E3E3);
+  border-radius: 10px;
+  background: var(--color-surface);
+  color: var(--color-primary-dark);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}

@@ -342,7 +342,7 @@ export function CouponModal({ show, plans, billingConfig, onClose, onCreate }: C
         </div>
 
         <div className="modal-actions plan-modal-actions">
-          <Button type="button" variant="secondary" onClick={close} disabled={saving}>
+          <Button type="button" variant="outline" onClick={close} disabled={saving}>
             Cancelar
           </Button>
           {next && (
