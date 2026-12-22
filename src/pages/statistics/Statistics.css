@@ -1,366 +1,150 @@
-:where(.page-statistics) {
-  /* ── Leaderboard de usuarios: headers en varias líneas para que las columnas numéricas
-     queden angostas y entre todo sin scroll horizontal (solo scrollea en pantallas muy chicas). ── */
-  .stats-leaderboard .dt-table th {
-    white-space: normal;      /* permite que el título del header baje a 2 líneas */
-    text-align: center;
-    vertical-align: middle;
-    padding: 10px 8px;
-    line-height: 1.15;
-    letter-spacing: 0;
-  }
+/* Lo propio de las pantallas de Estadísticas. Lo común a todo el panel está en components/panel/panel.css. */
+.vk-heat { width: calc(100% + 8px); margin: 0 -4px; border-collapse: separate; border-spacing: 4px; }
+.vk-heat thead th { padding: 2px; font-size: 12px; font-weight: 500; line-height: 1.3; color: var(--vk-soft); }
+.vk-heat thead th:not(:first-child) { width: 23%; }
+.vk-heat th:first-child { text-align: left; }
+.vk-heat tbody th { font-size: 14px; font-weight: 500; white-space: nowrap; }
+.vk-heat tbody th::first-letter { text-transform: uppercase; }
+.vk-heat tbody small { margin-left: 4px; font-size: 12px; font-weight: 400; color: var(--vk-soft); }
+.vk-heat td { height: 38px; border-radius: 9px; text-align: center; font-size: 14px; font-weight: 600; }
+.vk-heat .ongoing { background: repeating-linear-gradient(135deg, var(--vk-idle) 0 5px, var(--vk-hover) 5px 10px); font-size: 12px; font-weight: 400; color: var(--vk-soft); }
 
-  .stats-leaderboard .dt-table td {
-    text-align: center;
-    padding: 10px 8px;
-  }
+/* Qué falta */
+.vk-progress { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; margin-bottom: 20px; }
+.vk-progress strong { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; }
+.vk-progress .vk-track { flex: 1 1 260px; height: 14px; }
 
-  /* Usuario y Email alineados a la izquierda (texto, no números). */
-  .stats-leaderboard .dt-table th:nth-child(1),
-  .stats-leaderboard .dt-table td:nth-child(1),
-  .stats-leaderboard .dt-table th:nth-child(2),
-  .stats-leaderboard .dt-table td:nth-child(2) {
-    text-align: left;
-  }
+/* Personas */
+.vk-list-title { margin: 14px 0 6px; }
+.vk-person { scroll-margin-top: 12px; }
+.vk-person-row { display: flex; align-items: center; gap: 12px; width: calc(100% + 20px); margin: 2px -10px; padding: 10px; border: 0; border-radius: 14px; background: none; text-align: left; }
+.vk-person-row:hover { background: var(--vk-hover); }
+.vk-person-row[aria-pressed='true'] { background: var(--vk-mist); }
+.vk-person-row b { font-weight: 600; }
+.vk-person-head { display: flex; align-items: center; gap: 14px; }
+.vk-person-head > div { min-width: 0; overflow-wrap: anywhere; }
+.vk-person h3 { margin-top: 18px; font-size: 15px; font-weight: 600; }
+.vk-person h3::first-letter { text-transform: uppercase; }
+.vk-timeline { margin-top: 8px; list-style: none; }
+.vk-timeline li { position: relative; display: grid; grid-template-columns: 48px 14px minmax(0, 1fr); gap: 10px; padding-bottom: 18px; overflow-wrap: anywhere; }
+.vk-timeline li:not(:last-child)::before { content: ''; position: absolute; top: 14px; bottom: -6px; left: 64px; width: 2px; background: var(--vk-line); }
+.vk-timeline i { --dot: var(--color-primary-dark); z-index: 1; width: 12px; height: 12px; margin: 5px 1px; border: 2px solid var(--color-surface); border-radius: 50%; background: var(--dot); box-shadow: 0 0 0 2px var(--dot); }
+.vk-timeline .bad i { --dot: var(--vk-red); }
+.vk-timeline .team i { --dot: var(--vk-team-edge); background: var(--vk-team); }
+.vk-timeline b { font-weight: 500; }
+.vk-timeline b + .vk-sub { display: block; }
+.vk-speed { margin-top: 14px; }
+.vk-code { max-height: 260px; margin: 8px 0; padding: 10px 12px; border-radius: 10px; background: var(--vk-idle); color: var(--color-grey-600); font: 13px/1.5 ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow: auto; overflow-wrap: anywhere; }
+.vk-slow { display: grid; grid-template-columns: minmax(0, 1fr) 34% 58px; align-items: center; gap: 14px; min-height: 44px; font-size: 14px; overflow-wrap: anywhere; }
+.vk-slow .vk-track { height: 10px; }
+.vk-slow b { text-align: right; font-weight: 600; white-space: nowrap; }
 
-  .stats-leaderboard .dt-table td:nth-child(2) {
-    color: var(--color-text-secondary);
-    font-size: var(--font-size-xs);
-    white-space: nowrap;
-  }
+/* Socios y cuentas de prueba (el modal) */
+.vk-accounts { padding: 20px 24px 24px; }
+.vk-accounts > .vk-sub { margin-bottom: 14px; }
+.vk-account { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 0; border-bottom: 1px solid var(--vk-line); font-size: 14px; cursor: pointer; }
+.vk-account input { flex-shrink: 0; width: 20px; height: 20px; accent-color: var(--color-primary-dark); }
+.vk-account > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.vk-account small { font-size: 13px; color: var(--vk-soft); }
+.vk-account span small { display: block; }
+.vk-place { flex-shrink: 0; width: 26px; text-align: center; font-size: 13px; color: var(--vk-soft); }
+.vk-medals { display: inline-flex; gap: 2px; vertical-align: middle; }
+.vk-avocado { display: block; flex-shrink: 0; border-radius: 50%; object-fit: cover; }
 
-  /* ══════════════════════════════════════════════════════════════════════════
-     Página "Estadísticas de productos": filtros + totales de plataforma
-     ══════════════════════════════════════════════════════════════════════════ */
+/* Mapa y gasto en IA */
+.vk-map-grid { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: 26px; }
+.vk-map { z-index: 0; isolation: isolate; height: 380px; border-radius: 16px; background: #e9ecea; overflow: hidden; }
+.vk-map.leaflet-container { font: inherit; }
+.vk-map .leaflet-control-attribution { font-size: 11px; }
+.vk-map .leaflet-tile { filter: grayscale(1) contrast(0.92) brightness(1.06); }
+.vk-map .leaflet-tooltip { padding: 7px 11px; border: 0; border-radius: 10px; background: var(--color-primary-dark); box-shadow: none; color: #fff; font-size: 13px; }
+.vk-map .leaflet-tooltip::before { display: none; }
+.vk-map-grid .vk-chart.small { height: 220px; }
 
-  .statistics-platform-toprow {
-    margin-bottom: 16px;
-  }
+/* Insignias */
+.vk-ladder,
+.vk-path { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); list-style: none; }
+.vk-ladder { margin-top: 22px; }
+.vk-ladder li { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.vk-ladder li + li::before,
+.vk-path li + li::before { content: ''; position: absolute; height: 2px; background: var(--vk-line); }
+.vk-ladder li + li::before { top: 31px; left: calc(-50% + 44px); right: calc(50% + 44px); }
+.vk-ladder b { margin-top: 10px; padding: 0 4px; font-size: 16px; font-weight: 600; line-height: 1.25; }
+.vk-ladder strong { font-size: 26px; font-weight: 700; line-height: 1.2; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.vk-badges { display: grid; grid-template-columns: minmax(0, 1fr) 380px; align-items: start; gap: 20px; margin-top: 20px; }
+.vk-family { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; }
+.vk-path li { position: relative; }
+.vk-path li + li::before { top: 34px; left: calc(-50% + 35px); right: calc(50% + 35px); }
+.vk-path button { display: flex; flex-direction: column; align-items: center; width: 100%; height: 100%; padding: 12px 4px; border: 0; border-radius: 16px; background: none; text-align: center; transition: background 0.15s ease; }
+.vk-path button:hover { background: var(--vk-mist); }
+.vk-path b { margin-top: 8px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+.vk-path span { font-size: 13px; line-height: 1.35; font-variant-numeric: tabular-nums; }
+.vk-path .off b,
+.vk-path .off span { color: #6f6f6f; }
 
-  .statistics-platform-filters {
-    margin-bottom: 20px;
-  }
+.vk-phone { max-width: 310px; margin: 4px auto 0; padding: 16px 13px 20px; border: 9px solid var(--color-primary-dark); border-radius: 38px; background: var(--vk-mist); }
+.vk-phone p { display: grid; grid-template-columns: 20px 1fr 20px; align-items: center; margin-bottom: 14px; text-align: center; font-size: 16px; }
+.vk-phone > div { display: flex; align-items: center; gap: 12px; margin-top: 9px; padding: 12px; border-radius: 16px; background: var(--color-surface); font-size: 13px; }
+.vk-phone b { font-weight: 600; }
+.vk-phone small { font-size: 12px; color: var(--vk-soft); }
+.vk-phone .vk-track { margin: 2px 0 4px; }
+.vk-dots { display: flex; gap: 4px; margin: 3px 0; }
+.vk-dots svg { flex: 0 1 18px; min-width: 0; height: auto; }
 
-  /* Estadísticas de usuarios: 3 tarjetas (no 4), así que 3 columnas en vez de las 4 default. */
-  .statistics-user-stats-tiles {
-    grid-template-columns: repeat(3, 1fr);
-  }
+.vk-badge-big { display: grid; place-items: center; margin: 18px 0; padding: 24px 0 20px; border: 1px solid var(--vk-line); border-radius: 18px; background: var(--vk-hover); }
+.vk-effect { display: flex; align-items: center; gap: 12px; margin-top: 14px; padding: 10px 16px; border-radius: 14px; background: var(--vk-mist); font-size: 14px; }
+.vk-effect b { font-size: 26px; font-weight: 700; }
+.vk-photo-option { padding-top: 16px; border-top: 1px solid var(--vk-line); }
+.vk-photo-option b { font-weight: 600; }
+.vk-photo-option > p { margin-top: 10px; }
+.vk-photo-option .vk-actions { margin-top: 12px; }
+.vk-photo-option .vk-button { cursor: pointer; }
+.vk-photo-option input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.vk-photo-option .vk-button:focus-within { outline: 2px solid var(--color-primary-dark); outline-offset: 2px; }
 
-  @media (max-width: 767px) {
-    .statistics-user-stats-tiles {
-      grid-template-columns: 1fr;
-    }
-  }
+@media (max-width: 1280px) {
+  .vk-badges { grid-template-columns: minmax(0, 1fr); }
+  .vk-badges-side { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+}
 
-  /* ══════════════════════════════════════════════════════════════════════════
-     Modal de detalle de producto
-     ══════════════════════════════════════════════════════════════════════════ */
+@media (max-width: 900px) {
+  .vk-map-grid { grid-template-columns: minmax(0, 1fr); }
+  .vk-map { height: 300px; }
+  .vk-path b { font-size: 14px; letter-spacing: -0.02em; }
+}
 
-  .statistics-modal-daterow {
-    padding: 20px 32px 0;
-  }
+@media (max-width: 760px) {
+  .vk-badges-side { grid-template-columns: minmax(0, 1fr); }
+  .vk-ladder,
+  .vk-path { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .vk-ladder { row-gap: 24px; }
+  .vk-path { row-gap: 6px; }
+  .vk-ladder li::before,
+  .vk-path li::before { display: none; }
+  /* El último nivel, solo y en el medio. */
+  .vk-ladder li:last-child,
+  .vk-path li:last-child { grid-column: 2; }
+}
 
-  .statistics-detail {
-    padding: 28px 32px 32px;
-  }
+@media (max-width: 640px) {
+  .vk-progress { margin-bottom: 14px; }
+  .vk-heat tbody small { display: block; margin: 0; }
+  .vk-slow { grid-template-columns: minmax(0, 1fr) 58px; }
+  .vk-slow .vk-track { display: none; }
+  .vk-badges { gap: 14px; margin-top: 14px; }
+  .vk-place { display: none; }
+}
 
-  /* Las tarjetas de métricas ahora son el componente compartido StatTile + `.stat-tile-row`
-     (components/ui/StatTile.css). */
+@media (max-width: 400px) {
+  .vk-path button { padding: 12px 0; }
+  .vk-path b,
+  .vk-ladder b { padding: 0; font-size: 13px; letter-spacing: -0.02em; }
+  .vk-ladder b { font-size: 14px; }
+}
 
-  /* ── Breakdowns por edad / género: bloques a todo lo ancho, apilados ── */
-  .statistics-detail-breakdowns {
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
-  }
-
-  /* Reserva de espacio mientras se retrasa el montaje de los gráficos (ver ProductStatsModal) —
-     evita que el modal "salte" de alto apenas después de mostrar las tarjetas de arriba. */
-  .statistics-detail-breakdowns-placeholder {
-    min-height: 260px;
-  }
-
-  .statistics-breakdown {
-    border: 1px solid var(--color-border-light);
-    border-radius: 12px;
-    padding: 16px 20px 8px;
-  }
-
-  .statistics-breakdown-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
-    margin-bottom: 12px;
-  }
-
-  .statistics-breakdown h4 {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin: 0;
-    color: var(--color-primary-dark);
-    font-size: 14px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-  }
-
-  .statistics-breakdown-toggle {
-    display: flex;
-    border: 1px solid var(--color-border);
-    border-radius: 8px;
-    overflow: hidden;
-    flex-shrink: 0;
-  }
-
-  .statistics-breakdown-toggle button {
-    border: none;
-    background: transparent;
-    padding: 6px 14px;
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--color-text-secondary);
-    cursor: pointer;
-    line-height: 1.4;
-  }
-
-  .statistics-breakdown-toggle button + button {
-    border-left: 1px solid var(--color-border);
-  }
-
-  .statistics-breakdown-toggle button.active {
-    background: var(--color-primary-dark);
-    color: #fff;
-  }
-
-  .statistics-breakdown-legend {
-    display: flex;
-    gap: 20px;
-    font-size: 11px;
-    color: var(--color-text-secondary);
-    margin-bottom: 8px;
-  }
-
-  .statistics-breakdown-legend span {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-  }
-
-  .legend-dot {
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    display: inline-block;
-  }
-
-  .legend-dot.users {
-    background: var(--color-primary-dark);
-  }
-
-  .legend-dot.scans {
-    background: var(--color-primary);
-    opacity: 0.55;
-  }
-
-  .statistics-breakdown-empty {
-    color: var(--color-text-muted);
-    font-size: 13px;
-    padding-bottom: 12px;
-  }
-
-  /* ── Gráfico de barras (edad / rango): scroll horizontal si hay muchas columnas ── */
-  .statistics-barchart-info {
-    font-size: 12px;
-    color: var(--color-text-secondary);
-    min-height: 18px;
-    margin-bottom: 6px;
-  }
-
-  .statistics-barchart-info strong {
-    color: var(--color-primary-dark);
-  }
-
-  .statistics-barchart-info-hint {
-    color: var(--color-text-muted);
-    font-style: italic;
-  }
-
-  .statistics-agechart-scroll {
-    overflow-x: auto;
-    padding-bottom: 8px;
-  }
-
-  .statistics-agechart-svg {
-    display: block;
-  }
-
-  .agechart-baseline {
-    stroke: var(--color-border);
-    stroke-width: 1;
-  }
-
-  .agechart-group {
-    cursor: default;
-  }
-
-  .agechart-bar {
-    transition: opacity 0.15s ease;
-  }
-
-  .agechart-bar.users {
-    fill: var(--color-primary-dark);
-  }
-
-  .agechart-bar.scans {
-    fill: var(--color-primary);
-    opacity: 0.55;
-  }
-
-  .agechart-group.active .agechart-bar.users {
-    opacity: 0.8;
-  }
-
-  .agechart-group.active .agechart-bar.scans {
-    opacity: 0.8;
-  }
-
-  .agechart-group.active .agechart-label {
-    fill: var(--color-primary-dark);
-    font-weight: 700;
-  }
-
-  .agechart-label {
-    font-size: 10px;
-    fill: var(--color-text-secondary);
-  }
-
-  .agechart-value {
-    font-size: 10px;
-    font-weight: 600;
-  }
-
-  .agechart-value.users {
-    fill: var(--color-primary-dark);
-  }
-
-  .agechart-value.scans {
-    fill: var(--color-text-secondary);
-  }
-
-  /* ── Tortas por género (una por métrica, lado a lado) ── */
-  .statistics-pie-pair {
-    display: flex;
-    gap: 24px;
-    flex-wrap: wrap;
-  }
-
-  .statistics-pie {
-    flex: 1;
-    min-width: 220px;
-  }
-
-  .statistics-pie h5 {
-    margin: 0 0 8px;
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--color-text-secondary);
-    text-align: center;
-  }
-
-  .statistics-pie-body {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-  }
-
-  .statistics-pie-svg {
-    width: 110px;
-    height: 110px;
-    flex-shrink: 0;
-  }
-
-  .statistics-pie-slice {
-    cursor: default;
-    transition: opacity 0.15s ease;
-  }
-
-  .statistics-pie-slice.dimmed {
-    opacity: 0.35;
-  }
-
-  .statistics-pie-total-value {
-    font-size: 20px;
-    font-weight: 700;
-    fill: var(--color-primary-dark);
-  }
-
-  .statistics-pie-total-label {
-    font-size: 9px;
-    fill: var(--color-text-muted);
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-  }
-
-  .statistics-pie-legend {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-
-  .statistics-pie-legend li {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 12px;
-    color: var(--color-primary-dark);
-    border-radius: 6px;
-    padding: 3px 6px;
-    cursor: default;
-  }
-
-  .statistics-pie-legend li.active {
-    background: var(--color-grey-50);
-  }
-
-  .statistics-pie-legend-label {
-    flex: 1;
-    font-weight: 600;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .statistics-pie-legend-value {
-    font-weight: 600;
-    white-space: nowrap;
-  }
-
-  .statistics-pie-legend-value em {
-    font-style: normal;
-    color: var(--color-text-muted);
-    font-weight: 400;
-    margin-left: 2px;
-  }
-
-  /* ── Responsive del modal de detalle (StatTile ya trae su propio responsive) ── */
-  @media (max-width: 767px) {
-    .statistics-modal-daterow {
-      padding: 16px 20px 0;
-    }
-
-    .statistics-detail {
-      padding: 20px;
-    }
-
-    .statistics-pie-pair {
-      flex-direction: column;
-    }
-  }
+@media (max-width: 360px) {
+  .vk-heat { width: 100%; margin: 0; border-spacing: 3px; }
+  .vk-heat thead th { font-size: 11px; letter-spacing: -0.02em; }
+  .vk-heat td { font-size: 13px; }
+  .vk-heat .ongoing { font-size: 11px; }
 }

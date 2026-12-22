@@ -1,109 +1,121 @@
-/**
- * Página "Estadísticas de usuarios": totales de usuarios registrados (filtrables por fecha de
- * registro, género y edad) + ranking de contribuidores, paginado y buscable.
- */
-import { useEffect, useState } from 'react';
-import { IoCheckmarkCircleOutline, IoCloseCircleOutline, IoPeopleOutline } from 'react-icons/io5';
-import { AdminLayout } from '../../components/layout/AdminLayout';
+/** Estadísticas → Usuarios (rediseñada 2026-12-22): quiénes son, si siguen entrando y qué hizo cada persona. */
+import { useState } from 'react';
 import {
-  Pagination, PageHeader, SearchInput, NotificationBanner, DateRangePicker, FilterButtonGroup, StatTile,
-  type FilterOption, type DateRange,
-} from '../../components/ui';
-import { UserLeaderboardTable } from './components/UserLeaderboardTable';
-import { useUserLeaderboard } from './hooks/useUserLeaderboard';
-import { UserStatsService, type UserStats, type GenderFilter, type AgeBucketFilter } from '../../services/userStats.service';
+  agoText, Bars, Card, count, Empty, FiltersMenu, fullDay, Hero, initials, Loaded, localDay, type Measure, nameOf, number,
+  optionText, PanelPage, PanelTop, PeriodPicker, Pyramid, RankTable, SearchBox, Segmented, TeamSwitch, useMetric, usePage,
+  useSearch,
+} from '../../components/panel';
+import { StatisticsService, type RankedUser, type StatsFilters, type UserMeasure, type UserSort, type UsersReport } from '../../services/statistics.service';
+import { Avocado } from './components/Avocado';
+import { levelOf } from './components/badges';
+import { useStatsFilters } from './components/useStatsFilters';
+import { UserDrawer } from './components/UserDrawer';
 import './Statistics.css';
 
-const ALL = 'ALL';
-
-const TEAM_OPTIONS: FilterOption[] = [
-  { value: 'no', label: 'Sin socios' },
-  { value: 'si', label: 'Con socios' },
+const FILTERS = ['gender', 'ageBucket', 'provider'] as const;
+const PAGE_SIZE = 8;
+const MEASURES: Measure<UserMeasure>[] = [
+  { key: 'total', label: 'Cuentas en total', one: 'cuenta', many: 'cuentas' },
+  { key: 'signups', label: 'Cuentas nuevas', one: 'cuenta nueva', many: 'cuentas nuevas' },
+  { key: 'active', label: 'Escanearon', one: 'persona escaneó', many: 'personas escanearon', fromScans: true },
+  { key: 'uploaders', label: 'Cargaron algo', one: 'persona cargó productos', many: 'personas cargaron productos' },
+  { key: 'points', label: 'Puntos ganados', one: 'punto', many: 'puntos' },
 ];
-
-const GENDER_OPTIONS: FilterOption[] = [
-  { value: ALL, label: 'Todos' },
-  { value: 'male', label: 'Masculino' },
-  { value: 'female', label: 'Femenino' },
-  { value: 'prefer-not-to-say', label: 'Prefiere no decirlo' },
-];
-
-const AGE_OPTIONS: FilterOption[] = [
-  { value: ALL, label: 'Todas' },
-  { value: '<18', label: 'Menos de 18' },
-  { value: '18-24', label: '18 a 24' },
-  { value: '25-34', label: '25 a 34' },
-  { value: '35-44', label: '35 a 44' },
-  { value: '45-54', label: '45 a 54' },
-  { value: '55+', label: '55 o más' },
+const SORTS: { value: UserSort; label: string }[] = [
+  { value: 'points', label: 'Puntos' }, { value: 'scans', label: 'Escaneos' }, { value: 'approved', label: 'Aprobados' },
+  { value: 'carts', label: 'Compras' }, { value: 'last', label: 'Entró' },
 ];
 
 export function UserStatisticsPage() {
-  const userStats = useUserLeaderboard();
-
-  const [dateRange, setDateRange] = useState<DateRange | null>(null);
-  const [team, setTeam] = useState('no');
-  const withTeam = team === 'si';
-  const [gender, setGender] = useState<string>(ALL);
-  const [ageBucket, setAgeBucket] = useState<string>(ALL);
-  const [totals, setTotals] = useState<UserStats | null>(null);
-  const [totalsError, setTotalsError] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-    UserStatsService.getUserStats({
-      gender: gender === ALL ? null : (gender as GenderFilter),
-      ageBucket: ageBucket === ALL ? null : (ageBucket as AgeBucketFilter),
-      dateRange,
-      withTeam,
-    })
-      .then((s) => { if (active) { setTotals(s); setTotalsError(false); } })
-      .catch(() => { if (active) { setTotals(null); setTotalsError(true); } });
-    return () => { active = false; };
-  }, [gender, ageBucket, dateRange, withTeam]);
+  const { filters, set, setPeriod, group, setGroup } = useStatsFilters();
+  const report = useMetric(JSON.stringify([filters, group]), () => StatisticsService.getUsers(filters, group), 'No se pudieron cargar los usuarios. Probá de nuevo en unos segundos.');
 
   return (
-    <AdminLayout className="page-statistics">
-      <PageHeader
-        title="Estadísticas de usuarios"
-        description="Totales de usuarios registrados y ranking de contribuidores por puntos (productos aprobados + reportes/sugerencias válidos) y actividad."
-        count={userStats.total}
-        countLabel="usuarios en el ranking"
-        countLabelSingular="usuario en el ranking"
-      />
+    <PanelPage>
+      <PanelTop title="Usuarios">
+        <TeamSwitch value={filters.includeTeam} onChange={(includeTeam) => set({ includeTeam })} />
+        <FiltersMenu fields={FILTERS} value={filters} onChange={set} />
+        <PeriodPicker value={filters.period} onChange={setPeriod} />
+      </PanelTop>
+      <Loaded metric={report}>
+        {(data) => (
+          <>
+            <Hero report={data} measures={MEASURES} period={filters.period} includeTeam={filters.includeTeam} group={group} onGroup={setGroup} />
+            <div className="vk-grid three even">
+              <Card title="Quiénes son" note={`Por edad, de ${count(data.people.total, 'cuenta', 'cuentas')}`}><Pyramid data={data.people} /></Card>
+              <Access access={data.access} />
+              <Signups signups={data.signups} />
+            </div>
+          </>
+        )}
+      </Loaded>
+      <Ranking filters={filters} />
+    </PanelPage>
+  );
+}
 
-      {userStats.error && <NotificationBanner type="error" message={userStats.error} />}
-      {totalsError && <NotificationBanner type="error" message="No se pudieron cargar los totales de usuarios." />}
+function Access({ access: { week, month, quarter, older } }: { access: UsersReport['access'] }) {
+  const total = week + month + quarter + older;
+  return (
+    <Card title="Siguen entrando">
+      <p className="vk-big">{number(week + month)} <span>de {number(total)}</span></p>
+      <p className="vk-sub">entraron en los últimos 30 días</p>
+      <Bars total={total} items={[
+        { label: 'Últimos 7 días', value: week }, { label: 'De 8 a 30 días', value: month },
+        { label: 'De 1 a 3 meses', value: quarter }, { label: 'Más de 3 meses', value: older, idle: true },
+      ]} />
+    </Card>
+  );
+}
 
-      <div className="statistics-platform-toprow">
-        <DateRangePicker label="Filtrar fecha de registro:" value={dateRange} onChange={setDateRange} />
-      </div>
+function Signups({ signups: { byProvider, incomplete } }: { signups: UsersReport['signups'] }) {
+  const total = byProvider.reduce((n, p) => n + p.n, 0);
+  return (
+    <Card title="Cómo se registran" note={`${count(total, 'cuenta nueva', 'cuentas nuevas')} en estas fechas`}>
+      {total === 0 ? <Empty title="Nadie se registró en estas fechas">Probá con un período más largo.</Empty> : (
+        <>
+          <Bars total={total} items={byProvider.map((p) => ({ label: optionText('provider', p.provider), value: p.n }))} />
+          {incomplete > 0 && <p className="vk-drop"><b>{number(incomplete)} de {number(total)}</b> no dijeron su edad o género: con ellos no podemos filtrar.</p>}
+        </>
+      )}
+    </Card>
+  );
+}
 
-      <div className="statistics-platform-filters">
-        <FilterButtonGroup label="Cuentas:" options={TEAM_OPTIONS} value={team} onChange={setTeam} />
-        <FilterButtonGroup label="Género:" options={GENDER_OPTIONS} value={gender} onChange={setGender} />
-        <FilterButtonGroup label="Edad:" options={AGE_OPTIONS} value={ageBucket} onChange={setAgeBucket} />
-      </div>
+function Ranking({ filters }: { filters: StatsFilters }) {
+  const { text, setText, term } = useSearch();
+  const [sort, setSort] = useState<UserSort>('points');
+  const scope = JSON.stringify([filters, term, sort]);
+  const [page, setPage] = usePage(scope);
+  const [open, setOpen] = useState<RankedUser | null>(null);
+  const users = useMetric(`${scope}|${page}`, () => StatisticsService.getUserRanking(filters, { sort, search: term, offset: page * PAGE_SIZE, limit: PAGE_SIZE }),
+    'No se pudo cargar el ranking. Probá de nuevo en unos segundos.');
 
-      <div className="stat-tile-row statistics-user-stats-tiles">
-        <StatTile icon={<IoPeopleOutline />} value={totals?.total ?? 0} label="Usuarios registrados" />
-        <StatTile icon={<IoCheckmarkCircleOutline />} value={totals?.active ?? 0} label="Activos ahora" />
-        <StatTile icon={<IoCloseCircleOutline />} value={totals?.inactive ?? 0} label="Inactivos" />
-      </div>
-
-      <SearchInput
-        value={userStats.searchTerm}
-        onChange={userStats.setSearchTerm}
-        placeholder="Buscar por nombre o email..."
-      />
-
-      <UserLeaderboardTable users={userStats.items} loading={userStats.loading} />
-
-      <Pagination
-        currentPage={userStats.currentPage}
-        totalPages={userStats.totalPages}
-        onPageChange={userStats.setCurrentPage}
-      />
-    </AdminLayout>
+  return (
+    <Card className="vk-below" title="Ranking" note="Lo que hizo cada persona en estas fechas" side={<SearchBox placeholder="Nombre o email" value={text} onChange={setText} />}>
+      <div className="vk-small-only"><Segmented label="Ordenar por" value={sort} options={SORTS} onChange={setSort} /></div>
+      <RankTable metric={users} sort={sort} onSort={setSort} page={page} size={PAGE_SIZE} onPage={setPage} onOpen={setOpen}
+        empty={<Empty title={term ? 'No hay nadie con ese nombre o email' : 'No hay cuentas con estos filtros'} />}
+        first={{ label: 'Persona', cell: (u) => (
+          <>
+            <span className="vk-place">{u.place}</span>
+            <span className={`vk-avatar${u.isTeam ? ' team' : ''}`} aria-hidden>{initials(nameOf(u))}</span>
+            <span className="vk-grow"><b>{nameOf(u)}</b><span className="vk-sub">{u.isTeam ? 'Socio' : `Desde ${fullDay(localDay(u.createdAt))}`}</span></span>
+          </>
+        ) }}
+        columns={[
+          { label: 'Insignias', className: 'medals', zero: (u) => u.badges.length === 0, cell: (u) => (u.badges.length === 0 ? '–' : (
+            <span className="vk-medals">
+              {[...u.badges].sort((a, b) => levelOf(b.tier) - levelOf(a.tier)).map((b) => <span key={b.metric} role="img" aria-label={b.name} title={b.name}><Avocado tier={b.tier} size={30} /></span>)}
+            </span>
+          )) },
+          { sort: 'points', label: 'Puntos', cell: (u) => number(u.points), zero: (u) => !u.points },
+          { sort: 'scans', label: 'Escaneos', cell: (u) => number(u.scans), zero: (u) => !u.scans },
+          { sort: 'approved', label: 'Productos aprobados', zero: (u) => !u.uploads, cell: (u) => (u.uploads ? <>{number(u.approved)} <span className="vk-sub">de {number(u.uploads)}</span></> : 0) },
+          { sort: 'carts', label: 'Compras', cell: (u) => number(u.carts), zero: (u) => !u.carts },
+          { sort: 'last', label: 'Entró', cell: (u) => (u.last ? agoText(u.last) : 'Nunca'), zero: (u) => !u.last },
+        ]} />
+      {open && <UserDrawer user={open} period={filters.period} onClose={() => setOpen(null)} />}
+    </Card>
   );
 }

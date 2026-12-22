@@ -1,11 +1,10 @@
 import { useState, type ReactNode } from 'react';
 import { IoChevronDown, IoPhonePortraitOutline, IoWarningOutline } from 'react-icons/io5';
+import {
+  agoText, Card, Chip, count, dayMonth, duration, Empty, hourText, LineChart, Loaded, longDay, type Metric, number, Paged,
+  rangeText, times, today, useMetric,
+} from '../../../components/panel';
 import { AppMetricsService, type ErrorsReport, type Period } from '../../../services/appMetrics.service';
-import { ActivityChart } from './ActivityChart';
-import { Card, Chip, Empty, Loaded, Paged } from './ActivityBits';
-import { agoText, dayMonth, hourText, longDay, rangeText, today } from './period';
-import { count, duration, number, times } from './text';
-import { useMetric, type Metric } from './useMetric';
 
 /** Los errores más comunes, en palabras. El resto se muestra como lo escribió el servidor. */
 const PROBLEMS: [RegExp, string][] = [
@@ -53,31 +52,31 @@ function Server({ data, period }: { data: ErrorsReport; period: Period }) {
   const slowest = Math.max(1, ...data.slow.map((s) => s.p95));
   return (
     <>
-      <div className="act-grid two">
+      <div className="vk-grid two">
         <Card title="El servidor respondió bien">
-          <p className="act-big">{okRate(data.errors, data.requests)}</p>
-          <p className="act-sub">{count(data.errors, 'error', 'errores')} en {count(data.requests, 'pedido', 'pedidos')} · {rangeText(period)}</p>
-          {data.requests > 0 && <p className="act-sub act-speed">Lo normal tarda {duration(data.p50)}. 1 de cada 20 pedidos tarda más de {duration(data.p95)}.</p>}
+          <p className="vk-big">{okRate(data.errors, data.requests)}</p>
+          <p className="vk-sub">{count(data.errors, 'error', 'errores')} en {count(data.requests, 'pedido', 'pedidos')} · {rangeText(period)}</p>
+          {data.requests > 0 && <p className="vk-sub vk-speed">Lo normal tarda {duration(data.p50)}. 1 de cada 20 pedidos tarda más de {duration(data.p95)}.</p>}
         </Card>
         <Card title="Errores por día">
           {data.byDay.length === 0 ? <Empty title="No hay pedidos en estas fechas" /> : (
-            <ActivityChart small name="Errores por día" live={period.to === today()} points={data.byDay.map((d) => ({
+            <LineChart small name="Errores por día" live={period.to === today()} points={data.byDay.map((d) => ({
               key: d.day, label: dayMonth(d.day), value: d.errors,
               tip: <><span>{longDay(d.day)}</span><b>{count(d.errors, 'error', 'errores')}</b><span>en {number(d.requests)} pedidos</span></>,
             }))} />
           )}
         </Card>
       </div>
-      <div className="act-grid two top act-below">
+      <div className="vk-grid two top vk-below">
         <Card title="Qué falló en el servidor">
           {data.problems.length === 0 ? <Empty title="Ningún error en estas fechas" /> : (
             <Paged items={data.problems} size={6}>
               {(page) => (
-                <ul className="act-rows">
+                <ul className="vk-rows">
                   {page.map((p) => (
                     <Problem key={`${p.method}-${p.path}-${p.message}`} icon={<IoWarningOutline />} title={inWords(PROBLEMS, p.message) ?? p.message}
                       note={`${times(p.count)}${p.users ? ` · ${count(p.users, 'persona', 'personas')}` : ''}${lastTime(p.last)}`}>
-                      <p className="act-code">{p.method} {shortPath(p.path)}<br />{p.message}</p>
+                      <p className="vk-code">{p.method} {shortPath(p.path)}<br />{p.message}</p>
                     </Problem>
                   ))}
                 </ul>
@@ -87,9 +86,9 @@ function Server({ data, period }: { data: ErrorsReport; period: Period }) {
         </Card>
         <Card title="Lo que más demora" note="1 de cada 20 veces tarda más que esto. Solo lo que se usó 10 veces o más.">
           {data.slow.length === 0 ? <Empty title="Nada se usó tanto en estas fechas" /> : data.slow.slice(0, 8).map((s) => (
-            <div key={`${s.method}-${s.route}`} className="act-slow" title={`${s.method} ${shortPath(s.route)} · ${times(s.count)}`}>
+            <div key={`${s.method}-${s.route}`} className="vk-slow" title={`${s.method} ${shortPath(s.route)} · ${times(s.count)}`}>
               <span>{inWords(REQUESTS, s.route) ?? shortPath(s.route)}</span>
-              <div className="act-track"><i style={{ width: `${(s.p95 / slowest) * 100}%` }} /></div>
+              <div className="vk-track"><i style={{ width: `${(s.p95 / slowest) * 100}%` }} /></div>
               <b>{duration(s.p95)}</b>
             </div>
           ))}
@@ -102,11 +101,11 @@ function Server({ data, period }: { data: ErrorsReport; period: Period }) {
 function Problem({ icon, title, note, side, children }: { icon: ReactNode; title: string; note: string; side?: ReactNode; children: ReactNode }) {
   return (
     <li>
-      <details className="act-details">
+      <details className="vk-details">
         <summary>
-          <span className="act-icon bad" aria-hidden>{icon}</span>
-          <span className="act-grow"><b>{title}</b><span className="act-sub">{note}</span></span>
-          {side}<IoChevronDown aria-hidden className="act-caret" />
+          <span className="vk-icon bad" aria-hidden>{icon}</span>
+          <span className="vk-grow"><b>{title}</b><span className="vk-sub">{note}</span></span>
+          {side}<IoChevronDown aria-hidden className="vk-caret" />
         </summary>
         {children}
       </details>
@@ -120,8 +119,8 @@ function Phones({ period }: { period: Period }) {
   const report = useMetric(`${period.from}|${period.to}|${version}`, () => AppMetricsService.getPhoneErrors(period, version), 'No se pudieron cargar los errores del teléfono. Probá de nuevo en unos segundos.');
   const versions = report.data?.versions ?? [];
   return (
-    <Card className="act-below" title="Qué falló en el teléfono" note="Primero los que cierran la app. Los mandan las versiones que ya traen este registro." side={versions.length > 1 && (
-      <select className="act-select" aria-label="Versión de la app" value={version} onChange={(e) => setVersion(e.target.value)}>
+    <Card className="vk-below" title="Qué falló en el teléfono" note="Primero los que cierran la app. Los mandan las versiones que ya traen este registro." side={versions.length > 1 && (
+      <select className="vk-select" aria-label="Versión de la app" value={version} onChange={(e) => setVersion(e.target.value)}>
         <option value="">Todas las versiones</option>
         {versions.map((v) => <option key={v.version} value={v.version}>{v.version} ({v.times})</option>)}
       </select>
@@ -130,12 +129,12 @@ function Phones({ period }: { period: Period }) {
         {({ groups }) => (groups.length === 0 ? <Empty title="Ningún error en estas fechas" /> : (
           <Paged key={version} items={groups} size={6}>
             {(page) => (
-              <ul className="act-rows">
+              <ul className="vk-rows">
                 {page.map((g) => (
                   <Problem key={g.id} icon={<IoPhonePortraitOutline />} title={g.message} side={g.fatal && <Chip tone="down">Cierra la app</Chip>}
                     note={`${g.screen ? `Pantalla ${g.screen}` : 'Pantalla desconocida'} · ${times(g.times)}${lastTime(g.last)}`}>
-                    <p className="act-sub">{[g.versions.length > 0 && `Versión ${g.versions.join(', ')}`, g.systems.join(', '), g.devices.join(', '), g.users > 0 && count(g.users, 'persona', 'personas'), `primera vez: ${agoText(g.first)}`].filter(Boolean).join(' · ')}</p>
-                    {g.stack && <pre className="act-code">{g.stack}</pre>}
+                    <p className="vk-sub">{[g.versions.length > 0 && `Versión ${g.versions.join(', ')}`, g.systems.join(', '), g.devices.join(', '), g.users > 0 && count(g.users, 'persona', 'personas'), `primera vez: ${agoText(g.first)}`].filter(Boolean).join(' · ')}</p>
+                    {g.stack && <pre className="vk-code">{g.stack}</pre>}
                   </Problem>
                 ))}
               </ul>

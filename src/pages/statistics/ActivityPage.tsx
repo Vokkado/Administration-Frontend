@@ -4,25 +4,17 @@
  * usuarios, los socios tapaban el uso real.
  */
 import { useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
-import { IoChevronBack } from 'react-icons/io5';
-import { AdminLayout } from '../../components/layout/AdminLayout';
-import { sectionHref } from '../../config/panelSections';
-import { usePanelNavigation } from '../../hooks/usePanelNavigation';
+import { useSearchParams } from 'react-router-dom';
+import { FiltersMenu, lastYear, PanelPage, PanelTop, PeriodPicker, TeamSwitch, useMetric } from '../../components/panel';
 import { AppMetricsService, type PeopleFilters } from '../../services/appMetrics.service';
-import { Segmented } from './components/ActivityBits';
 import { ErrorsPanel } from './components/ErrorsPanel';
-import { FiltersMenu } from './components/FiltersMenu';
 import { MissingPanel } from './components/MissingPanel';
 import { splitMissing } from './components/missing';
-import { PeriodPicker } from './components/PeriodPicker';
 import { PersonPanel } from './components/PersonPanel';
 import { ReachPanel } from './components/ReachPanel';
 import { SummaryPanel } from './components/SummaryPanel';
 import { TeamAccountsModal } from './components/TeamAccountsModal';
-import { lastYear } from './components/period';
-import { useMetric } from './components/useMetric';
-import './Activity.css';
+import './Statistics.css';
 
 const TABS = ['resumen', 'faltan', 'persona', 'avisos', 'errores'] as const;
 export type ActivityTab = (typeof TABS)[number];
@@ -30,8 +22,9 @@ const LABELS: Record<ActivityTab, string> = {
   resumen: 'Resumen', faltan: 'Qué falta', persona: 'Personas', avisos: 'Avisos y teléfonos', errores: 'Errores',
 };
 
+const FILTERS = ['platform', 'gender', 'ageBucket'] as const;
+
 export function ActivityPage() {
-  const { location } = usePanelNavigation();
   const [params, setParams] = useSearchParams();
   const asked = params.get('ver');
   // "permisos" era una pestaña aparte: los enlaces guardados siguen andando.
@@ -61,22 +54,14 @@ export function ActivityPage() {
   };
 
   return (
-    <AdminLayout className="page-activity">
-      <Link className="act-back" to={location ? sectionHref(location.section.key) : '/dashboard'}><IoChevronBack aria-hidden />Volver</Link>
-      <div className="act-top">
-        <h1>Actividad</h1>
-        <div className="act-filters">
-          {tab !== 'errores' && (
-            <Segmented label="Cuentas" value={includeTeam ? 'con' : 'sin'}
-              options={[{ value: 'sin', label: 'Sin socios' }, { value: 'con', label: 'Con socios' }]}
-              onChange={(v) => set({ includeTeam: v === 'con' })} />
-          )}
-          {(tab === 'resumen' || tab === 'persona') && <FiltersMenu value={filters} onChange={set} onChooseTeam={() => setChoosing(true)} />}
-          <PeriodPicker value={period} onChange={(p) => set({ period: p })} />
-        </div>
-      </div>
+    <PanelPage>
+      <PanelTop title="Actividad">
+        {tab !== 'errores' && <TeamSwitch value={includeTeam} onChange={(v) => set({ includeTeam: v })} />}
+        {(tab === 'resumen' || tab === 'persona') && <FiltersMenu fields={FILTERS} value={filters} onChange={set} onChooseTeam={() => setChoosing(true)} />}
+        <PeriodPicker value={period} onChange={(p) => set({ period: p })} />
+      </PanelTop>
 
-      <nav className="act-tabs" aria-label="Secciones de actividad">
+      <nav className="vk-tabs" aria-label="Secciones de actividad">
         {TABS.map((t) => (
           <button key={t} type="button" aria-current={t === tab ? 'page' : undefined} onClick={() => go(t)}>
             {LABELS[t]}{!!badges[t] && <em className={t === 'errores' ? 'bad' : undefined}>{badges[t]}</em>}
@@ -86,11 +71,11 @@ export function ActivityPage() {
 
       {tab === 'resumen' && <SummaryPanel key={dates} filters={filters} version={version} pending={pending} reach={notices.data?.reach} errors={errors.data?.errors} onGo={go} />}
       {tab === 'faltan' && <MissingPanel key={scope} metric={missing} />}
-      {tab === 'persona' && <PersonPanel filters={filters} version={version} />}
+      {tab === 'persona' && <PersonPanel filters={filters} version={version} asked={params.get('id')} />}
       {tab === 'avisos' && <ReachPanel key={scope} notices={notices} period={period} includeTeam={includeTeam} version={version} />}
       {tab === 'errores' && <ErrorsPanel key={dates} server={errors} period={period} />}
 
       {choosing && <TeamAccountsModal onClose={(changed) => { setChoosing(false); if (changed) setVersion((n) => n + 1); }} />}
-    </AdminLayout>
+    </PanelPage>
   );
 }

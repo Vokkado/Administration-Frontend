@@ -1,212 +1,117 @@
 /**
- * Página "Insignias": administración básica del catálogo de insignias.
- * Permite editar el nombre, el umbral (cantidad para desbloquearla), la foto y si está activa.
- * La lógica de otorgarlas vive en el backend; acá solo se edita el catálogo (badge_definitions).
+ * Estadísticas → Insignias (rediseñada 2026-12-22): los 7 niveles de cada familia, cuánta gente llegó a cada uno y quién
+ * está por subir. Al tocar una se edita. Quién la gana lo decide el servidor.
  */
-import { useEffect, useState } from 'react';
-import { AdminLayout } from '../../components/layout/AdminLayout';
-import { PageHeader, NotificationBanner, LoadingSpinner, Button, Modal, Input } from '../../components/ui';
-import {
-  StatisticsService, type BadgeDefinitionAdmin, type BadgeMetric, type BadgeTier,
-} from '../../services/statistics.service';
+import { useState, type ReactNode } from 'react';
+import { IoBarcodeOutline, IoCalendarOutline, IoCameraOutline, IoCartOutline } from 'react-icons/io5';
+import { Card, count, Empty, Loaded, nameOf, number, Paged, PanelPage, PanelTop, TeamSwitch, useMetric } from '../../components/panel';
+import { StatisticsService, type Badge, type BadgeMetric, type BadgesReport } from '../../services/statistics.service';
+import { Avocado } from './components/Avocado';
+import { BadgeDrawer } from './components/BadgeDrawer';
+import { BadgePreview } from './components/BadgePreview';
+import { FAMILIES, LEVELS, METRICS, levelOf, shortName } from './components/badges';
+import './Statistics.css';
 
-const METRIC_LABEL: Record<BadgeMetric, string> = {
-  scans: 'Escaneos', uploads: 'Colaboración (productos aprobados)', carts: 'Compras completadas',
-};
-const TIER_LABEL: Record<BadgeTier, string> = { bronze: 'Bronce', silver: 'Plata', gold: 'Oro' };
-const TIER_COLOR: Record<BadgeTier, string> = { bronze: '#cd7f32', silver: '#9ca3af', gold: '#f5b301' };
+const ICONS: Record<BadgeMetric, ReactNode> = { scans: <IoBarcodeOutline />, uploads: <IoCameraOutline />, carts: <IoCartOutline />, days: <IoCalendarOutline /> };
 
 export function BadgesPage() {
-  const [badges, setBadges] = useState<BadgeDefinitionAdmin[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [editing, setEditing] = useState<BadgeDefinitionAdmin | null>(null);
-
-  const load = async () => {
-    setLoading(true);
-    try {
-      setBadges(await StatisticsService.getBadges());
-      setError(null);
-    } catch {
-      setError('No se pudieron cargar las insignias.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => { load(); }, []);
-
-  // Agrupadas por métrica y ordenadas por umbral (progresión bronce→oro).
-  const groups = (['scans', 'uploads', 'carts'] as BadgeMetric[]).map((metric) => ({
-    metric,
-    items: badges.filter((b) => b.metric === metric).sort((a, b) => a.threshold - b.threshold),
-  })).filter((g) => g.items.length > 0);
+  const [includeTeam, setIncludeTeam] = useState(false);
+  /** Cambia al guardar una insignia: vuelve a pedir todo. */
+  const [version, setVersion] = useState(0);
+  const [editing, setEditing] = useState<Badge | null>(null);
+  const report = useMetric(`${includeTeam}|${version}`, () => StatisticsService.getBadges(includeTeam), 'No se pudieron cargar las insignias. Probá de nuevo en unos segundos.');
 
   return (
-    <AdminLayout className="page-statistics">
-      <PageHeader
-        title="Insignias"
-        description="Editá el nombre, la cantidad para desbloquearla y la foto de cada insignia."
-        count={badges.length}
-        countLabel="insignias"
-        countLabelSingular="insignia"
-      />
-
-      {error && <NotificationBanner type="error" message={error} />}
-
-      {loading ? (
-        <LoadingSpinner />
-      ) : (
-        groups.map((group) => (
-          <div key={group.metric} style={{ marginBottom: 24 }}>
-            <h3 style={{ margin: '8px 0', color: 'var(--color-primary-dark)' }}>{METRIC_LABEL[group.metric]}</h3>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
-              {group.items.map((badge) => (
-                <div
-                  key={badge.id}
-                  style={{
-                    display: 'flex', alignItems: 'center', gap: 12, padding: 12,
-                    border: '1px solid var(--color-border, #e5e7eb)', borderRadius: 12,
-                    minWidth: 280, flex: '1 1 300px', opacity: badge.isActive ? 1 : 0.55,
-                  }}
-                >
-                  <BadgeThumb url={badge.iconUrl} tier={badge.tier} />
-                  <div style={{ flex: 1 }}>
-                    <div style={{ fontWeight: 600 }}>{badge.name}</div>
-                    <div style={{ fontSize: 13, color: 'var(--color-text-secondary, #6b7280)' }}>
-                      <span style={{ color: TIER_COLOR[badge.tier] }}>{TIER_LABEL[badge.tier]}</span>
-                      {' · '}Se desbloquea con {badge.threshold}
-                      {!badge.isActive && ' · Inactiva'}
-                    </div>
-                  </div>
-                  <Button variant="secondary" onClick={() => setEditing(badge)}>Editar</Button>
-                </div>
-              ))}
+    <PanelPage>
+      <PanelTop title="Insignias"><TeamSwitch value={includeTeam} onChange={setIncludeTeam} /></PanelTop>
+      <Loaded metric={report}>
+        {(data) => (
+          <>
+            <Ladder data={data} />
+            <div className="vk-badges">
+              <div className="vk-grid">
+                {METRICS.map((m) => <Family key={m} metric={m} badges={data.badges} onEdit={setEditing} />)}
+              </div>
+              <div className="vk-grid vk-badges-side">
+                <Card title="Así se vería en la app" note="Con los datos de una persona de ejemplo"><BadgePreview badges={data.badges} /></Card>
+                <Near key={`${includeTeam}`} data={data} />
+              </div>
             </div>
-          </div>
-        ))
-      )}
-
-      {editing && (
-        <BadgeEditModal
-          badge={editing}
-          onClose={() => setEditing(null)}
-          onSaved={(updated) => {
-            setBadges((prev) => prev.map((b) => (b.id === updated.id ? updated : b)));
-            setEditing(null);
-          }}
-        />
-      )}
-    </AdminLayout>
+            {editing && (
+              <BadgeDrawer badge={editing} family={data.badges.filter((b) => b.metric === editing.metric)} values={data.values[editing.metric]}
+                onClose={() => setEditing(null)} onSaved={() => { setEditing(null); setVersion((n) => n + 1); }} />
+            )}
+          </>
+        )}
+      </Loaded>
+    </PanelPage>
   );
 }
 
-function BadgeThumb({ url, tier }: { url: string | null; tier: BadgeTier }) {
-  const [failed, setFailed] = useState(false);
-  const size = 52;
-  if (url && !failed) {
-    return <img src={url} alt="" width={size} height={size} style={{ borderRadius: 10, objectFit: 'cover' }} onError={() => setFailed(true)} />;
-  }
+function Ladder({ data: { withBadge, people, ladder } }: { data: BadgesReport }) {
   return (
-    <div style={{
-      width: size, height: size, borderRadius: 10, background: TIER_COLOR[tier] + '22',
-      display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 24,
-    }}>🏆</div>
+    <section className="vk-card">
+      <p className="vk-big">{number(withBadge)} <span>de {count(people, 'persona', 'personas')}</span></p>
+      <p className="vk-sub">{withBadge === 1 ? 'tiene' : 'tienen'} al menos una insignia. Abajo, el nivel más alto al que llegó cada una.</p>
+      <ol className="vk-ladder">
+        {LEVELS.map(({ tier, name }) => (
+          <li key={tier}>
+            <Avocado tier={tier} size={64} />
+            <b>{name}</b><strong>{number(ladder[tier])}</strong><span className="vk-sub">{ladder[tier] === 1 ? 'persona' : 'personas'}</span>
+          </li>
+        ))}
+      </ol>
+    </section>
   );
 }
 
-function BadgeEditModal({
-  badge, onClose, onSaved,
-}: {
-  badge: BadgeDefinitionAdmin;
-  onClose: () => void;
-  onSaved: (b: BadgeDefinitionAdmin) => void;
-}) {
-  const [name, setName] = useState(badge.name);
-  const [threshold, setThreshold] = useState(String(badge.threshold));
-  const [iconUrl, setIconUrl] = useState<string | null>(badge.iconUrl);
-  const [isActive, setIsActive] = useState(badge.isActive);
-  const [uploading, setUploading] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | undefined>();
-
-  const handleFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
-      setError('Formato no soportado (JPG, PNG o WEBP)');
-      return;
-    }
-    if (file.size > 4 * 1024 * 1024) {
-      setError('La imagen supera el máximo de 4 MB');
-      return;
-    }
-    try {
-      setUploading(true);
-      setError(undefined);
-      const dataUrl = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result as string);
-        reader.onerror = () => reject(new Error('No se pudo leer el archivo'));
-        reader.readAsDataURL(file);
-      });
-      setIconUrl(await StatisticsService.uploadImage(dataUrl, file.type));
-    } catch (err: any) {
-      setError(err?.response?.data?.message || 'Error al subir la imagen');
-    } finally {
-      setUploading(false);
-    }
-  };
-
-  const handleSave = async () => {
-    const th = parseInt(threshold, 10);
-    if (!name.trim()) { setError('El nombre es obligatorio'); return; }
-    if (!Number.isInteger(th) || th < 1) { setError('La cantidad debe ser un entero >= 1'); return; }
-    try {
-      setSaving(true);
-      setError(undefined);
-      const updated = await StatisticsService.updateBadge(badge.id, {
-        name: name.trim(), threshold: th, iconUrl, isActive,
-      });
-      onSaved(updated);
-    } catch (err: any) {
-      setError(err?.response?.data?.message || 'No se pudo guardar la insignia');
-    } finally {
-      setSaving(false);
-    }
-  };
-
+function Family({ metric, badges, onEdit }: { metric: BadgeMetric; badges: Badge[]; onEdit: (b: Badge) => void }) {
+  const { name, what, one, many } = FAMILIES[metric];
+  const levels = badges.filter((b) => b.metric === metric).sort((a, b) => levelOf(a.tier) - levelOf(b.tier));
   return (
-    <Modal show title={`Editar: ${badge.name}`} onClose={onClose} error={error}>
-      {/* El modal-body-content no trae padding propio (igual que el modal de producto). */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 14, padding: 24 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-          <BadgeThumb url={iconUrl} tier={badge.tier} />
-          <label className="btn btn-secondary" style={{ cursor: uploading ? 'default' : 'pointer' }}>
-            {uploading ? 'Subiendo…' : iconUrl ? 'Cambiar foto' : 'Subir foto'}
-            <input type="file" accept="image/*" onChange={handleFile} disabled={uploading} style={{ display: 'none' }} />
-          </label>
-          {iconUrl && !uploading && (
-            // Vuelve la insignia al ícono de trofeo por defecto (al guardar, el backend borra la foto de S3).
-            <Button variant="secondary" onClick={() => setIconUrl(null)}>Quitar foto</Button>
-          )}
-        </div>
-
-        <Input type="text" label="Nombre" value={name} onChange={(e) => setName(e.target.value)} maxLength={120} />
-        <Input type="number" label="Cantidad para desbloquear" value={threshold} onChange={(e) => setThreshold(e.target.value)} min={1} />
-
-        <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14 }}>
-          <input type="checkbox" checked={isActive} onChange={(e) => setIsActive(e.target.checked)} />
-          Insignia activa (visible para los usuarios)
-        </label>
-
-        <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', marginTop: 6 }}>
-          <Button variant="secondary" onClick={onClose} disabled={saving}>Cancelar</Button>
-          <Button variant="primary" onClick={handleSave} disabled={saving || uploading}>
-            {saving ? 'Guardando…' : 'Guardar'}
-          </Button>
-        </div>
+    <section className="vk-card">
+      <div className="vk-family">
+        <span className="vk-icon" aria-hidden>{ICONS[metric]}</span>
+        <div><h2>{name}</h2><p className="vk-sub">{what}</p></div>
       </div>
-    </Modal>
+      <ol className="vk-path">
+        {levels.map((b) => (
+          <li key={b.id}>
+            <button type="button" className={b.isActive ? undefined : 'off'} title={`Editar ${b.name}`} onClick={() => onEdit(b)}>
+              <Avocado tier={b.isActive ? b.tier : null} size={46} photo={b.iconUrl} />
+              <b>{shortName(b)}</b>
+              <span>{count(b.threshold, one, many)}</span>
+              <span className="vk-sub">{b.isActive ? count(b.people, 'persona', 'personas') : 'Apagada'}</span>
+            </button>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+function Near({ data }: { data: BadgesReport }) {
+  return (
+    <Card title="A punto de subir" note="Ya hicieron la mitad o más del nivel que sigue">
+      {data.near.length === 0 ? <Empty title="Nadie está cerca todavía" /> : (
+        <Paged items={data.near} size={6}>
+          {(page) => (
+            <ul className="vk-rows">
+              {page.map((p) => {
+                const badge = data.badges.find((b) => b.id === p.badgeId)!;
+                const { one, many } = FAMILIES[badge.metric];
+                return (
+                  <li key={p.id}>
+                    <Avocado tier={badge.tier} size={40} photo={badge.iconUrl} />
+                    <span className="vk-grow"><b>{nameOf(p)}</b><span className="vk-sub">{p.isTeam && 'Socio · '}{p.missing === 1 ? 'Le falta' : 'Le faltan'} {count(p.missing, one, many)} para {badge.name}</span></span>
+                    <b>{number(p.value)} de {number(badge.threshold)}</b>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </Paged>
+      )}
+    </Card>
   );
 }

@@ -55,7 +55,7 @@ function Line({ dots, name, live = false }: { dots: Dot[]; name: 'users' | 'team
 }
 
 /** Línea en el tiempo. Con `team` son dos: usuarios y socios. El detalle sale al pasar el mouse, tocar o con las flechas. */
-export function ActivityChart({ points, name, live = false, small = false }: { points: ChartPoint[]; name: string; live?: boolean; small?: boolean }) {
+export function LineChart({ points, name, live = false, small = false }: { points: ChartPoint[]; name: string; live?: boolean; small?: boolean }) {
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
   const [current, setCurrent] = useState<number | null>(null);
@@ -91,7 +91,7 @@ export function ActivityChart({ points, name, live = false, small = false }: { p
   };
 
   return (
-    <div ref={box} className={`act-chart${small ? ' small' : ''}`} tabIndex={0} role="group" aria-label={`${name}. Con las flechas se recorren las fechas.`}
+    <div ref={box} className={`vk-chart${small ? ' small' : ''}`} tabIndex={0} role="group" aria-label={`${name}. Con las flechas se recorren las fechas.`}
       onPointerMove={nearest} onPointerDown={nearest} onPointerLeave={() => setCurrent(null)} onKeyDown={arrows} onBlur={() => setCurrent(null)}>
       {width > 0 && points.length > 0 && (
         <svg width={width} height={height} aria-hidden="true">
@@ -116,7 +116,7 @@ export function ActivityChart({ points, name, live = false, small = false }: { p
           )}
         </svg>
       )}
-      <div className="act-tip" aria-live="polite" style={selected && current !== null ? {
+      <div className="vk-tip" aria-live="polite" style={selected && current !== null ? {
         opacity: 1, top: Math.max(0, Math.min(y(selected.value ?? 0) - 34, height - BOTTOM - 70)),
         ...(x(current) > width / 2 ? { right: width - x(current) + 14 } : { left: x(current) + 14 }),
       } : undefined}>{selected?.tip}</div>

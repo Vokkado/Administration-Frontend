@@ -15,5 +15,9 @@ usuarios. El equipo habla español rioplatense: respondé así, directo y simple
 - Si el cambio necesita algo nuevo de la API, se publica antes el Backend.
 - Las ramas salen de `develop`. Juan, Belén y Lautaro también pushean: hacé `git fetch` antes de crear una rama.
 
+## Diseño del panel
+- Las pantallas nuevas o rediseñadas se arman con las piezas de `src/components/panel`, adentro de `<PanelPage>`. Colores,
+  bordes y tamaños se cambian en `panel.css` y valen para todas. Hoy lo usa Estadísticas; el resto sigue con `components/ui`.
+
 ## Dónde leer más
 - Repo Backend: `docs/CONTEXT.md` (contexto), `docs/validacion/` (cómo se valida un producto), `docs/ROLES.md` (permisos).
