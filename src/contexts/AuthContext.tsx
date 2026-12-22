@@ -5,11 +5,11 @@
 import { createContext, useCallback, useContext, useState, type ReactNode } from 'react';
 import { useAuth } from '../hooks/useAuth';
 import { type AuthResult } from '../modules/auth/services/auth.service';
-import { PANEL_ROLES, type AuthStatus, type CurrentUser } from '../modules/auth/types';
+import { PANEL_ROLES, ROLES, type AuthStatus, type CurrentUser } from '../modules/auth/types';
 
 interface AuthContextType {
   user: CurrentUser | null;
-  /** Sus roles que tienen pantallas en este panel. */
+  /** Los roles con los que puede ver este panel. */
   views: string[];
   /** Con cuál lo está viendo. Es solo lo que se muestra: el backend sigue mirando todos sus roles. */
   view: string | null;
@@ -42,7 +42,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const auth = useAuth();
   const [wanted, setWanted] = useState(rememberedView);
 
-  const views = PANEL_ROLES.filter((role) => auth.user?.roles.includes(role));
+  // Quien administra ya puede todo lo del editor de catálogo: también puede ver el panel como lo ve él.
+  const roles = auth.user?.roles ?? [];
+  const views = PANEL_ROLES.filter((role) => roles.includes(role) || roles.includes(ROLES.ADMIN));
   const view = views.find((role) => role === wanted) ?? views[0] ?? null;
   const setView = useCallback((role: string) => {
     setWanted(role);
