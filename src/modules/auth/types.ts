@@ -20,6 +20,9 @@ export const ROLE_LABELS: Record<string, string> = {
 /** Roles que habilitan este panel (cada ruta después exige los suyos). */
 export const PANEL_ROLES: string[] = [ROLES.ADMIN, ROLES.ADMIN_NUTRITIONIST];
 
+/** La web donde trabajan los nutricionistas. */
+export const NUTRI_URL = 'https://nutri.vokkado.com';
+
 /**
  * Ver y editar el catálogo: productos, ingredientes, variantes, alérgenos, categorías, empresas,
  * atributos, valores nutricionales, restricciones y la cola de validación.

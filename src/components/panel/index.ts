@@ -3,6 +3,7 @@
  * <PanelPage>: un cambio acá o en panel.css (colores, bordes, tamaños) se ve en todas.
  */
 export * from './Basics';
+export * from './Confirm';
 export * from './Data';
 export * from './Drawer';
 export * from './FiltersMenu';

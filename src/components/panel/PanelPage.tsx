@@ -21,14 +21,14 @@ function RefreshButton() {
 }
 
 /** Volver, el título, los controles de la pantalla y la flecha de actualizar. */
-export function PanelTop({ title, children }: { title: string; children: ReactNode }) {
+export function PanelTop({ title, children }: { title: string; children?: ReactNode }) {
   const { location } = usePanelNavigation();
   return (
     <>
       <Link className="vk-back" to={location ? sectionHref(location.section.key) : '/dashboard'}><IoChevronBack aria-hidden />Volver</Link>
       <div className="vk-top">
         <h1>{title}</h1>
-        <div className="vk-filters">{children}</div>
+        {children && <div className="vk-filters">{children}</div>}
         <RefreshButton />
       </div>
     </>

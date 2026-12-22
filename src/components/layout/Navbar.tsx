@@ -1,14 +1,16 @@
 /**
- * Header del panel (rediseño 2026-12-18): logo, las pestañas de secciones (en todas las pantallas, marcan dónde
- * estás) y un solo botón de cuenta que abre email, rol, Mis sesiones y Cerrar sesión.
+ * Header del panel: logo, las pestañas de secciones (en todas las pantallas, marcan dónde estás) y el botón de la
+ * cuenta: con qué rol se ve el panel (si tiene más de uno), Mis sesiones y Cerrar sesión.
  */
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { IoChevronDown, IoDesktopOutline, IoLogOutOutline } from 'react-icons/io5';
+import { IoCheckmark, IoChevronDown, IoDesktopOutline, IoLogOutOutline, IoOpenOutline } from 'react-icons/io5';
 import { useAuthContext } from '../../contexts/AuthContext';
 import { usePanelNavigation } from '../../hooks/usePanelNavigation';
 import { sectionHref } from '../../config/panelSections';
-import { ROLE_LABELS } from '../../modules/auth/types';
+import { NUTRI_URL, ROLE_LABELS, ROLES } from '../../modules/auth/types';
+import { Confirm } from '../panel/Confirm';
+import { usePopover } from '../panel/usePopover';
 import vokkadoIcon from '../../../assets/images/icon.png';
 import './Navbar.css';
 
@@ -20,44 +22,84 @@ function initialsOf(name: string | null | undefined, email: string | undefined):
   return (email ?? '?').slice(0, 2).toUpperCase();
 }
 
-export function Navbar() {
-  const { user, signOut } = useAuthContext();
+const labelOf = (role: string) => ROLE_LABELS[role] ?? role;
+
+function AccountMenu() {
+  const { user, view, views, setView, signOut } = useAuthContext();
   const navigate = useNavigate();
-  const { sections, active, onDashboard } = usePanelNavigation();
-  const [menuOpen, setMenuOpen] = useState(false);
-  const accountRef = useRef<HTMLDivElement>(null);
-  const buttonRef = useRef<HTMLButtonElement>(null);
+  const { open, setOpen, box, button } = usePopover();
+  const [leaving, setLeaving] = useState(false);
   const menuId = useId();
 
-  const rolesLabel = user?.roles?.length
-    ? user.roles.map((role) => ROLE_LABELS[role] || role).join(', ')
-    : 'Sin rol';
+  // La nutricionista trabaja en su propia web: acá no tiene pantallas para mostrar.
+  const isNutritionist = user?.roles.includes(ROLES.NUTRITIONIST) ?? false;
+  const canChoose = views.length + (isNutritionist ? 1 : 0) > 1;
+  const avatar = <span className="navbar-avatar" aria-hidden="true">{initialsOf(user?.name, user?.email)}</span>;
 
-  // Con el menú abierto: se cierra al tocar afuera o con Escape (y el foco vuelve al botón).
-  useEffect(() => {
-    if (!menuOpen) return;
-    const onPointerDown = (event: PointerEvent) => {
-      if (!accountRef.current?.contains(event.target as Node)) setMenuOpen(false);
-    };
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setMenuOpen(false);
-        buttonRef.current?.focus();
-      }
-    };
-    document.addEventListener('pointerdown', onPointerDown);
-    document.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.removeEventListener('pointerdown', onPointerDown);
-      document.removeEventListener('keydown', onKeyDown);
-    };
-  }, [menuOpen]);
-
-  const handleSignOut = async () => {
-    setMenuOpen(false);
+  const leave = async () => {
     await signOut();
     navigate('/login');
   };
+
+  return (
+    <div className="navbar-account" ref={box}>
+      <button ref={button} type="button" className="navbar-account-button" aria-expanded={open} aria-controls={menuId}
+        aria-label={`Cuenta: ${user?.email ?? ''}`} onClick={() => setOpen(!open)}>
+        {avatar}
+        <span className="navbar-account-role">{view ? labelOf(view) : 'Sin rol'}</span>
+        <IoChevronDown className="navbar-account-chevron" aria-hidden="true" />
+      </button>
+
+      {open && (
+        <div id={menuId} className="navbar-menu">
+          <div className="navbar-menu-header">
+            {avatar}
+            <div>
+              {user?.name && <b>{user.name}</b>}
+              <span>{user?.email}</span>
+            </div>
+          </div>
+
+          {canChoose && (
+            <div className="navbar-menu-group" role="group" aria-label="Ver como">
+              <p>Ver como</p>
+              {views.map((role) => (
+                <button key={role} type="button" className="navbar-menu-item" aria-pressed={role === view} onClick={() => { setView(role); setOpen(false); }}>
+                  <span>{labelOf(role)}</span>
+                  {role === view && <IoCheckmark className="navbar-menu-check" aria-hidden="true" />}
+                </button>
+              ))}
+              {isNutritionist && (
+                <a className="navbar-menu-item" href={NUTRI_URL} target="_blank" rel="noreferrer" onClick={() => setOpen(false)}>
+                  <span>{labelOf(ROLES.NUTRITIONIST)}<small>Abre Vokkado Nutri</small></span>
+                  <IoOpenOutline aria-hidden="true" />
+                </a>
+              )}
+            </div>
+          )}
+
+          <div className="navbar-menu-group">
+            <Link to="/sessions" className="navbar-menu-item" onClick={() => setOpen(false)}>
+              <IoDesktopOutline aria-hidden="true" />Mis sesiones
+            </Link>
+            <button type="button" className="navbar-menu-item danger" onClick={() => { setOpen(false); setLeaving(true); }}>
+              <IoLogOutOutline aria-hidden="true" />Cerrar sesión
+            </button>
+          </div>
+        </div>
+      )}
+
+      {leaving && (
+        <Confirm icon={IoLogOutOutline} title="¿Querés cerrar sesión?" action="Cerrar sesión" onConfirm={leave} onClose={() => { setLeaving(false); button.current?.focus(); }}>
+          Para volver a entrar vas a tener que iniciar sesión de nuevo.
+        </Confirm>
+      )}
+    </div>
+  );
+}
+
+export function Navbar() {
+  const { sections, active, onDashboard } = usePanelNavigation();
 
   return (
     <header className="navbar">
@@ -87,38 +129,7 @@ export function Navbar() {
           </nav>
         )}
 
-        <div className="navbar-account" ref={accountRef}>
-          <button
-            ref={buttonRef}
-            type="button"
-            className="navbar-account-button"
-            aria-expanded={menuOpen}
-            aria-controls={menuId}
-            aria-label={`Cuenta: ${user?.email ?? ''}`}
-            onClick={() => setMenuOpen((open) => !open)}
-          >
-            <span className="navbar-avatar" aria-hidden="true">{initialsOf(user?.name, user?.email)}</span>
-            <span className="navbar-account-role">{rolesLabel}</span>
-            <IoChevronDown className="navbar-account-chevron" aria-hidden="true" />
-          </button>
-
-          {menuOpen && (
-            <div id={menuId} className="navbar-menu">
-              <div className="navbar-menu-header">
-                <p className="navbar-menu-email">{user?.email ?? 'Cargando...'}</p>
-                <p className="navbar-menu-role">{rolesLabel}</p>
-              </div>
-              <Link to="/sessions" className="navbar-menu-item" onClick={() => setMenuOpen(false)}>
-                <IoDesktopOutline className="navbar-menu-icon" aria-hidden="true" />
-                Mis sesiones
-              </Link>
-              <button type="button" className="navbar-menu-item" onClick={handleSignOut}>
-                <IoLogOutOutline className="navbar-menu-icon navbar-menu-icon--exit" aria-hidden="true" />
-                Cerrar sesión
-              </button>
-            </div>
-          )}
-        </div>
+        <AccountMenu />
       </div>
     </header>
   );
