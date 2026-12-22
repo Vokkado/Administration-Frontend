@@ -62,7 +62,7 @@
 .vk-map .leaflet-bar { margin: 12px 0 0 12px; border: 1px solid var(--vk-line); border-radius: 12px; box-shadow: 0 1px 4px #0002; overflow: hidden; }
 .vk-map .leaflet-bar a { width: 40px; height: 40px; border-color: var(--vk-line); background: var(--color-surface); color: var(--color-primary-dark); line-height: 38px; }
 .vk-map .leaflet-bar a:hover { background: var(--vk-mist); }
-.vk-spot { display: grid; place-items: center; border: 2px solid #fff; border-radius: 50%; background: var(--color-primary-dark); box-shadow: 0 1px 5px #0005; color: #fff; font-size: 12px; font-weight: 600; transition: background 0.15s ease; }
+.vk-spot { display: grid; place-items: center; border: 1.5px solid #fff; border-radius: 50%; background: var(--color-primary-dark); box-shadow: 0 1px 5px #0005; color: #fff; font-size: 12px; font-weight: 600; transition: background 0.15s ease; }
 .vk-spot:hover,
 .vk-spot:focus-visible { background: #2f6b28; }
 .vk-map .leaflet-tooltip { padding: 7px 11px; border: 0; border-radius: 10px; background: var(--color-primary-dark); box-shadow: none; color: #fff; font-size: 13px; }

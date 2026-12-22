@@ -7,38 +7,37 @@ import type { ScanPoint } from '../../../services/statistics.service';
 
 /** Mientras no hay datos: Montevideo y alrededores. */
 const CENTER: L.LatLngTuple = [-34.86, -56.12];
-const ZOOM = 11;
-/** Las ubicaciones vienen redondeadas a 1 km: más cerca el círculo parecería señalar una casa. */
-const CLOSEST = 15;
-/** A menos de estos píxeles, dos lugares van en el mismo círculo. */
-const APART = 72;
+const ZOOM = 13;
+const CLOSEST = 17;
+/** Desde este zoom se distinguen las cuadras: los círculos se agrandan y todos llevan su número. */
+const STREETS = 14;
+/** Hasta dos cuadras es el mismo lugar: el teléfono no marca siempre el mismo punto. En metros. */
+const SAME_PLACE = 200;
 const URUGUAY: L.LatLngBoundsLiteral = [[-34.95, -58.4], [-30.3, -53.2]];
 
-interface Group { at: L.Point; n: number; points: ScanPoint[] }
-
-/** Junta los lugares que en pantalla quedarían encimados. El círculo queda en el centro de sus escaneos. */
-function groupUp(map: L.Map, points: ScanPoint[]): Group[] {
-  const groups: Group[] = [];
+/** Junta lo que está a una o dos cuadras. El círculo queda en el centro de sus escaneos. */
+function placesOf(points: ScanPoint[]): ScanPoint[] {
+  const places: ScanPoint[] = [];
   for (const p of [...points].sort((a, b) => b.n - a.n)) {
-    const at = map.project([p.lat, p.lng]);
-    const near = groups.find((g) => g.at.distanceTo(at) < APART);
-    if (!near) { groups.push({ at, n: p.n, points: [p] }); continue; }
-    near.at = near.at.multiplyBy(near.n).add(at.multiplyBy(p.n)).divideBy(near.n + p.n);
-    near.n += p.n;
-    near.points.push(p);
+    const same = places.find((g) => L.latLng(g).distanceTo(p) <= SAME_PLACE);
+    if (!same) { places.push({ ...p }); continue; }
+    const n = same.n + p.n;
+    same.lat = (same.lat * same.n + p.lat * p.n) / n;
+    same.lng = (same.lng * same.n + p.lng * p.n) / n;
+    same.n = n;
   }
-  return groups;
+  return places;
 }
-
-const boundsOf = (points: ScanPoint[]) => L.latLngBounds(points.map((p) => [p.lat, p.lng]));
 
 /** Alrededor del lugar con más escaneos: ahí se ve el detalle. Lo que queda lejos aparece con "Ver Uruguay". */
-function busiest(points: ScanPoint[]) {
+function busiest(points: ScanPoint[]): L.LatLngTuple {
   const top = points.reduce((a, b) => (b.n > a.n ? b : a));
-  return boundsOf(points.filter((p) => Math.abs(p.lat - top.lat) < 0.15 && Math.abs(p.lng - top.lng) < 0.3));
+  const near = points.filter((p) => Math.abs(p.lat - top.lat) < 0.08 && Math.abs(p.lng - top.lng) < 0.15);
+  const scans = near.reduce((n, p) => n + p.n, 0);
+  return [near.reduce((n, p) => n + p.lat * p.n, 0) / scans, near.reduce((n, p) => n + p.lng * p.n, 0) / scans];
 }
 
-/** Dónde escanean. Con la ruedita o tocando un círculo se acerca, y los círculos se van separando. */
+/** Dónde escanean. Con la ruedita o tocando un círculo se acerca. */
 export function ScanMap({ points }: { points: ScanPoint[] }) {
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
@@ -61,22 +60,20 @@ export function ScanMap({ points }: { points: ScanPoint[] }) {
     const m = map.current!;
     if (points.length && !placed.current) {
       placed.current = true;
-      m.fitBounds(busiest(points), { padding: [36, 36], maxZoom: 13, animate: false });
+      m.setView(busiest(points), ZOOM, { animate: false });
     }
     const layer = L.layerGroup().addTo(m);
+    const places = placesOf(points);
+    const max = Math.max(1, ...places.map((p) => p.n));
     const draw = () => {
       layer.clearLayers();
-      const groups = groupUp(m, points);
-      const max = Math.max(1, ...groups.map((g) => g.n));
-      for (const g of groups) {
-        const size = Math.round(26 + 18 * Math.sqrt(g.n / max));
-        const label = count(g.n, 'escaneo', 'escaneos');
-        L.marker(m.unproject(g.at), { icon: L.divIcon({ className: 'vk-spot', html: number(g.n), iconSize: [size, size] }), title: '', alt: label, zIndexOffset: g.n })
+      const near = m.getZoom() >= STREETS;
+      for (const p of places) {
+        const size = Math.round((near ? 26 : 11) + (near ? 18 : 17) * Math.sqrt(p.n / max));
+        const label = count(p.n, 'escaneo', 'escaneos');
+        L.marker(p, { icon: L.divIcon({ className: 'vk-spot', html: size >= 20 ? number(p.n) : '', iconSize: [size, size] }), alt: label, zIndexOffset: p.n * 10 })
           .bindTooltip(label, { direction: 'top', offset: [0, -size / 2] })
-          .on('click', () => {
-            if (g.points.length > 1) m.flyToBounds(boundsOf(g.points), { padding: [60, 60], maxZoom: Math.max(14, m.getZoom()), duration: 0.5 });
-            else m.flyTo(m.unproject(g.at), Math.max(14, m.getZoom()), { duration: 0.5 });
-          })
+          .on('click', () => m.flyTo(p, Math.max(16, m.getZoom()), { duration: 0.6 }))
           .addTo(layer);
       }
     };
