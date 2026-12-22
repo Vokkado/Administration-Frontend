@@ -5,13 +5,14 @@ import { MetricBars } from './MetricBars';
 import { MetricSelect, Segmented, Tile, Steps } from './MetricControls';
 import { TeamAccountsModal } from './TeamAccountsModal';
 
-type Metric = 'active' | 'opened' | 'scans' | 'signups' | 'adminScans';
+type Metric = 'active' | 'opened' | 'scans' | 'signups' | 'uploads' | 'adminScans';
 
 const METRICS: { value: Metric; label: string }[] = [
   { value: 'active', label: 'Usuarios activos' },
   { value: 'opened', label: 'Abrieron la app' },
   { value: 'scans', label: 'Escaneos' },
   { value: 'signups', label: 'Cuentas nuevas' },
+  { value: 'uploads', label: 'Productos cargados' },
   { value: 'adminScans', label: 'Escáner admin' },
 ];
 const GROUPS: { value: SeriesGroup; label: string }[] = [
@@ -34,6 +35,7 @@ const DEFAULTS: ActivityFilters = { includeTeam: false, days: '30', group: 'week
 
 const percent = (n: number, of: number) => (of ? `${Math.round((n / of) * 100)} %` : '–');
 const dayMonth = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
+const sunday = (iso: string) => new Date(Date.parse(`${iso}T00:00:00Z`) + 6 * 86_400_000).toISOString().slice(0, 10);
 const monthName = (iso: string) => MONTHS[Number(iso.slice(5, 7)) - 1];
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
@@ -41,15 +43,17 @@ const members = (n: number) => count(n, 'socio', 'socios');
 
 function toBar(p: SeriesPoint, group: SeriesGroup, metric: Metric) {
   let when = dayMonth(p.start);
-  if (group === 'week') when = `Semana del ${when}`;
+  if (group === 'week') when = `Del ${when} al ${dayMonth(sunday(p.start))}`;
   if (group === 'month') when = `${monthName(p.start)} ${p.start.slice(0, 4)}`;
   const bar = { key: p.start, label: group === 'month' ? monthName(p.start).slice(0, 3) : dayMonth(p.start), value: p[metric] ?? 0 };
   if (metric === 'adminScans') return { ...bar, team: bar.value, detail: `${when}: ${count(bar.value, 'escaneo', 'escaneos')} con el escáner admin` };
+  if (metric === 'uploads' && !p.team) return { ...bar, detail: `${when}: ${count(bar.value, 'producto cargado', 'productos cargados')}` };
   if (p.team) {
-    const team = p.team[metric];
+    const team = p.team[metric] ?? 0;
     const users = bar.value - team;
-    const split = metric === 'scans'
-      ? `${count(bar.value, 'escaneo', 'escaneos')}: ${users} de usuarios · ${team} de socios`
+    const things = metric === 'scans' ? count(bar.value, 'escaneo', 'escaneos') : metric === 'uploads' ? count(bar.value, 'producto', 'productos') : null;
+    const split = things
+      ? `${things}: ${users} de usuarios · ${team} de socios`
       : `${count(users, 'usuario', 'usuarios')} · ${members(team)}`;
     return { ...bar, team, detail: `${when}: ${split}` };
   }
@@ -143,7 +147,7 @@ export function UsagePanel() {
           <div className="activity-two">
             <section className="activity-card">
               <div className="activity-card-head">
-                <MetricSelect label="Ver" value={shown} options={METRICS.filter((m) => (m.value !== 'opened' || data.opens.since) && (m.value !== 'adminScans' || admin))} onChange={(v) => setMetric(v as Metric)} />
+                <MetricSelect label="Ver" value={shown} options={METRICS.filter((m) => (m.value !== 'opened' || data.opens.since) && (m.value !== 'adminScans' || admin) && (m.value !== 'uploads' || data.series.some((p) => p.uploads !== undefined)))} onChange={(v) => setMetric(v as Metric)} />
                 <Segmented label="Agrupar por" value={filters.group} options={GROUPS} onChange={(v) => set({ group: v as SeriesGroup })} />
               </div>
               {team && (
@@ -153,7 +157,11 @@ export function UsagePanel() {
                 </p>
               )}
               <MetricBars bars={data.series.map((p) => toBar(p, data.group, shown))} ongoing
-                hint="La última barra está en curso. Tocá una para ver el detalle." />
+                hint={`${data.group === 'week' ? 'Cada barra va de lunes a domingo. ' : ''}La última está en curso. Tocá una para ver el detalle.`} />
+              {shown === 'opened' && data.opens.since && (
+                <p className="activity-muted">Se cuenta desde el {dayMonth(data.opens.since)}. Puede faltar gente: no se guarda la apertura de quien no aceptó la política de privacidad nueva.</p>
+              )}
+              {shown === 'uploads' && <p className="activity-muted">Los que cargó una persona y no se rechazaron. No incluye los importados de los súper.</p>}
             </section>
 
             <section className="activity-card">

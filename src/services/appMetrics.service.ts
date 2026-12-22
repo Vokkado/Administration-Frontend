@@ -13,8 +13,9 @@ export interface ActivityFilters {
   ageBucket: string;
 }
 
-interface SeriesCounts { active: number; scans: number; opened: number; signups: number }
+interface SeriesCounts { active: number; scans: number; opened: number; signups: number; uploads?: number }
 /** team: la parte de los socios. adminScans: lo del escáner admin, que no suma en scans. Los dos, solo con socios. */
+/** uploads: un backend anterior al 2026-12-22 no lo manda. */
 export interface SeriesPoint extends SeriesCounts { start: string; team?: SeriesCounts | null; adminScans?: number | null }
 export interface Funnel { signups: number; profiled: number; scanned: number; repeated: number; active: number }
 

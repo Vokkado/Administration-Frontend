@@ -23,6 +23,11 @@ import './Statistics.css';
 
 const ALL = 'ALL';
 
+const TEAM_OPTIONS: FilterOption[] = [
+  { value: 'no', label: 'Sin socios' },
+  { value: 'si', label: 'Con socios' },
+];
+
 const GENDER_OPTIONS: FilterOption[] = [
   { value: ALL, label: 'Todos' },
   { value: 'male', label: 'Masculino' },
@@ -42,7 +47,9 @@ const AGE_OPTIONS: FilterOption[] = [
 
 export function ProductStatisticsPage() {
   const [dateRange, setDateRange] = useState<DateRange | null>(null);
-  const productStats = useProductScanStats(dateRange);
+  const [team, setTeam] = useState('no');
+  const withTeam = team === 'si';
+  const productStats = useProductScanStats(dateRange, withTeam);
   const [platformStats, setPlatformStats] = useState<PlatformStats | null>(null);
   const [platformStatsError, setPlatformStatsError] = useState(false);
   const [gender, setGender] = useState<string>(ALL);
@@ -52,6 +59,7 @@ export function ProductStatisticsPage() {
     gender === ALL ? null : (gender as GenderFilter),
     ageBucket === ALL ? null : (ageBucket as AgeBucketFilter),
     dateRange,
+    withTeam,
   );
 
   useEffect(() => {
@@ -60,11 +68,12 @@ export function ProductStatisticsPage() {
       gender: gender === ALL ? null : (gender as GenderFilter),
       ageBucket: ageBucket === ALL ? null : (ageBucket as AgeBucketFilter),
       dateRange,
+      withTeam,
     })
       .then((s) => { if (active) { setPlatformStats(s); setPlatformStatsError(false); } })
       .catch(() => { if (active) { setPlatformStats(null); setPlatformStatsError(true); } });
     return () => { active = false; };
-  }, [gender, ageBucket, dateRange]);
+  }, [gender, ageBucket, dateRange, withTeam]);
 
   const cartRate = platformStats && platformStats.totalScans > 0
     ? `${Math.round((platformStats.addToCartCount / platformStats.totalScans) * 100)}%`
@@ -88,6 +97,7 @@ export function ProductStatisticsPage() {
       </div>
 
       <div className="statistics-platform-filters">
+        <FilterButtonGroup label="Cuentas:" options={TEAM_OPTIONS} value={team} onChange={setTeam} />
         <FilterButtonGroup label="Género:" options={GENDER_OPTIONS} value={gender} onChange={setGender} />
         <FilterButtonGroup label="Edad:" options={AGE_OPTIONS} value={ageBucket} onChange={setAgeBucket} />
       </div>
@@ -124,7 +134,7 @@ export function ProductStatisticsPage() {
         onPageChange={productStats.setCurrentPage}
       />
 
-      <ProductStatsModal product={selectedProduct} onClose={() => setSelectedProduct(null)} dateRange={dateRange} />
+      <ProductStatsModal product={selectedProduct} onClose={() => setSelectedProduct(null)} dateRange={dateRange} withTeam={withTeam} />
     </AdminLayout>
   );
 }

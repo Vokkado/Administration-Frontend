@@ -39,6 +39,7 @@ export interface PlatformStatsFilters {
   gender?: GenderFilter | null;
   ageBucket?: AgeBucketFilter | null;
   dateRange?: StatsDateRange | null;
+  withTeam?: boolean;
 }
 
 export interface PlatformStats {
@@ -98,6 +99,11 @@ function appendDateRange(qs: URLSearchParams, dateRange?: StatsDateRange | null)
   qs.append('to', dateRange.to.toISOString());
 }
 
+/** Sin socios, salvo que se pida. */
+function appendTeam(qs: URLSearchParams, withTeam?: boolean): void {
+  if (!withTeam) qs.append('team', 'no');
+}
+
 export class StatisticsService {
   /** Ranking paginado y buscable de usuarios (por puntos, luego escaneos). */
   static async getLeaderboardPage(params: PaginatedFetchParams): Promise<{ data: LeaderboardEntry[]; total: number }> {
@@ -109,11 +115,12 @@ export class StatisticsService {
 
   /** Tabla paginada y buscable de productos con su cantidad de escaneos, filtrable por rango de fechas. */
   static async getProductScanStatsPage(
-    params: PaginatedFetchParams, dateRange?: StatsDateRange | null,
+    params: PaginatedFetchParams, dateRange?: StatsDateRange | null, withTeam?: boolean,
   ): Promise<{ data: ProductScanStat[]; total: number }> {
     const qs = new URLSearchParams({ limit: String(params.limit), offset: String(params.offset) });
     if (params.search) qs.append('search', params.search);
     appendDateRange(qs, dateRange);
+    appendTeam(qs, withTeam);
     const res = await apiService.get<any>(`${BASE}/products/scan-stats?${qs.toString()}`);
     return { data: res.data ?? [], total: res.total ?? 0 };
   }
@@ -124,6 +131,7 @@ export class StatisticsService {
     if (filters.gender) qs.append('gender', filters.gender);
     if (filters.ageBucket) qs.append('ageBucket', filters.ageBucket);
     appendDateRange(qs, filters.dateRange);
+    appendTeam(qs, filters.withTeam);
     const suffix = qs.toString() ? `?${qs.toString()}` : '';
     const res = await apiService.get<any>(`${BASE}/products/platform-stats${suffix}`);
     return res.data ?? { totalScans: 0, distinctUsers: 0, addToCartCount: 0, completedCartCount: 0 };
@@ -135,15 +143,17 @@ export class StatisticsService {
     if (filters.gender) qs.append('gender', filters.gender);
     if (filters.ageBucket) qs.append('ageBucket', filters.ageBucket);
     appendDateRange(qs, filters.dateRange);
+    appendTeam(qs, filters.withTeam);
     const suffix = qs.toString() ? `?${qs.toString()}` : '';
     const res = await apiService.get<any>(`${BASE}/products/scan-heatmap${suffix}`);
     return res.data ?? [];
   }
 
   /** Detalle de uso de un producto (demografía + conversión a carrito), para el modal. Filtrable por rango de fechas. */
-  static async getProductStatsDetail(productId: string, dateRange?: StatsDateRange | null): Promise<ProductStatsDetail> {
+  static async getProductStatsDetail(productId: string, dateRange?: StatsDateRange | null, withTeam?: boolean): Promise<ProductStatsDetail> {
     const qs = new URLSearchParams();
     appendDateRange(qs, dateRange);
+    appendTeam(qs, withTeam);
     const suffix = qs.toString() ? `?${qs.toString()}` : '';
     const res = await apiService.get<any>(`${BASE}/product/${encodeURIComponent(productId)}/stats${suffix}`);
     return res.data;

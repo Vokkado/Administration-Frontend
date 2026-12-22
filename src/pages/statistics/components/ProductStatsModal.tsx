@@ -13,6 +13,7 @@ interface ProductStatsModalProps {
   onClose: () => void;
   /** Filtro de fecha de la pantalla principal — se usa como default al abrir un producto. */
   dateRange?: DateRange | null;
+  withTeam: boolean;
 }
 
 type BreakdownRow = { label: string; scans: number; distinctUsers: number };
@@ -20,7 +21,7 @@ type AgeViewMode = 'age' | 'range';
 
 const PIE_COLORS = ['var(--color-primary-dark)', 'var(--color-primary)', 'var(--color-secondary)', 'var(--color-alternative)', 'var(--color-grey-400)'];
 
-export function ProductStatsModal({ product, onClose, dateRange }: ProductStatsModalProps) {
+export function ProductStatsModal({ product, onClose, dateRange, withTeam }: ProductStatsModalProps) {
   const [detail, setDetail] = useState<ProductStatsDetail | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -62,7 +63,7 @@ export function ProductStatsModal({ product, onClose, dateRange }: ProductStatsM
       setAgeMode('age');
     }
 
-    const key = `${product.id}|${effectiveRange?.from.getTime() ?? ''}|${effectiveRange?.to.getTime() ?? ''}`;
+    const key = `${product.id}|${effectiveRange?.from.getTime() ?? ''}|${effectiveRange?.to.getTime() ?? ''}|${withTeam}`;
     if (lastFetchKeyRef.current === key) return;
     lastFetchKeyRef.current = key;
 
@@ -71,12 +72,12 @@ export function ProductStatsModal({ product, onClose, dateRange }: ProductStatsM
     let active = true;
     setLoading(true);
     setError(null);
-    StatisticsService.getProductStatsDetail(product.id, effectiveRange)
+    StatisticsService.getProductStatsDetail(product.id, effectiveRange, withTeam)
       .then((d) => { if (active) setDetail(d); })
       .catch(() => { if (active) setError('No se pudo cargar el detalle de este producto.'); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [product, localDateRange]);
+  }, [product, localDateRange, withTeam]);
 
   useEffect(() => {
     if (!detail) { setChartsReady(false); return; }
