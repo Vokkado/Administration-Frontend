@@ -1,11 +1,10 @@
 /**
  * Componente de Tabla de Restricciones
  */
+import { IoPencilOutline, IoTrashOutline } from 'react-icons/io5';
 import type { Restriction } from '../types';
 import type { DataTableColumn } from '../../../components/ui';
 import { DataTable } from '../../../components/ui';
-import editIcon from '../../../../assets/icons/brownPencil.png';
-import deleteIcon from '../../../../assets/icons/trashcan.png';
 import { RESTRICTION_TYPE_LABELS, MODE_LABELS, INGREDIENT_CATEGORY_LABELS } from '../types';
 import type { IngredientCategory } from '../types';
 import { AdminOnly } from '../../../components/routing/AdminOnly';
@@ -77,9 +76,9 @@ export function RestrictionTable({
       hideOnMobile: true,
       render: (restriction) =>
         restriction.isAbsolute ? (
-          <span className="badge badge-validated">Sí</span>
+          <span className="badge">Sí</span>
         ) : (
-          <span className="badge badge-pending">No</span>
+          <span className="badge tone-none">No</span>
         ),
     },
     {
@@ -120,7 +119,7 @@ export function RestrictionTable({
             onClick={() => onEdit(restriction)}
             title="Editar"
           >
-            <img src={editIcon} alt="Editar" className="icon-img" />
+            <IoPencilOutline aria-hidden />
           </button>
           {!restriction.isSystem && <AdminOnly>
             <button
@@ -128,7 +127,7 @@ export function RestrictionTable({
               onClick={() => onDelete(restriction.id)}
               title="Eliminar"
             >
-              <img src={deleteIcon} alt="Eliminar" className="icon-img" />
+              <IoTrashOutline aria-hidden />
             </button>
           </AdminOnly>}
         </>

@@ -1,136 +1,25 @@
-.btn {
-  padding: 10px 20px;
-  border: none;
-  border-radius: 8px;
-  font-size: 16px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  font-family: inherit;
-  /* La etiqueta nunca se parte en dos renglones (ícono arriba, texto abajo). */
-  white-space: nowrap;
-}
+.btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 1px solid transparent; border-radius: 12px; font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: background 0.15s ease, border-color 0.15s ease; }
+.btn:focus-visible { outline: 2px solid var(--color-primary-dark); outline-offset: 2px; }
+.btn:disabled { opacity: 0.45; cursor: default; }
+.btn svg { flex-shrink: 0; width: 18px; height: 18px; }
 
-.btn:hover:not(:disabled) {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
-}
+.btn-primary { background: var(--color-primary-dark); color: #fff; }
+.btn-primary:hover:not(:disabled) { background: var(--color-primary-hover); }
+.btn-secondary,
+.btn-neutral { background: var(--vk-idle); color: var(--color-primary-dark); }
+.btn-secondary:hover:not(:disabled),
+.btn-neutral:hover:not(:disabled) { background: var(--vk-line); }
+.btn-outline { border-color: var(--vk-line); background: var(--color-surface); color: var(--color-primary-dark); }
+.btn-outline:hover:not(:disabled) { border-color: var(--vk-dim); }
+.btn-danger { background: var(--color-error); color: #fff; }
+.btn-danger:hover:not(:disabled) { background: var(--color-error-darker); }
 
-.btn:active:not(:disabled) {
-  transform: translateY(0);
-}
+.btn-small { min-height: 38px; padding: 0 14px; border-radius: 11px; font-size: 13px; }
+.btn-large { min-height: 50px; padding: 0 26px; font-size: 16px; }
+.btn-fullwidth { width: 100%; }
 
-.btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-/* Variants */
-.btn-primary {
-  background-color: var(--color-primary);
-  color: var(--color-white);
-}
-
-.btn-primary:hover:not(:disabled) {
-  background-color: var(--color-primary-dark);
-}
-
-.btn-secondary {
-  background-color: #D4A84B;
-  color: #3D2800;
-}
-
-.btn-secondary:hover:not(:disabled) {
-  background-color: #C49A3C;
-}
-
-/* Acción secundaria neutra: no compite con el verde (confirmar) ni con el rojo (destructivo). */
-.btn-neutral {
-  background-color: var(--color-grey-100);
-  color: var(--color-grey-700);
-  border: 1px solid var(--color-grey-300);
-}
-
-.btn-neutral:hover:not(:disabled) {
-  background-color: var(--color-grey-200);
-}
-
-.btn-outline {
-  background-color: var(--color-white);
-  color: var(--color-primary);
-  border: 2px solid var(--color-primary);
-}
-
-.btn-outline:hover:not(:disabled) {
-  background-color: var(--color-primary);
-  color: var(--color-white);
-}
-
-.btn-danger {
-  background-color: var(--color-error);
-  color: var(--color-white);
-}
-
-.btn-danger:hover:not(:disabled) {
-  background-color: #B91C1C;
-}
-
-/* Sizes */
-.btn-small {
-  padding: 6px 12px;
-  font-size: 14px;
-}
-
-.btn-medium {
-  padding: 10px 20px;
-  font-size: 16px;
-}
-
-.btn-large {
-  padding: 14px 28px;
-  font-size: 18px;
-}
-
-/* Full Width */
-.btn-fullwidth {
-  width: 100%;
-}
-
-/* Loading */
-.btn-loading {
-  position: relative;
-  color: transparent !important;
-}
-
-.btn-loading::after {
-  content: '';
-  position: absolute;
-  width: 16px;
-  height: 16px;
-  top: 50%;
-  left: 50%;
-  margin-left: -8px;
-  margin-top: -8px;
-  border: 2px solid transparent;
-  border-radius: 50%;
-  border-top-color: var(--color-white);
-  animation: spin 0.6s linear infinite;
-}
-
-.btn-outline.btn-loading::after {
-  border-top-color: var(--color-primary);
-}
-
-.btn-secondary.btn-loading::after {
-  border-top-color: #3D2800;
-}
-
-.btn-neutral.btn-loading::after {
-  border-top-color: var(--color-grey-700);
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
+.btn-loading { color: transparent !important; }
+.btn-loading::after { content: ''; position: absolute; inset: 0; width: 16px; height: 16px; margin: auto; border: 2px solid currentColor; border-radius: 50%; border-top-color: transparent; color: #fff; animation: spin 0.6s linear infinite; }
+.btn-outline.btn-loading::after,
+.btn-secondary.btn-loading::after,
+.btn-neutral.btn-loading::after { color: var(--color-primary-dark); }

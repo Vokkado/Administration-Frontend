@@ -2,15 +2,7 @@
 
 /* Chip del tamaño del prototipo (12px, borde de 2px). Con doble clase para ganarle al .badge chico de la
    página (10px). Los dos del mismo ancho: "Validado" y "Sin validar" arrancan y terminan en el mismo lugar. */
-.badge.validation-chip {
-  min-width: 92px;
-  padding: 6px 12px;
-  border-width: 2px;
-  border-style: solid;
-  border-radius: 8px;
-  font-size: 12px;
-  font-weight: 600;
-}
+.badge.validation-chip { min-width: 92px; }
 
 /* Usuario arriba y fecha abajo, en el alto del chip (~30px), así todas las filas miden lo mismo. */
 .validated-by {
@@ -21,7 +13,7 @@
   /* El bloque arranca en el borde de la columna; la fecha queda centrada debajo del nombre. */
   text-align: center;
 }
-.validated-by:focus-visible { outline: 3px solid rgba(91, 136, 6, 0.45); outline-offset: 2px; }
+.validated-by:focus-visible { outline: 3px solid var(--vk-mist); outline-offset: 2px; }
 
 .validated-by-who {
   display: block;

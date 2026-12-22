@@ -1,26 +1,16 @@
-/**
- * Componente EmptyState
- * Estado vacío reutilizable para tablas y listados sin datos
- */
-
+/** Lista vacía: qué pasó y, si suma, qué hacer. */
 import './EmptyState.css';
 
 interface EmptyStateProps {
-  icon?: string;
   title?: string;
   message?: string;
 }
 
-export function EmptyState({
-  icon = '📭',
-  title = 'No se encontraron resultados',
-  message = 'Intenta ajustar los filtros o crea un nuevo registro',
-}: EmptyStateProps) {
+export function EmptyState({ title = 'No se encontraron resultados', message = 'Probá con otra búsqueda o cambiá los filtros.' }: EmptyStateProps) {
   return (
     <div className="empty-state">
-      <div className="empty-icon">{icon}</div>
-      <h3>{title}</h3>
-      <p>{message}</p>
+      <b>{title}</b>
+      {message && <p>{message}</p>}
     </div>
   );
 }

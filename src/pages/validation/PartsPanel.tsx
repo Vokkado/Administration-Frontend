@@ -188,7 +188,7 @@ export function PartsPanel({ productId, detail, busy, setBusy, onChanged, onOpen
 
           {notes.length > 0 && (
             <div className="vw-parts-notes" role="status">
-              {notes.map((n) => <div key={n}>⚠️ {n}</div>)}
+              {notes.map((n) => <div key={n}>{n}</div>)}
             </div>
           )}
         </div>

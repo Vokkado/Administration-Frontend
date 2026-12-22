@@ -3,6 +3,7 @@
  * alcanza con uno; entre grupos tienen que estar todos), categoría, "sin tags" o "les falta un grupo".
  * Tocar un producto abre el editor de sus tags (con la sugerencia de la IA).
  */
+import { IoPencilOutline, IoClose } from 'react-icons/io5';
 import { useCallback, useEffect, useState } from 'react';
 import { DataTable, Pagination } from '../../../components/ui';
 import type { DataTableColumn } from '../../../components/ui';
@@ -10,7 +11,6 @@ import { usePaginatedList } from '../../../hooks/usePaginatedList';
 import type { PaginatedFetchParams } from '../../../hooks/usePaginatedList';
 import { TagsService } from '../../../services/tags.service';
 import type { TagGroupSummary, TaggedProduct } from '../../../services/tags.service';
-import editIcon from '../../../../assets/icons/brownPencil.png';
 import { TagSearch } from './TagSearch';
 import { ProductTagsModal } from './ProductTagsModal';
 import type { CategoryOption } from './categoryOptions';
@@ -134,7 +134,7 @@ export function ProductsPanel({
                   title="Quitar filtro"
                   aria-label={`Quitar filtro ${t.name}`}
                 >
-                  ✕
+                  <IoClose aria-hidden />
                 </button>
               </span>
             ))}
@@ -154,7 +154,7 @@ export function ProductsPanel({
         actionsWidth="90px"
         renderActions={(p) => (
           <button className="action-btn edit-btn" onClick={() => setEditing(p)} title="Editar tags">
-            <img src={editIcon} alt="Editar tags" className="icon-img" />
+            <IoPencilOutline aria-hidden />
           </button>
         )}
       />

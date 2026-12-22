@@ -45,7 +45,7 @@ export function AssociationSealsPanel({ value, onChange, photoUrl, userMarked }:
             src={photoUrl}
             alt="Foto de los sellos que sacó el usuario"
             onError={() => setPhotoOk(false)}
-            style={{ maxWidth: 220, maxHeight: 220, borderRadius: 8, border: '1px solid #e5e7eb', display: 'block', marginBottom: 10 }}
+            style={{ maxWidth: 220, maxHeight: 220, borderRadius: 12, border: '1px solid #e3e3e3', display: 'block', marginBottom: 10 }}
           />
         </a>
       )}
@@ -54,7 +54,7 @@ export function AssociationSealsPanel({ value, onChange, photoUrl, userMarked }:
       ) : (
         <div className="vw-checks" style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
           {catalog.map((s) => (
-            <label key={s.id} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, border: '1px solid #e5e7eb', borderRadius: 8, padding: '4px 10px', cursor: 'pointer', background: value.includes(s.id) ? '#ecfdf5' : '#fff' }}>
+            <label key={s.id} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, border: '1px solid #e3e3e3', borderRadius: 12, padding: '4px 10px', cursor: 'pointer', background: value.includes(s.id) ? '#ededed' : '#fff' }}>
               <input type="checkbox" checked={value.includes(s.id)} onChange={() => toggle(s.id)} />
               {s.name}
             </label>

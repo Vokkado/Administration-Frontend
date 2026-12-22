@@ -125,7 +125,6 @@ export function ReviewsTab({ plans, upgrades, charges, loading, error, resolveUp
             data={upgrades}
             loading={loading}
             loadingMessage="Cargando revisiones..."
-            emptyIcon="✅"
             emptyMessage="No hay subas para revisar"
             emptyDescription="Cuando el cobro de una suba salga distinto de lo esperado, aparece acá."
             keyExtractor={(r) => r.upgradeId}
@@ -150,7 +149,6 @@ export function ReviewsTab({ plans, upgrades, charges, loading, error, resolveUp
             data={charges}
             loading={loading}
             loadingMessage="Cargando revisiones..."
-            emptyIcon="✅"
             emptyMessage="No hay cobros sin plan"
             emptyDescription="Si Mercado Pago cobra una suscripción que nunca se activó, aparece acá."
             keyExtractor={(r) => r.subscriptionId}

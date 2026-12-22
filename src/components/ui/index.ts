@@ -38,7 +38,6 @@ export type { DataTableColumn, DataTableSort } from './DataTable';
 export type { ColumnFilterOption } from './ColumnFilter';
 export type { DateRange } from './DateRangePicker';
 export type { FilterOption } from './FilterButtonGroup';
-export type { CountBadge } from './PageHeader';
 export type { PageTab } from './PageTabs';
 export type { DashboardTileProps } from './DashboardTile';
 export type { StatCardProps } from './StatCard';

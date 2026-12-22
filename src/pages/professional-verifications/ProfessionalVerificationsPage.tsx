@@ -158,7 +158,7 @@ export function ProfessionalVerificationsPage() {
       <PageHeader
         title="Verificaciones Profesionales"
         description="Matrículas de los nutricionistas que usan la web (la cuenta se habilita sola al enviarla). Verificá el registro antes de aprobar: aprobada, pueden vincular pacientes con la app de Vokkado."
-        count={total}
+        count={loading && !total ? undefined : total}
         countLabel="verificaciones"
         countLabelSingular="verificación"
       />
@@ -167,7 +167,7 @@ export function ProfessionalVerificationsPage() {
       {success && <NotificationBanner type="success" message={success} />}
       {actionError && !toApprove && !toReject && <NotificationBanner type="error" message={actionError} />}
 
-      <div className="filters-section ar-filters">
+      <div className="filter-bar">
         <FilterButtonGroup
           label="Estado"
           options={STATUS_OPTIONS}
@@ -190,7 +190,6 @@ export function ProfessionalVerificationsPage() {
         data={items}
         loading={loading}
         loadingMessage="Cargando verificaciones..."
-        emptyIcon=""
         emptyMessage={filters.status === 'pending' ? 'No hay verificaciones pendientes' : 'No se encontraron verificaciones'}
         keyExtractor={(item) => item.id}
         renderActions={(item) =>

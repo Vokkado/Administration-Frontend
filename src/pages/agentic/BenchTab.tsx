@@ -11,7 +11,7 @@ const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)} %` : 'â
 const measured = (r: any) => !r.error && r.ingredientes && typeof r.ingredientes.validados === 'number';
 const foundLabel = (r: any) => measured(r) && (r.ingredientes.propuestos ?? 0) > 0;
 const yes = (v: any) => (v === undefined || v === null ? 'â€”' : v
-  ? <LuCheck size={15} color="#4E7A0A" aria-label="bien" /> : <LuX size={15} color="#B42318" aria-label="mal" />);
+  ? <LuCheck size={15} color="#22521D" aria-label="bien" /> : <LuX size={15} color="#b3261e" aria-label="mal" />);
 
 export function BenchTab() {
   const [runs, setRuns] = useState<BenchRun[] | null>(null);
@@ -69,7 +69,7 @@ export function BenchTab() {
         </p>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 10 }}>
           {cards.map((c) => (
-            <div key={c.label} style={{ background: '#fff', border: '1px solid #E8EBE8', borderRadius: 12, padding: '12px 14px' }}>
+            <div key={c.label} style={{ background: '#fff', border: '1px solid #e3e3e3', borderRadius: 12, padding: '12px 14px' }}>
               <div className="av-small av-muted">{c.label}</div>
               <div style={{ fontSize: 26, fontWeight: 700 }}>{c.value}</div>
               <div className="av-small av-muted">{c.hint}</div>

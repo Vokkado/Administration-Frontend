@@ -169,13 +169,10 @@ export function AllergensPage() {
         {/* Sin descripción: el título y todo lo demás comparten una sola línea. */}
         <PageHeader
           title="Alérgenos"
+          count={loading && !total ? undefined : total}
+          countLabel="alérgenos"
           actions={
             <div className="header-actions">
-              {/* Mismas clases que usa PageHeader para su contador. */}
-              <div className="header-count">
-                <span className="count-number">{total}</span>
-                <span className="count-label">{total === 1 ? 'alérgeno' : 'alérgenos'}</span>
-              </div>
 
               {/* El filtro de validado vive en el embudo de su columna: no hay barra de filtros. */}
               <div className="header-search">
@@ -187,8 +184,8 @@ export function AllergensPage() {
               </div>
 
               {/* Sin repetir "Alérgenos": ya está en el título de la página. */}
-              <Button variant="primary" onClick={openMergeModal}>
-                🔗 Unificar
+              <Button variant="outline" onClick={openMergeModal}>
+                Unificar
               </Button>
               <Button variant="primary" onClick={openCreateModal}>
                 + Agregar

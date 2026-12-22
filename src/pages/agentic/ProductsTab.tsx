@@ -92,7 +92,7 @@ export function ProductsTab({ onQueued }: { onQueued: () => void }) {
         </label>
         </div>
       </div>
-      {msg && <div className={`av-doubts ${msg.kind === 'err' ? 'av-bad' : ''}`} role="status" style={{ marginTop: 0, marginBottom: 12, background: msg.kind === 'ok' ? '#F0F7E6' : undefined, borderColor: msg.kind === 'ok' ? '#BBD39A' : undefined }}>{msg.text}</div>}
+      {msg && <div className={`av-doubts ${msg.kind === 'err' ? 'av-bad' : ''}`} role="status" style={{ marginTop: 0, marginBottom: 12, background: msg.kind === 'ok' ? '#ededed' : undefined, borderColor: msg.kind === 'ok' ? '#BBD39A' : undefined }}>{msg.text}</div>}
       {isAdmin && (
         <div className="av-bar">
           <span><b>{sel.size} elegidos</b> <span className="av-muted">· {scope === 'enriquecer' ? 'se buscan fotos y textos (sin IA); si no hay nada se marca "faltan fotos"; si hay, los agentes dejan su propuesta' : 'los agentes no cambian datos del producto: dejan su propuesta para el asistente'}</span></span>

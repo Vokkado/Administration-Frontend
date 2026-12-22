@@ -194,14 +194,14 @@ export function AllergenModal({
                     className={`status-filter-btn status-active ${statusFilter === 'ACTIVE' ? 'active' : ''}`}
                     onClick={() => setStatusFilter('ACTIVE')}
                   >
-                    ✓ Activas
+                    Activas
                   </button>
                   <button
                     type="button"
                     className={`status-filter-btn status-inactive ${statusFilter === 'INACTIVE' ? 'active' : ''}`}
                     onClick={() => setStatusFilter('INACTIVE')}
                   >
-                    ✗ Inactivas
+                    Inactivas
                   </button>
                 </div>
 
@@ -302,7 +302,7 @@ export function AllergenModal({
               loading={isValidating}
               onClick={() => onValidate(editingAllergen.id, editingAllergen.inspected)}
             >
-              {editingAllergen.inspected ? '✖ Desvalidar' : '✔ Validar'}
+              {editingAllergen.inspected ? 'Desvalidar' : 'Validar'}
             </Button>
           )}
           <Button type="submit" variant="primary" form="allergen-form" disabled={isValidating}>

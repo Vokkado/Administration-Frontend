@@ -3,7 +3,7 @@
  * se usa. Los grupos abiertos los va llenando la IA; en los cerrados elige de la lista.
  */
 import { useMemo, useState } from 'react';
-import { IoAlertCircleOutline } from 'react-icons/io5';
+import { IoAlertCircleOutline, IoPencilOutline, IoTrashOutline } from 'react-icons/io5';
 import { ConfirmDialog, DataTable } from '../../../components/ui';
 import type { DataTableColumn } from '../../../components/ui';
 import { AdminOnly } from '../../../components/routing/AdminOnly';
@@ -11,8 +11,6 @@ import { OPEN_TAG_GROUPS, TagsService } from '../../../services/tags.service';
 import type { TagGroupSummary } from '../../../services/tags.service';
 import { getApiMessage } from '../../../services/apiError';
 import { matchesSearch } from '../../../utils/search';
-import editIcon from '../../../../assets/icons/brownPencil.png';
-import deleteIcon from '../../../../assets/icons/trashcan.png';
 import { GroupModal } from './GroupModal';
 import type { CategoryOption } from './categoryOptions';
 
@@ -48,7 +46,7 @@ export function GroupsPanel({
     try {
       await TagsService.deleteGroup(deleting.id);
       await onChanged();
-      onSuccess(`✅ Grupo "${deleting.name}" eliminado`);
+      onSuccess(`Grupo "${deleting.name}" eliminado`);
     } catch (err) {
       onError(getApiMessage(err, 'No se pudo eliminar el grupo'));
     } finally {
@@ -142,7 +140,7 @@ export function GroupsPanel({
               <IoAlertCircleOutline size={18} />
             </button>
             <button className="action-btn edit-btn" onClick={() => setEditing(g)} title="Editar">
-              <img src={editIcon} alt="Editar" className="icon-img" />
+              <IoPencilOutline aria-hidden />
             </button>
             <AdminOnly>
               {/* Borrar un grupo se lleva sus tags y los vínculos de los productos: solo vacío. */}
@@ -152,7 +150,7 @@ export function GroupsPanel({
                 disabled={g.tagCount > 0}
                 title={g.tagCount > 0 ? 'Solo se puede eliminar un grupo sin tags' : 'Eliminar'}
               >
-                <img src={deleteIcon} alt="Eliminar" className="icon-img" />
+                <IoTrashOutline aria-hidden />
               </button>
             </AdminOnly>
           </div>

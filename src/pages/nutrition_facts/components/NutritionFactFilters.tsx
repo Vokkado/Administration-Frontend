@@ -12,8 +12,8 @@ interface NutritionFactFiltersProps {
 
 const VALIDATION_OPTIONS = [
   { value: 'ALL', label: 'Todos' },
-  { value: 'VALIDATED', label: 'Validados', className: 'filter-btn-validated' },
-  { value: 'NOT_VALIDATED', label: 'Sin validar', className: 'filter-btn-not-validated' },
+  { value: 'VALIDATED', label: 'Validados' },
+  { value: 'NOT_VALIDATED', label: 'Sin validar' },
 ];
 
 export function NutritionFactFilters({
@@ -23,14 +23,14 @@ export function NutritionFactFilters({
   onFilterInspectedChange,
 }: NutritionFactFiltersProps) {
   return (
-    <div className="nutrition-fact-filters">
+    <div className="filter-bar">
       <SearchInput
         value={searchTerm}
         onChange={onSearchChange}
-        placeholder="🔍 Buscar por nombre..."
+        placeholder="Buscar por nombre..."
       />
       <FilterButtonGroup
-        label="Estado de Validación"
+        label="Validación"
         options={VALIDATION_OPTIONS}
         value={filterInspected}
         onChange={onFilterInspectedChange}

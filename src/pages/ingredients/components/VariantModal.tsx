@@ -2,6 +2,7 @@
  * Modal para Crear/Editar Variantes de Ingrediente
  */
 import { useState, useEffect, useRef, useMemo } from 'react';
+import { scoreTone } from '../../../utils/scoreTone';
 import { validatedByText } from '../../../utils/validatedBy';
 import { Modal, Button, Input, Pagination, AttributeBadge } from '../../../components/ui';
 import { IngredientVariantsService } from '../../../services/ingredient-variants.service';
@@ -402,12 +403,12 @@ export function VariantModal({
                   )}
                 </div>
                 {formData.ingredientId && (
-                  <small className="form-hint" style={{ color: '#5B8806' }}>
+                  <small className="form-hint" style={{ color: '#22521D' }}>
                     ✓ Ingrediente seleccionado
                   </small>
                 )}
                 {!formData.ingredientId && ingredientSearch && (
-                  <small className="form-hint" style={{ color: '#F57C00' }}>
+                  <small className="form-hint" style={{ color: '#8a5300' }}>
                     Selecciona un ingrediente de la lista
                   </small>
                 )}
@@ -594,15 +595,7 @@ export function VariantModal({
                                 {getTypeName(attr.typeId)}
                               </span>
                               {attr.score !== undefined && attr.score !== null && (
-                                <span className="attribute-score-badge" style={{
-                                  backgroundColor: `${getScoreColor(attr.score)}20`,
-                                  color: getScoreColor(attr.score),
-                                  border: `1px solid ${getScoreColor(attr.score)}`,
-                                  borderRadius: '8px',
-                                  padding: '2px 8px',
-                                  fontSize: '11px',
-                                  fontWeight: 600,
-                                }}>
+                                <span className={`badge ${scoreTone(attr.score)}`}>
                                   {attr.score}/10
                                 </span>
                               )}
@@ -646,7 +639,7 @@ export function VariantModal({
         </Button>
         <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
           {editingVariant?.isInspected && (
-            <span style={{ fontSize: 12, color: '#065f46' }}>✔ {validatedByText(editingVariant.validatedByEmail, editingVariant.validatedAt)}</span>
+            <span style={{ fontSize: 12, color: '#5a5a5a' }}>{validatedByText(editingVariant.validatedByEmail, editingVariant.validatedAt)}</span>
           )}
           {editingVariant && onValidate && (
             <Button
@@ -655,7 +648,7 @@ export function VariantModal({
               loading={isValidating}
               onClick={() => onValidate(editingVariant.id, editingVariant.isInspected)}
             >
-              {editingVariant.isInspected ? '✖ Desvalidar' : '✔ Validar'}
+              {editingVariant.isInspected ? 'Desvalidar' : 'Validar'}
             </Button>
           )}
           <Button type="submit" variant="primary" form="variant-form" disabled={isValidating}>
@@ -667,9 +660,3 @@ export function VariantModal({
   );
 }
 
-function getScoreColor(score: number): string {
-  if (score >= 8) return '#388E3C';
-  if (score >= 5) return '#FBC02D';
-  if (score >= 3) return '#F57C00';
-  return '#D32F2F';
-}

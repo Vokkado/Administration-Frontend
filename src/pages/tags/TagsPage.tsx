@@ -6,7 +6,7 @@
  * - Productos: ver y filtrar productos por sus tags, y corregirlos (a mano o con la sugerencia de la IA).
  */
 import { useCallback, useEffect, useState } from 'react';
-import { Button, NotificationBanner, PageHeader, SearchInput } from '../../components/ui';
+import { Button, NotificationBanner, PageHeader, SearchInput, PageTabs } from '../../components/ui';
 import { AdminLayout } from '../../components/layout/AdminLayout';
 import { useCRUDActions } from '../../hooks/useCRUDActions';
 import { TagsService } from '../../services/tags.service';
@@ -95,28 +95,11 @@ export function TagsPage() {
   const [one, many] = COUNT_LABEL[activeTab];
 
   const tabs = (
-    <div className="tags-page-tabs" role="tablist">
-      {TABS.map((t) => (
-        <button
-          key={t.id}
-          type="button"
-          role="tab"
-          aria-selected={activeTab === t.id}
-          className={`tags-page-tab ${activeTab === t.id ? 'active' : ''}`}
-          onClick={() => goTo(t.id)}
-        >
-          {t.label}
-        </button>
-      ))}
-    </div>
+    <PageTabs tabs={TABS.map((t) => ({ key: t.id, label: t.label }))} active={activeTab} onChange={goTo} label="Secciones" />
   );
 
   const headerActions = (
     <div className="header-actions">
-      <div className="header-count">
-        <span className="count-number">{shownTotal}</span>
-        <span className="count-label">{shownTotal === 1 ? one : many}</span>
-      </div>
       <div className="header-search">
         <SearchInput
           value={search[activeTab]}
@@ -136,13 +119,10 @@ export function TagsPage() {
   return (
     <AdminLayout className="page-tags">
       <PageHeader
-        breadcrumb={[
-          { label: 'Dashboard', to: '/dashboard' },
-          { label: 'Tags', onClick: () => goTo('tags') },
-          { label: TABS.find((t) => t.id === activeTab)!.label },
-        ]}
-        title={activeTab === 'tags' ? 'Tags' : `Tags · ${TABS.find((t) => t.id === activeTab)!.label}`}
-        aboveTitle={tabs}
+        title="Tags"
+        count={shownTotal}
+        countLabel={shownTotal === 1 ? one : many}
+        tabs={tabs}
         actions={headerActions}
       />
 

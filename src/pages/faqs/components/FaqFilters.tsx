@@ -7,7 +7,7 @@ interface FaqFiltersProps {
 
 export function FaqFilters({ searchTerm, onSearchChange }: FaqFiltersProps) {
   return (
-    <div className="faq-filters">
+    <div className="filter-bar">
       <SearchInput
         value={searchTerm}
         onChange={onSearchChange}

@@ -1,41 +1,7 @@
-/* Fondo verde muy claro de Vokkado en el inicio (rediseño 2026-12-17), en lugar del degradado gris del layout. */
-.admin-layout.page-dashboard {
-  background: #F3F5EE;
-}
-
-:where(.page-dashboard) {
-  /* ─── Grupos ─── */
-
-  .dashboard-groups {
-    display: flex;
-    flex-direction: column;
-    gap: 30px;
-  }
-
-  .dashboard-group-title {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin: 0 0 12px 0;
-    font-size: 15px;
-    font-weight: 600;
-    color: var(--color-primary-dark);
-  }
-
-  .dashboard-group-title::before {
-    content: '';
-    width: 8px;
-    height: 8px;
-    border-radius: 2px;
-    background: var(--color-primary-light);
-  }
-
-  /* ─── Grilla de mosaicos: todas las filas de la misma altura, también la de Agentic Validator ─── */
-
-  .dashboard-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
-    grid-auto-rows: minmax(100px, auto);
-    gap: 10px;
-  }
+.dashboard-group + .dashboard-group { margin-top: 28px; }
+.dashboard-group-title { margin-bottom: 12px; font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
+.dashboard-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 205px), 1fr)); grid-auto-rows: minmax(74px, auto); gap: 12px; }
+@media (max-width: 640px) {
+  .dashboard-grid { grid-auto-rows: minmax(66px, auto); gap: 8px; }
+  .dashboard-group + .dashboard-group { margin-top: 24px; }
 }

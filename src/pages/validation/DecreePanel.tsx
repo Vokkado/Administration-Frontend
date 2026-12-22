@@ -51,11 +51,11 @@ export function DecreePanel(props: {
     <div className={`dc-panel dc-collapsible${open ? ' is-open' : ''}`}>
       <div className="dc-head">
         <button type="button" className="dc-toggle" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
-          <strong>📜 Chequeo del decreto 34/021 (MSP)</strong>
+          <strong>Chequeo del decreto 34/021 (MSP)</strong>
           <span className="dc-sub">
             {result.liquid == null ? 'Falta la porción' : `Por ${result.liquid ? '100 ml (líquido)' : '100 g (sólido)'}`}
             {' · '}
-            {sure.length === 0 && doubtful.length === 0 ? '✅ coincide con lo marcado' : `⚠️ ${sure.length + doubtful.length} para revisar`}
+            {sure.length === 0 && doubtful.length === 0 ? 'coincide con lo marcado' : `${sure.length + doubtful.length} para revisar`}
           </span>
           <svg className="dc-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
         </button>

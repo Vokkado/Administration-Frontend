@@ -1,12 +1,11 @@
 /**
  * Componente de Tabla de Empresas
  */
+import { IoPencilOutline, IoTrashOutline } from 'react-icons/io5';
 import { DataTable } from '../../../components/ui';
 import type { DataTableColumn } from '../../../components/ui';
 import type { Company } from '../types';
 import { getCountryName } from '../types';
-import editIcon from '../../../../assets/icons/brownPencil.png';
-import deleteIcon from '../../../../assets/icons/trashcan.png';
 import { AdminOnly } from '../../../components/routing/AdminOnly';
 
 interface CompanyTableProps {
@@ -75,7 +74,7 @@ export function CompanyTable({
             }
           >
             {validatingId === company.id ? (
-              <span className="badge-loading">⏳</span>
+              <span className="badge-loading">…</span>
             ) : isValidated ? (
               'Validado'
             ) : (
@@ -103,7 +102,7 @@ export function CompanyTable({
             onClick={() => onEdit(company)}
             title="Editar"
           >
-            <img src={editIcon} alt="Editar" className="icon-img" />
+            <IoPencilOutline aria-hidden />
           </button>
           <AdminOnly>
             <button
@@ -111,7 +110,7 @@ export function CompanyTable({
               onClick={() => onDelete(company.id)}
               title="Eliminar"
             >
-              <img src={deleteIcon} alt="Eliminar" className="icon-img" />
+              <IoTrashOutline aria-hidden />
             </button>
           </AdminOnly>
         </>

@@ -1,6 +1,7 @@
 /**
  * Modal para Crear/Editar Productos (Orchestrator)
  */
+import { IoClose } from 'react-icons/io5';
 import { useState, useEffect } from 'react';
 import { Button } from '../../../components/ui';
 import { useBodyScrollLock } from '../../../components/ui/useBodyScrollLock';
@@ -296,7 +297,7 @@ export function ProductModal({
       <div className="modal-content product-modal">
         <div className="modal-header">
           <h3>{editingProduct ? 'Editar producto' : 'Agregar producto'}</h3>
-          <button className="modal-close" onClick={onClose}>×</button>
+          <button type="button" className="modal-close" onClick={onClose} aria-label="Cerrar"><IoClose aria-hidden /></button>
         </div>
 
         <div className="modal-body">
@@ -321,7 +322,7 @@ export function ProductModal({
           <form className="modal-form product-form" onSubmit={onSubmit} id="product-form">
             {error && (
               <div className="modal-error">
-                <span>⚠️ {error}</span>
+                <span>{error}</span>
               </div>
             )}
 
@@ -399,7 +400,7 @@ export function ProductModal({
                   <span>
                     <strong>Producto de referencia</strong>
                     <br />
-                    <span style={{ fontSize: 12, color: '#888' }}>
+                    <span style={{ fontSize: 12, color: '#5a5a5a' }}>
                       Ficha liviana sin información nutricional (no se analiza). Desmarcalo para completar
                       los datos y que el producto quede validado y analizable.
                     </span>
@@ -413,7 +414,7 @@ export function ProductModal({
                   <select
                     value={formData.source ?? ''}
                     onChange={(e) => onChange({ source: e.target.value })}
-                    style={{ width: '100%', padding: 9, borderRadius: 8, border: '1px solid #ddd' }}
+                    style={{ width: '100%', padding: 9, borderRadius: 12, border: '1px solid #e3e3e3' }}
                   >
                     {SOURCE_OPTIONS.map((s) => (
                       <option key={s} value={s}>
@@ -421,7 +422,7 @@ export function ProductModal({
                       </option>
                     ))}
                   </select>
-                  <span style={{ fontSize: 12, color: '#888' }}>
+                  <span style={{ fontSize: 12, color: '#5a5a5a' }}>
                     De dónde salió la ficha (POS, El Dorado, Disco, Tienda Inglesa, o manual).
                   </span>
                 </div>
@@ -457,7 +458,7 @@ export function ProductModal({
                 disabled={loading}
                 onClick={() => onValidate(editingProduct.id, editingProduct.inspected)}
               >
-                {editingProduct.inspected ? '✖ Desvalidar' : '✔ Validar'}
+                {editingProduct.inspected ? 'Desvalidar' : 'Validar'}
               </Button>
             )}
             <Button type="submit" variant="primary" form="product-form" loading={loading} disabled={isValidating}>

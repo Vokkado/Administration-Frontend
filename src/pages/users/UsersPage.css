@@ -2,21 +2,6 @@
  * Estilos para la Página de Gestión de Usuarios
  */
 :where(.page-users) {
-  /* Filtros */
-  .filters-section {
-    background: white;
-    border-radius: 12px;
-    padding: 24px;
-    margin-bottom: 24px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-  }
-
-  /* Información de resultados */
-  .results-info {
-    margin-bottom: 16px;
-    color: #6B7280;
-    font-size: 14px;
-  }
 
   /* Badge de estado */
   .status-badge {
@@ -29,18 +14,17 @@
   }
 
   .status-badge.active {
-    background-color: #DEF7EC;
-    color: #03543F;
+    background-color: var(--vk-idle);
+    color: var(--color-primary-dark);
   }
 
   .status-badge.inactive {
-    background-color: #FDE8E8;
-    color: #9B1C1C;
+    background-color: var(--vk-red-bg);
+    color: var(--vk-red);
   }
 
   .text-muted {
-    color: #9CA3AF;
-    font-style: italic;
+    color: var(--vk-dim);
   }
 
   /* Buscador para dar acceso a un usuario */
@@ -77,7 +61,7 @@
     gap: 12px;
     padding: 10px 12px;
     border: 1px solid var(--color-border-light);
-    border-radius: 10px;
+    border-radius: 12px;
     background: var(--color-white);
     font: inherit;
     text-align: left;
@@ -181,8 +165,8 @@
     align-items: flex-start;
     gap: 12px;
     padding: 12px 14px;
-    border: 2px solid var(--color-border-light);
-    border-radius: 10px;
+    border: 1px solid var(--color-border-light);
+    border-radius: 12px;
     cursor: pointer;
     transition: border-color 0.2s ease, background 0.2s ease;
   }
@@ -232,9 +216,4 @@
   }
 
   /* Responsive */
-  @media (max-width: 768px) {
-    .filters-section {
-      padding: 16px;
-    }
-  }
 }

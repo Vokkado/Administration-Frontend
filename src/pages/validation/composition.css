@@ -8,14 +8,13 @@
   height: 18px;
   flex-shrink: 0;
   padding: 0;
-  border: 1.5px solid var(--color-grey-400);
+  border: 1px solid var(--color-grey-400);
   border-radius: 50%;
   background: none;
   color: var(--color-grey-500);
   font-family: Georgia, 'Times New Roman', serif;
   font-size: 12px;
-  font-style: italic;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1;
   cursor: pointer;
   transition: all 0.15s ease;
@@ -73,7 +72,7 @@
   color: var(--color-grey-700);
   background: #fff;
   border: 1px solid var(--color-grey-300);
-  border-radius: 6px;
+  border-radius: 12px;
   padding: 2px 8px;
 }
 
@@ -86,10 +85,10 @@
 .vp-help-tiers dt {
   font-family: monospace;
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-grey-600);
   background: var(--color-grey-100);
-  border-radius: 6px;
+  border-radius: 12px;
   padding: 2px 8px;
   justify-self: start;
   white-space: nowrap;
@@ -106,70 +105,6 @@
   .vp-help-actions { grid-template-columns: 1fr; gap: 2px; }
   .vp-help-tiers dd,
   .vp-help-actions dd { margin-bottom: 8px; }
-}
-
-/* Nombre de la variante: abre su ficha. Es el nombre principal de la fila, así que
-   conserva el peso del <strong> que tenía antes. */
-.vp-variant-link {
-  padding: 0;
-  border: none;
-  background: none;
-  font-family: inherit;
-  font-size: inherit;
-  font-weight: 700;
-  /* Un nombre largo pasa a varias líneas alineado a la izquierda (un <button> centra el texto). */
-  text-align: left;
-  color: inherit;
-  cursor: pointer;
-  border-radius: 4px;
-  transition: color 0.15s ease;
-}
-
-.vp-variant-link span {
-  font-weight: 400;
-  opacity: 0.45;
-  transition: opacity 0.15s ease;
-}
-
-.vp-variant-link:hover {
-  color: var(--color-primary-dark);
-  text-decoration: underline;
-}
-
-.vp-variant-link:hover span,
-.vp-variant-link:focus-visible span {
-  opacity: 1;
-}
-
-/* Nombre del ingrediente canónico: abre su ficha completa. */
-.vp-ingredient-link {
-  padding: 0;
-  border: none;
-  background: none;
-  font-family: inherit;
-  font-size: 13px;
-  /* Un nombre largo pasa a varias líneas alineado a la izquierda (un <button> centra el texto). */
-  text-align: left;
-  color: var(--color-grey-500);
-  cursor: pointer;
-  border-radius: 4px;
-  transition: color 0.15s ease;
-}
-
-/* El lápiz queda tenue para no ensuciar la fila, pero visible: es la pista de que se puede editar. */
-.vp-ingredient-link span {
-  opacity: 0.45;
-  transition: opacity 0.15s ease;
-}
-
-.vp-ingredient-link:hover {
-  color: var(--color-primary);
-  text-decoration: underline;
-}
-
-.vp-ingredient-link:hover span,
-.vp-ingredient-link:focus-visible span {
-  opacity: 1;
 }
 
 /* Buscador desplegable del paso de composición (corregir variante / agregar item). */
@@ -227,7 +162,7 @@
   gap: 8px;
   margin: 0;
   font-size: 15px;
-  color: #374151;
+  color: var(--color-primary-dark);
 }
 
 /* Las filas no llevan margen propio: el espacio entre ellas lo pone el gap. */
@@ -336,7 +271,6 @@
   border-color: var(--color-primary);
   background: #fff;
   color: var(--color-grey-800);
-  box-shadow: 0 0 0 3px rgba(91, 136, 6, 0.12);
 }
 
 .vp-order-num:disabled { cursor: default; }
@@ -377,24 +311,6 @@
   flex-direction: column;
 }
 
-/* ── Fila de ingrediente ─────────────────────────────────────────────── */
-.vp-row-head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.vp-row-title {
-  flex: 1;
-  min-width: 0;
-}
-
-.vp-row-actions {
-  display: flex;
-  gap: 6px;
-  flex-shrink: 0;
-}
-
 /* Señales del ingrediente (azúcar, sodio…), debajo del nombre */
 .vp-signals {
   display: flex;
@@ -407,7 +323,7 @@
 .vp-signals-label {
   font-size: 12px;
   font-weight: 600;
-  color: #6b7280;
+  color: var(--vk-soft);
 }
 
 .vp-signals-edit {
@@ -431,18 +347,18 @@
   margin-top: 12px;
   padding: 12px 14px;
   background: rgba(255, 255, 255, 0.75);
-  border: 1px solid #fecaca;
-  border-radius: 10px;
+  border: 1px solid #efc9c3;
+  border-radius: 12px;
 }
 
 /* Ingrediente que ya existía pero nadie validó (filas amarillas): mismo panel, en amarillo. */
 .vp-ai-panel--pending {
-  border-color: #fde68a;
+  border-color: #ecd3a4;
   background: rgba(255, 251, 235, 0.85);
 }
 
 .vp-ai-tag--pending {
-  background: #f59e0b;
+  background: #c98a1b;
 }
 
 /* Botón que abre/cierra el panel de validación (arranca cerrado). */
@@ -453,27 +369,26 @@
   align-self: flex-start;
   margin-top: 6px;
   padding: 3px 10px 3px 3px;
-  border: 1px solid #fecaca;
+  border: 1px solid #efc9c3;
   border-radius: 999px;
   background: #fff;
   font-family: inherit;
   font-size: 12px;
   font-weight: 600;
-  color: #b91c1c;
+  color: var(--vk-red);
   cursor: pointer;
   transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
-.vp-ai-toggle:hover { background: #fef2f2; border-color: #fca5a5; }
+.vp-ai-toggle:hover { background: var(--vk-red-bg); border-color: #efc9c3; }
 
 .vp-ai-toggle-tag {
   padding: 2px 8px;
   border-radius: 999px;
-  background: #ef4444;
+  background: var(--vk-red);
   color: #fff;
   font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.5px;
+  font-weight: 600;
   text-transform: none;
   white-space: nowrap;
 }
@@ -486,9 +401,9 @@
 .vp-ai-toggle.is-open .vp-ai-toggle-caret { transform: rotate(180deg); }
 
 /* Amarillo: ya existía pero nadie lo validó. */
-.vp-ai-toggle--pending { border-color: #fde68a; color: #b45309; }
-.vp-ai-toggle--pending:hover { background: #fffbeb; border-color: #fcd34d; }
-.vp-ai-toggle--pending .vp-ai-toggle-tag { background: #f59e0b; }
+.vp-ai-toggle--pending { border-color: #ecd3a4; color: var(--vk-amber); }
+.vp-ai-toggle--pending:hover { background: var(--vk-amber-bg); border-color: #ecd3a4; }
+.vp-ai-toggle--pending .vp-ai-toggle-tag { background: #c98a1b; }
 
 .vp-ai-head {
   display: flex;
@@ -500,11 +415,10 @@
 .vp-ai-tag {
   padding: 3px 9px;
   border-radius: 999px;
-  background: #ef4444;
+  background: var(--vk-red);
   color: #fff;
   font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.5px;
+  font-weight: 600;
   text-transform: none;
   white-space: nowrap;
   cursor: help;
@@ -518,7 +432,6 @@
 .vp-ai-reason {
   margin: 10px 0 0;
   font-size: 13px;
-  font-style: italic;
   line-height: 1.45;
   color: var(--color-grey-600);
 }
@@ -544,8 +457,7 @@
 
 .vp-field-name {
   font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.4px;
+  font-weight: 600;
   text-transform: none;
   color: var(--color-grey-500);
 }
@@ -562,7 +474,6 @@
 
 .vp-score-input:focus-within {
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px rgba(91, 136, 6, 0.12);
 }
 
 .vp-score-step {
@@ -654,14 +565,14 @@
   background: var(--color-grey-50);
 }
 
-.vp-tox-low.is-active { background: #ecfdf5; color: #047857; }
-.vp-tox-medium.is-active { background: #fffbeb; color: #b45309; }
-.vp-tox-high.is-active { background: #fef2f2; color: #b91c1c; }
+.vp-tox-low.is-active { background: var(--vk-idle); color: var(--color-primary-dark); }
+.vp-tox-medium.is-active { background: var(--vk-amber-bg); color: var(--vk-amber); }
+.vp-tox-high.is-active { background: var(--vk-red-bg); color: var(--vk-red); }
 
 /* Resumen de lo que detectó la IA, arriba del buscador en "Corregir". */
 .vp-detected {
   border: 1px solid;
-  border-radius: 10px;
+  border-radius: 12px;
   padding: 12px 14px;
   margin-bottom: 18px;
 }
@@ -669,8 +580,7 @@
 .vp-detected-label {
   display: block;
   font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.4px;
+  font-weight: 600;
   text-transform: none;
   color: var(--color-grey-500);
   margin-bottom: 6px;
@@ -678,7 +588,7 @@
 
 .vp-detected-name {
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-grey-800);
   display: flex;
   align-items: center;
@@ -694,7 +604,6 @@
 .vp-detected-reason {
   margin: 8px 0 0;
   font-size: 12px;
-  font-style: italic;
   color: var(--color-grey-500);
 }
 
@@ -717,7 +626,7 @@
 
 .vp-picker.is-plain .vp-picker-search {
   border: 1px solid var(--color-grey-300);
-  border-radius: 10px;
+  border-radius: 12px;
   padding: 12px 14px;
 }
 
@@ -804,7 +713,7 @@
 .vp-picker-list::-webkit-scrollbar-thumb {
   background: var(--color-grey-300);
   border-radius: 4px;
-  border: 2px solid #fff;
+  border: 1px solid #fff;
 }
 
 .vp-picker-item {
@@ -817,7 +726,7 @@
   padding: 9px 10px;
   background: none;
   border: none;
-  border-radius: 8px;
+  border-radius: 12px;
   cursor: pointer;
   font-family: inherit;
   font-size: 14px;
@@ -826,7 +735,7 @@
 }
 
 .vp-picker-item.is-active {
-  background: rgba(91, 136, 6, 0.1);
+  background: var(--vk-mist);
   color: var(--color-primary-dark);
   font-weight: 600;
 }
@@ -930,23 +839,8 @@
 
 /* ── Celular: las filas apilan nombre y botones; nada se sale del ancho ───────────────── */
 @media (max-width: 720px) {
-  .vp-row-head {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 10px;
-  }
-
-  .vp-row-actions {
-    flex-wrap: wrap;
-  }
 
   /* Comparten el renglón; si no entran (filas rojas: 3 botones), el que sobra baja. */
-  .vp-row-actions .btn {
-    flex: 1 1 auto;
-    width: auto;
-    padding: 8px 12px;
-    font-size: 13px;
-  }
 
   .vp-section-body {
     padding: 10px;
@@ -979,8 +873,7 @@
   align-items: center;
   gap: 6px;
   font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
+  font-weight: 600;
   text-transform: none;
   color: var(--color-grey-600);
 }
@@ -1010,9 +903,9 @@
   flex-direction: column;
   gap: 10px;
   padding: 12px 14px;
-  border: 1px solid #ddd6fe;
-  border-radius: 10px;
-  background: #faf5ff;
+  border: 1px solid var(--vk-line);
+  border-radius: 12px;
+  background: var(--vk-hover);
 }
 
 .vp-sugg-head {
@@ -1035,10 +928,9 @@
 
 .vp-sugg-label {
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-grey-600);
   text-transform: none;
-  letter-spacing: 0.04em;
 }
 
 .vp-sugg-tags { display: flex; flex-wrap: wrap; gap: 6px 12px; }
@@ -1052,7 +944,7 @@
   gap: 6px;
   margin: 0;
   padding: 4px 10px 4px 8px;
-  border: 1px solid #ddd6fe;
+  border: 1px solid var(--vk-line);
   border-radius: 999px;
   background: #fff;
   color: var(--color-grey-800);
@@ -1061,24 +953,24 @@
   cursor: pointer;
 }
 
-.vp-sugg-tag:has(input:checked) { border-color: #a78bfa; }
-.vp-sugg-tag input { margin: 0; accent-color: #7c3aed; }
+.vp-sugg-tag:has(input:checked) { border-color: var(--vk-line); }
+.vp-sugg-tag input { margin: 0; accent-color: var(--color-primary-dark); }
 
 .vp-sugg-tag-group { color: var(--color-grey-500); font-weight: 400; }
 
 .vp-sugg-tag-new {
   font-size: 10px;
-  font-weight: 700;
+  font-weight: 600;
   padding: 0 6px;
   border-radius: 999px;
-  color: #6d28d9;
-  background: #ede9fe;
+  color: var(--color-primary-dark);
+  background: var(--vk-idle);
 }
 
 /* ── Nutrientes: edición dentro de la fila (sin modal, la etiqueta queda a la vista) ── */
 .vp-nutri-inline { display: inline-flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 6px; }
 /* Unidad cargada que no corresponde al nutriente (p. ej. valor energético en g). */
-.vp-nutri-unit-warn { flex-basis: 100%; max-width: 360px; margin-left: auto; font-size: 12px; text-align: right; color: #b45309; }
+.vp-nutri-unit-warn { flex-basis: 100%; max-width: 360px; margin-left: auto; font-size: 12px; text-align: right; color: var(--vk-amber); }
 .vp-nutri-value.input { width: 92px; padding: 6px 10px; font-size: 14px; border-width: 1.5px; font-variant-numeric: tabular-nums; text-align: right; }
 .vp-nutri-unit.input { width: 72px; padding: 6px 8px; font-size: 14px; border-width: 1.5px; cursor: pointer; }
 .vp-nutri-value[aria-invalid="true"] { border-color: var(--color-error); }
@@ -1091,8 +983,8 @@
   gap: 8px;
   padding: 10px 12px;
   border: 1px solid var(--color-grey-200);
-  border-radius: 10px;
-  background: var(--color-grey-50, #f9fafb);
+  border-radius: 12px;
+  background: var(--color-grey-50, var(--vk-hover));
 }
 .vp-portion-label { font-size: 14px; font-weight: 600; color: var(--color-grey-800); }
 .vp-portion-amount.input { width: 92px; padding: 6px 10px; font-size: 14px; border-width: 1.5px; font-variant-numeric: tabular-nums; text-align: right; }
@@ -1101,37 +993,22 @@
 .vp-nutri-btn {
   display: inline-flex; align-items: center; justify-content: center;
   width: 30px; height: 30px; padding: 0;
-  border: 1.5px solid var(--color-grey-300); border-radius: 8px;
+  border: 1px solid var(--color-grey-300); border-radius: 12px;
   background: #fff; color: var(--color-grey-600); font-size: 14px; cursor: pointer;
 }
 .vp-nutri-btn.is-save { border-color: var(--color-primary); background: var(--color-primary); color: #fff; }
 .vp-nutri-btn:disabled { opacity: 0.4; cursor: default; }
 /* El valor guardado es clickeable para editarlo. */
 .vp-nutri-amount {
-  padding: 2px 6px; border: 0; border-radius: 6px; background: none;
-  font: inherit; font-weight: 700; color: inherit; cursor: pointer;
+  padding: 2px 6px; border: 0; border-radius: 12px; background: none;
+  font: inherit; font-weight: 600; color: inherit; cursor: pointer;
 }
 .vp-nutri-amount:hover { background: rgba(0, 0, 0, 0.05); }
-.vp-nutri-amount.is-wrong-unit { color: #b45309; background: #fffbeb; box-shadow: inset 0 0 0 1px #fcd34d; }
+.vp-nutri-amount.is-wrong-unit { color: var(--vk-amber); background: var(--vk-amber-bg); box-shadow: inset 0 0 0 1px #fcd34d; }
 .vp-nutri-new {
   margin-left: 6px; padding: 0 6px; border-radius: 999px;
-  font-size: 10px; font-weight: 700; color: #92400e; background: #fde68a;
+  font-size: 10px; font-weight: 600; color: var(--vk-amber); background: #c98a1b;
 }
-
-/* Acciones de cada fila como íconos: no compiten con el único botón primario (Validar). */
-.vp-icon-btn {
-  display: inline-flex; align-items: center; justify-content: center;
-  width: 34px; height: 34px; padding: 0;
-  border: 0; border-radius: 8px; background: none;
-  color: var(--color-grey-500); cursor: pointer;
-}
-.vp-icon-btn:hover:not(:disabled) { background: var(--color-grey-100); color: var(--color-grey-800); }
-.vp-icon-btn.is-danger:hover:not(:disabled) { background: #fef2f2; color: #b91c1c; }
-.vp-icon-btn:disabled { opacity: 0.4; cursor: default; }
-/* Cambiar variante: las flechas ⇄ del modal de producto; queda marcado mientras se elige la otra. */
-.vp-swap-btn { font-size: 18px; line-height: 1; }
-.vp-swap-btn.is-active, .vp-swap-btn.is-active:hover:not(:disabled) { background: rgba(91, 136, 6, 0.12); color: var(--color-primary-dark); }
-.vp-row-actions { align-items: center; }
 
 /* ── Lista compacta de ingredientes ──────────────────────────────────────
    Una línea por ingrediente (posición, punto de estado y la variante tal como la dice la etiqueta);
@@ -1143,9 +1020,9 @@
   color: var(--color-grey-700); font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer;
   transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
-.vp-li-filter:hover { border-color: #C9D3BC; }
+.vp-li-filter:hover { border-color: var(--vk-line); }
 .vp-li-filter.is-on { border-color: var(--color-primary-dark); background: var(--color-primary-dark); color: #fff; }
-.vp-li-filter-n { font-weight: 700; }
+.vp-li-filter-n { font-weight: 600; }
 
 .vp-li-list { display: flex; flex-direction: column; gap: 2px; }
 .vp-li { align-items: flex-start; }
@@ -1153,42 +1030,42 @@
 .vp-li.is-dim { opacity: 0.3; }
 
 .vp-li-card { flex: 1; min-width: 0; border-radius: 10px; transition: background-color 0.15s ease, box-shadow 0.15s ease; }
-.vp-li.is-yellow .vp-li-card { background: #fffbeb; }
-.vp-li.is-red .vp-li-card { background: #fef2f2; }
-.vp-li.is-open .vp-li-card { background: #F6F8F3; box-shadow: inset 0 0 0 1px #DCE5CF; }
-.vp-li.is-open.is-yellow .vp-li-card { background: #fffbeb; box-shadow: inset 0 0 0 1px #fde68a; }
-.vp-li.is-open.is-red .vp-li-card { background: #fef2f2; box-shadow: inset 0 0 0 1px #fecaca; }
+.vp-li.is-yellow .vp-li-card { background: var(--vk-amber-bg); }
+.vp-li.is-red .vp-li-card { background: var(--vk-red-bg); }
+.vp-li.is-open .vp-li-card { background: var(--vk-hover); box-shadow: inset 0 0 0 1px #DCE5CF; }
+.vp-li.is-open.is-yellow .vp-li-card { background: var(--vk-amber-bg); box-shadow: inset 0 0 0 1px #fde68a; }
+.vp-li.is-open.is-red .vp-li-card { background: var(--vk-red-bg); box-shadow: inset 0 0 0 1px #fecaca; }
 
 /* Fila: posición (se puede escribir) | punto | nombre (entero, varias líneas si hace falta) | metas y flecha */
 .vp-li-head { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: start; column-gap: 2px; padding-left: 4px; border-radius: 10px; }
 .vp-li-rowactions { display: flex; align-items: center; gap: 2px; margin: 5px 6px 0 0; }
 .vp-li-rowbtn {
   display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0;
-  border: 0; border-radius: 8px; background: none; color: var(--color-grey-400); cursor: pointer;
+  border: 0; border-radius: 12px; background: none; color: var(--color-grey-400); cursor: pointer;
 }
 .vp-li-rowbtn.is-swap { font-size: 17px; line-height: 1; }
-.vp-li-rowbtn.is-swap:hover:not(:disabled), .vp-li-rowbtn.is-swap.is-active { background: rgba(91, 136, 6, 0.12); color: var(--color-primary-dark); }
-.vp-li-rowbtn.is-danger:hover:not(:disabled) { background: #fef2f2; color: #b91c1c; }
+.vp-li-rowbtn.is-swap:hover:not(:disabled), .vp-li-rowbtn.is-swap.is-active { background: var(--vk-mist); color: var(--color-primary-dark); }
+.vp-li-rowbtn.is-danger:hover:not(:disabled) { background: var(--vk-red-bg); color: var(--vk-red); }
 /* Confirmar: es la acción esperada en una fila amarilla/roja, así que se ve en verde sin hover. */
 .vp-li-rowbtn.is-ok { color: var(--color-primary-dark); }
-.vp-li-rowbtn.is-ok:hover:not(:disabled) { background: rgba(91, 136, 6, 0.14); }
+.vp-li-rowbtn.is-ok:hover:not(:disabled) { background: var(--vk-mist); }
 .vp-li-rowbtn:disabled { opacity: 0.4; cursor: default; }
-.vp-li:not(.is-open) .vp-li-head:hover { background: #F6F8F3; }
-.vp-li.is-yellow:not(.is-open) .vp-li-head:hover { background: #fef3c7; }
-.vp-li.is-red:not(.is-open) .vp-li-head:hover { background: #fee2e2; }
+.vp-li:not(.is-open) .vp-li-head:hover { background: var(--vk-hover); }
+.vp-li.is-yellow:not(.is-open) .vp-li-head:hover { background: var(--vk-amber-bg); }
+.vp-li.is-red:not(.is-open) .vp-li-head:hover { background: var(--vk-red-bg); }
 .vp-li-toggle {
   display: grid; grid-template-columns: 11px minmax(0, 1fr) auto; align-items: start; column-gap: 8px;
-  width: 100%; padding: 9px 10px 9px 4px; border: 0; border-radius: 10px; background: none;
+  width: 100%; padding: 9px 10px 9px 4px; border: 0; border-radius: 12px; background: none;
   font-family: inherit; text-align: left; cursor: pointer;
 }
 .vp-li-toggle > span:first-child { margin-top: 6px; }
 /* Posición: parece un número hasta que se pasa el mouse o se enfoca (como antes). */
 .vp-li-num {
   width: 28px; margin-top: 8px; padding: 1px 0; border: 1px solid transparent; border-radius: 4px; background: transparent;
-  color: #8A9A78; font-family: inherit; font-size: 12px; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; cursor: text;
+  color: var(--color-primary-dark); font-family: inherit; font-size: 12px; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; cursor: text;
 }
 .vp-li-num:hover:not(:disabled) { border-color: var(--color-grey-300); background: #fff; color: var(--color-grey-700); }
-.vp-li-num:focus { outline: none; border-color: var(--color-primary); background: #fff; color: var(--color-grey-800); box-shadow: 0 0 0 3px rgba(91, 136, 6, 0.12); }
+.vp-li-num:focus { outline: none; border-color: var(--color-primary); background: #fff; color: var(--color-grey-800); }
 .vp-li-num:disabled { cursor: default; }
 .vp-li-name { color: var(--color-primary-dark); font-size: 15px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
 .vp-li-end { display: flex; align-items: center; gap: 8px; padding-top: 3px; color: var(--color-grey-400); }
@@ -1196,53 +1073,53 @@
 .vp-li.is-open .vp-li-chev { transform: rotate(180deg); }
 
 /* Tiene metas: punto naranja; vacío si falta validarlas. */
-.vp-li-mk { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #E65100; }
-.vp-li-mk.is-pending { background: #fff; box-shadow: inset 0 0 0 1.5px #E65100; }
+.vp-li-mk { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #c98a1b; }
+.vp-li-mk.is-pending { background: #fff; }
 
 /* Desplegable */
-.vp-li-detail { display: flex; align-items: flex-start; gap: 12px; margin: 0 10px 10px 30px; padding: 12px 14px; border: 1px solid var(--color-grey-200); border-radius: 10px; background: #fff; }
+.vp-li-detail { display: flex; align-items: flex-start; gap: 12px; margin: 0 10px 10px 30px; padding: 12px 14px; border: 1px solid var(--color-grey-200); border-radius: 12px; background: #fff; }
 .vp-li-pos { display: flex; flex-direction: column; align-items: center; gap: 2px; flex-shrink: 0; }
 .vp-li-mv {
   display: flex; align-items: center; justify-content: center; width: 34px; height: 22px; padding: 0;
-  border: 0; border-radius: 6px; background: none; color: var(--color-grey-500); cursor: pointer;
+  border: 0; border-radius: 12px; background: none; color: var(--color-grey-500); cursor: pointer;
 }
-.vp-li-mv:hover:not(:disabled) { background: #EEF2E8; color: var(--color-primary-dark); }
+.vp-li-mv:hover:not(:disabled) { background: var(--vk-idle); color: var(--color-primary-dark); }
 .vp-li-mv:disabled { opacity: 0.3; cursor: default; }
 .vp-li-posnum {
   width: 34px; height: 34px; padding: 0; border: 1px solid transparent; border-radius: 9px;
   background: var(--color-primary-dark); color: #fff; font-family: inherit; font-size: 15px; font-weight: 700; text-align: center;
 }
-.vp-li-posnum:focus { outline: none; border-color: var(--color-primary); background: #fff; color: var(--color-grey-800); box-shadow: 0 0 0 3px rgba(91, 136, 6, 0.15); }
+.vp-li-posnum:focus { outline: none; border-color: var(--color-primary); background: #fff; color: var(--color-grey-800); }
 
 .vp-li-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
 .vp-li-note { font-size: 13px; line-height: 1.5; }
-.vp-li-note.is-yellow { color: #92400e; }
-.vp-li-note.is-red { color: #b91c1c; }
+.vp-li-note.is-yellow { color: var(--vk-amber); }
+.vp-li-note.is-red { color: var(--vk-red); }
 
 /* Ingrediente padre → variante */
-.vp-li-tree { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border: 1px solid var(--color-grey-200); border-radius: 10px; background: #fff; }
+.vp-li-tree { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border: 1px solid var(--color-grey-200); border-radius: 12px; background: #fff; }
 .vp-li-tree-row { display: grid; grid-template-columns: 96px minmax(0, 1fr) 150px; align-items: center; gap: 10px; }
 .vp-li-tree-row.is-child { position: relative; padding-left: 22px; grid-template-columns: 74px minmax(0, 1fr) 150px; }
 .vp-li-tree-row.is-child::before {
   content: ''; position: absolute; left: 8px; top: -8px; width: 10px; height: 20px;
-  border-left: 1.5px solid #C9D3BC; border-bottom: 1.5px solid #C9D3BC; border-bottom-left-radius: 6px;
+  border-left: 1.5px solid var(--vk-line); border-bottom: 1.5px solid var(--vk-line); border-bottom-left-radius: 6px;
 }
-.vp-li-tree-k { color: var(--color-grey-500); font-size: 11px; font-weight: 700; letter-spacing: 0.02em; text-transform: uppercase; }
+.vp-li-tree-k { color: var(--color-grey-500); font-size: 11px; font-weight: 600; }
 .vp-li-tree-v { color: var(--color-primary-dark); font-size: 14px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
 /* El ingrediente (la ficha que agrupa) va más apagado; la variante (lo que dice ESTA etiqueta y se
    vincula al producto) resalta, marcada en verde como el nombre de la fila. */
 .vp-li-tree-row:not(.is-child) .vp-li-tree-v { color: var(--color-grey-600); font-weight: 500; }
 .vp-li-tree-row.is-child .vp-li-tree-k { color: var(--color-primary); }
 .vp-li-tree-row.is-child .vp-li-tree-v {
-  justify-self: start; padding: 2px 8px; border-radius: 6px; background: #EAF2DC;
-  font-weight: 700; box-decoration-break: clone; -webkit-box-decoration-break: clone;
+  justify-self: start; padding: 2px 8px; border-radius: 12px; background: var(--vk-idle);
+  font-weight: 600; box-decoration-break: clone; -webkit-box-decoration-break: clone;
 }
 .vp-li-tree-edit {
   justify-self: end;
-  padding: 4px 8px; border: 0; border-radius: 6px; background: none;
+  padding: 4px 8px; border: 0; border-radius: 12px; background: none;
   color: var(--color-grey-500); font-family: inherit; font-size: 12px; font-weight: 600; white-space: nowrap; cursor: pointer;
 }
-.vp-li-tree-edit:hover { background: #EEF2E8; color: var(--color-primary-dark); }
+.vp-li-tree-edit:hover { background: var(--vk-idle); color: var(--color-primary-dark); }
 .vp-li-tree-foot { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; padding-left: 22px; color: var(--color-grey-500); font-size: 12px; line-height: 1.5; }
 .vp-li-none { color: var(--color-grey-400); font-size: 12px; }
 

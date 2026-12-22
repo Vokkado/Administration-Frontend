@@ -4,7 +4,7 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { AdminLayout } from '../../components/layout/AdminLayout';
-import { Button, ConfirmDialog, Pagination, PageHeader, NotificationBanner, SearchInput } from '../../components/ui';
+import { Button, ConfirmDialog, Pagination, PageHeader, NotificationBanner, SearchInput, Modal } from '../../components/ui';
 import { ProductModal } from './components/ProductModal';
 import { ProductTable } from './components/ProductTable';
 import { ScoreBreakdownModal } from './components/ScoreBreakdownModal';
@@ -298,14 +298,14 @@ export function ProductsPage() {
         await updateProduct(editingProduct.id, payload);
         crud.showSuccess(
           wasRef && !refFlag
-            ? '✅ Producto completado y validado (ya no es reference)'
+            ? 'Producto completado y validado (ya no es reference)'
             : !wasRef && refFlag
-              ? '✅ Producto marcado como reference'
-              : '✅ Producto actualizado exitosamente',
+              ? 'Producto marcado como reference'
+              : 'Producto actualizado exitosamente',
         );
       } else {
         await createProduct(payload);
-        crud.showSuccess('✅ Producto creado exitosamente');
+        crud.showSuccess('Producto creado exitosamente');
       }
 
       closeModal();
@@ -328,7 +328,7 @@ export function ProductsPage() {
     try {
       await deleteProduct(crud.deletingId);
       crud.completeDelete();
-      crud.showSuccess('✅ Producto eliminado exitosamente');
+      crud.showSuccess('Producto eliminado exitosamente');
     } catch (err: any) {
       if (import.meta.env.DEV) console.error('Error al eliminar producto:', err);
       setError(err.response?.data?.message || 'Error al eliminar producto');
@@ -343,7 +343,7 @@ export function ProductsPage() {
       await validateProduct(id, !currentState);
       // Update the editingProduct in-place so the modal reflects the new state
       setEditingProduct(prev => prev ? { ...prev, inspected: !currentState } : null);
-      crud.showSuccess(`✅ Producto ${!currentState ? 'validado' : 'marcado como no validado'} exitosamente`);
+      crud.showSuccess(`Producto ${!currentState ? 'validado' : 'marcado como no validado'} exitosamente`);
     } catch (err: any) {
       if (import.meta.env.DEV) console.error('Error al cambiar estado de validación:', err);
       setError(err.response?.data?.message || 'Error al cambiar estado de validación');
@@ -360,7 +360,7 @@ export function ProductsPage() {
     try {
       await validateProduct(crud.validatingItem.id, newState);
       crud.completeValidation();
-      crud.showSuccess(`✅ Producto ${newState ? 'validado' : 'marcado como no validado'} exitosamente`);
+      crud.showSuccess(`Producto ${newState ? 'validado' : 'marcado como no validado'} exitosamente`);
     } catch (err: any) {
       if (import.meta.env.DEV) console.error('Error al cambiar estado de validación:', err);
       setError(err.response?.data?.message || 'Error al cambiar estado de validación');
@@ -374,7 +374,7 @@ export function ProductsPage() {
     setError('');
     try {
       const result = await rebuildAllSnapshots();
-      crud.showSuccess(`✅ Snapshots reconstruidos exitosamente (${result.rebuilt} productos)`, 50000);
+      crud.showSuccess(`Snapshots reconstruidos exitosamente (${result.rebuilt} productos)`, 50000);
     } catch (err: any) {
       if (import.meta.env.DEV) console.error('Error al reconstruir snapshots:', err);
       setError(err.response?.data?.message || 'Error al reconstruir snapshots');
@@ -442,7 +442,7 @@ export function ProductsPage() {
       const elapsedSeconds = ((performance.now() - startedAt) / 1000).toFixed(1);
       console.log(`✅ [Calcular Puntajes] mode=${mode} calculated=${totalCalculated} skipped=${totalSkipped} errors=${totalErrors} tiempo=${elapsedSeconds}s`);
       crud.showSuccess(
-        `✅ Puntajes calculados: ${totalCalculated} calculados, ${totalSkipped} omitidos, ${totalErrors} errores (${elapsedSeconds}s)`,
+        `Puntajes calculados: ${totalCalculated} calculados, ${totalSkipped} omitidos, ${totalErrors} errores (${elapsedSeconds}s)`,
         10000
       );
     } catch (err: any) {
@@ -480,13 +480,10 @@ export function ProductsPage() {
         {/* Sin descripción: el título y todo lo demás comparten una sola línea. */}
         <PageHeader
           title="Productos"
+          count={loading && !total ? undefined : total}
+          countLabel="productos"
           actions={
             <div className="header-actions">
-              {/* Mismas clases que usa PageHeader para su contador. */}
-              <div className="header-count">
-                <span className="count-number">{total}</span>
-                <span className="count-label">{total === 1 ? 'producto' : 'productos'}</span>
-              </div>
 
               <div className="header-search">
                 <SearchInput
@@ -527,19 +524,19 @@ export function ProductsPage() {
             desaparecería en el mismo instante en que termina sin llegar a verse. */}
         {bulkScoreProgress && (
           <div style={{ marginBottom: 16 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4, fontSize: 13, color: '#555' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4, fontSize: 13, color: '#5a5a5a' }}>
               <span>{isCalculatingBulk ? 'Calculando puntajes…' : 'Último cálculo'}</span>
               <span>
                 {bulkScoreProgress.offset.toLocaleString('es-UY')} / {bulkScoreProgress.total.toLocaleString('es-UY')}
                 {' '}({Math.min(100, Math.round((bulkScoreProgress.offset / Math.max(1, bulkScoreProgress.total)) * 100))}%)
               </span>
             </div>
-            <div style={{ width: '100%', height: 8, borderRadius: 4, background: '#e0e0e0', overflow: 'hidden' }}>
+            <div style={{ width: '100%', height: 8, borderRadius: 4, background: '#e3e3e3', overflow: 'hidden' }}>
               <div
                 style={{
                   width: `${Math.min(100, (bulkScoreProgress.offset / Math.max(1, bulkScoreProgress.total)) * 100)}%`,
                   height: '100%',
-                  background: '#388E3C',
+                  background: '#22521D',
                   transition: 'width 0.3s ease',
                 }}
               />
@@ -630,27 +627,15 @@ export function ProductsPage() {
 
         {/* Bulk Score Calculation Dialog */}
         {showBulkScoreDialog && (
-          <div className="modal-overlay" onClick={() => setShowBulkScoreDialog(false)}>
-            <div className="confirm-dialog bulk-score-dialog" onClick={(e) => e.stopPropagation()}>
-              <div className="confirm-header">
-                <h3>Calcular Puntajes</h3>
-              </div>
-              <div className="confirm-body">
-                <p>Seleccioná qué productos recalcular:</p>
-              </div>
+          <Modal show title="Calcular puntajes" onClose={() => setShowBulkScoreDialog(false)} maxWidth="440px">
+            <div className="modal-body">
+              <p>¿Qué productos recalculo?</p>
               <div className="bulk-score-actions">
-                <Button className="bulk-score-btn" variant="outline" onClick={() => setShowBulkScoreDialog(false)}>
-                  Cancelar
-                </Button>
-                <Button className="bulk-score-btn" variant="primary" onClick={() => handleBulkScore('outdated')}>
-                  Solo desactualizados
-                </Button>
-                <Button className="bulk-score-btn" variant="primary" onClick={() => handleBulkScore('all')}>
-                  Todos los productos
-                </Button>
+                <Button fullWidth variant="primary" onClick={() => handleBulkScore('outdated')}>Solo desactualizados</Button>
+                <Button fullWidth variant="neutral" onClick={() => handleBulkScore('all')}>Todos los productos</Button>
               </div>
             </div>
-          </div>
+          </Modal>
         )}
 
         {/* Score Breakdown Modal */}

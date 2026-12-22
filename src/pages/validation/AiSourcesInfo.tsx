@@ -102,9 +102,9 @@ function LabelSourcesView({ labelSources, brand, loading, error, onFetch }: {
   return (
     <div style={{ marginBottom: 12 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-        <h4 className="vw-ai-sources-title" style={{ margin: 0 }}>📷 La etiqueta en los súper y la marca</h4>
+        <h4 className="vw-ai-sources-title" style={{ margin: 0 }}>La etiqueta en los súper y la marca</h4>
         <button type="button" className="vw-ai-fetch-btn" onClick={onFetch} disabled={loading}>
-          {loading ? 'Buscando…' : labelSources ? '↻ Actualizar' : 'Traer fotos y textos'}
+          {loading ? 'Buscando…' : labelSources ? 'Actualizar' : 'Traer fotos y textos'}
         </button>
       </div>
       {error && <p className="vw-ai-sources-hint" style={{ color: 'var(--color-error)' }}>{error}</p>}
@@ -119,7 +119,7 @@ function LabelSourcesView({ labelSources, brand, loading, error, onFetch }: {
           {trusted.map(card)}
           {nameOnly.length > 0 && (
             <details style={{ marginTop: 8 }}>
-              <summary style={{ cursor: 'pointer', fontSize: 13, color: '#b45309' }}>
+              <summary style={{ cursor: 'pointer', fontSize: 13, color: '#8a5300' }}>
                 {nameOnly.length === 1 ? '1 parecido' : `${nameOnly.length} parecidos`} solo por nombre (pueden ser otro producto, otra versión o tamaño)
               </summary>
               {nameOnly.map(card)}
@@ -160,9 +160,9 @@ function SourceCard({ title, url, images, ingredientsText, nutritionText, onZoom
     <div className="vw-ai-source-item" style={{ display: 'block', marginTop: 8 }}>
       <strong>{title}</strong>
       {url && <>{' — '}<a href={url} target="_blank" rel="noopener noreferrer">ver fuente</a></>}
-      {match === 'ean' && <span style={{ marginLeft: 6, fontSize: 11, padding: '1px 6px', borderRadius: 8, background: '#ecfdf5', color: '#047857' }}>mismo código de barras</span>}
-      {match === 'name' && <span style={{ marginLeft: 6, fontSize: 11, padding: '1px 6px', borderRadius: 8, background: '#fffbeb', color: '#b45309' }} title="El súper no devolvió este código: puede ser otro producto, otra versión o tamaño">solo por nombre: puede ser otro producto</span>}
-      {productName && <div style={{ fontSize: 12, color: '#6b7280' }}>{productName}</div>}
+      {match === 'ean' && <span style={{ marginLeft: 6, fontSize: 11, padding: '1px 6px', borderRadius: 8, background: '#ededed', color: '#22521D' }}>mismo código de barras</span>}
+      {match === 'name' && <span style={{ marginLeft: 6, fontSize: 11, padding: '1px 6px', borderRadius: 12, background: '#fff1d6', color: '#8a5300' }} title="El súper no devolvió este código: puede ser otro producto, otra versión o tamaño">solo por nombre: puede ser otro producto</span>}
+      {productName && <div style={{ fontSize: 12, color: '#5a5a5a' }}>{productName}</div>}
       {images.length > 0 && (
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 6 }}>
           {images.map((im) => (
@@ -171,7 +171,7 @@ function SourceCard({ title, url, images, ingredientsText, nutritionText, onZoom
               type="button"
               onClick={() => onZoom(im.url)}
               title={im.label}
-              style={{ padding: 0, border: '1px solid #e5e7eb', borderRadius: 6, background: '#fff', cursor: 'zoom-in' }}
+              style={{ padding: 0, border: '1px solid #e3e3e3', borderRadius: 12, background: '#fff', cursor: 'zoom-in' }}
             >
               <img src={im.url} alt={im.label} loading="lazy" style={{ width: 64, height: 64, objectFit: 'cover', borderRadius: 6, display: 'block' }} />
             </button>
@@ -188,7 +188,7 @@ function SourceText({ label, text }: { label: string; text: string }) {
   return (
     <details style={{ marginTop: 6 }}>
       <summary style={{ cursor: 'pointer', fontSize: 13 }}>{label} (texto)</summary>
-      <p style={{ whiteSpace: 'pre-wrap', fontSize: 12, margin: '4px 0 0', color: '#374151' }}>{text}</p>
+      <p style={{ whiteSpace: 'pre-wrap', fontSize: 12, margin: '4px 0 0', color: '#22521D' }}>{text}</p>
     </details>
   );
 }
@@ -197,7 +197,7 @@ function SourceText({ label, text }: { label: string; text: string }) {
 function EnrichmentSummary({ sources }: { sources: EnrichmentSourceSummary[] }) {
   return (
     <div>
-      <h4 className="vw-ai-sources-title">🤖 Qué usó la IA al cargarlo</h4>
+      <h4 className="vw-ai-sources-title">Qué usó la IA al cargarlo</h4>
       <p className="vw-ai-sources-hint">
         El enriquecimiento automático buscó este producto en los súper y OpenFoodFacts. Esto es lo que encontró en cada fuente:
       </p>

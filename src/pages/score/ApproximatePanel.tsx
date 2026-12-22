@@ -61,7 +61,7 @@ export function ApproximatePanel({ onCount }: { onCount?: (n: number) => void })
     },
     {
       key: 'photo', header: 'Foto de tabla', width: '150px', render: (p) => p.pendingPhotos > 0
-        ? <span className="vq-needs-photos vq-score-photo">📷 {p.pendingPhotos === 1 ? 'Foto nueva' : `${p.pendingPhotos} fotos nuevas`}</span>
+        ? <span className="vq-needs-photos vq-score-photo">{p.pendingPhotos === 1 ? 'Foto nueva' : `${p.pendingPhotos} fotos nuevas`}</span>
         : <span className="ap-muted">Todavía no</span>,
     },
   ];
@@ -82,7 +82,7 @@ export function ApproximatePanel({ onCount }: { onCount?: (n: number) => void })
         data={filtered}
         loading={loading}
         loadingMessage="Cargando productos..."
-        emptyMessage={search ? 'No hay productos que coincidan' : 'No hay productos con puntaje aproximado 🎉'}
+        emptyMessage={search ? 'No hay productos que coincidan' : 'No hay productos con puntaje aproximado'}
         keyExtractor={(p) => p.id}
         actionsHeader=""
         renderActions={(p) => (

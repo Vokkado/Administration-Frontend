@@ -2,12 +2,11 @@
  * Gestor de Tipos de Atributo
  * Se muestra como un panel expandible dentro de la página de Atributos
  */
+import { IoPencilOutline, IoTrashOutline } from 'react-icons/io5';
 import { useState } from 'react';
 import { Button, ConfirmDialog, Input } from '../../../components/ui';
 import type { AttributeType, AttributeTypeFormData } from '../types';
 import { getAttributeTypeLabel } from '../types';
-import editIcon from '../../../../assets/icons/brownPencil.png';
-import deleteIcon from '../../../../assets/icons/trashcan.png';
 import { AdminOnly } from '../../../components/routing/AdminOnly';
 
 interface AttributeTypeManagerProps {
@@ -61,10 +60,10 @@ export function AttributeTypeManager({
     try {
       if (editingType) {
         await onUpdateType(editingType.id, { type: formData.type.trim() });
-        setSuccessMessage('✅ Tipo actualizado exitosamente');
+        setSuccessMessage('Tipo actualizado exitosamente');
       } else {
         await onCreateType({ type: formData.type.trim(), isInspected: true });
-        setSuccessMessage('✅ Tipo creado exitosamente');
+        setSuccessMessage('Tipo creado exitosamente');
       }
       setShowForm(false);
       setEditingType(null);
@@ -83,7 +82,7 @@ export function AttributeTypeManager({
     if (!deletingId) return;
     try {
       await onDeleteType(deletingId);
-      setSuccessMessage('✅ Tipo eliminado exitosamente');
+      setSuccessMessage('Tipo eliminado exitosamente');
       setTimeout(() => setSuccessMessage(''), 3000);
     } catch (err: any) {
       setError(err.response?.data?.message || err.message || 'Error al eliminar tipo de atributo');
@@ -98,8 +97,8 @@ export function AttributeTypeManager({
     try {
       await onValidateType(id, !currentState);
       const message = !currentState
-        ? '✅ Tipo validado exitosamente'
-        : '✅ Tipo marcado como sin validar';
+        ? 'Tipo validado exitosamente'
+        : 'Tipo marcado como sin validar';
       setSuccessMessage(message);
       setTimeout(() => setSuccessMessage(''), 3000);
     } catch (err: any) {
@@ -135,7 +134,7 @@ export function AttributeTypeManager({
             <div className="type-success">{successMessage}</div>
           )}
           {error && !showForm && (
-            <div className="type-error-banner">⚠️ {error}</div>
+            <div className="type-error-banner">{error}</div>
           )}
 
           {/* Formulario inline crear/editar */}
@@ -181,7 +180,7 @@ export function AttributeTypeManager({
                       onClick={() => handleValidationToggle(at.id, at.isInspected)}
                       disabled={isValidating}
                     >
-                      {at.isInspected ? '✓' : '✗'}
+                      {at.isInspected ? 'Validado' : 'Sin validar'}
                     </button>
                   </div>
                   <div className="type-item-actions">
@@ -190,7 +189,7 @@ export function AttributeTypeManager({
                       onClick={() => openEditForm(at)}
                       title="Editar"
                     >
-                      <img src={editIcon} alt="Editar" className="icon-img" />
+                      <IoPencilOutline aria-hidden />
                     </button>
                     <AdminOnly>
                       <button
@@ -198,7 +197,7 @@ export function AttributeTypeManager({
                         onClick={() => confirmDelete(at.id)}
                         title="Eliminar"
                       >
-                        <img src={deleteIcon} alt="Eliminar" className="icon-img" />
+                        <IoTrashOutline aria-hidden />
                       </button>
                     </AdminOnly>
                   </div>

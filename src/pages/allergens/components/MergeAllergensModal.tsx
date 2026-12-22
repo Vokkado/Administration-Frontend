@@ -4,11 +4,12 @@
  * 1. Seleccionar alérgeno padre (que se mantiene)
  * 2. Seleccionar alérgenos hijos (que se unifican)
  */
+import { IoClose, IoChevronForward } from 'react-icons/io5';
 import { useState, useEffect } from 'react';
 import { Button, Input } from '../../../components/ui';
 import type { Allergen } from '../types';
 import { matchesSearch } from '../../../utils/search';
-import './MergeAllergensModal.css';
+import '../../../components/ui/MergeDialog.css';
 import { useBodyScrollLock } from '../../../components/ui/useBodyScrollLock';
 
 interface MergeAllergensModalProps {
@@ -117,14 +118,14 @@ export function MergeAllergensModal({
   if (!show) return null;
 
   return (
-    <div className="merge-modal-overlay">
-      <div className="merge-modal-content">
-        <div className="merge-modal-header">
+    <div className="modal-overlay">
+      <div className="modal-content merge-modal">
+        <div className="modal-header">
           <h3>Unificar Alérgenos</h3>
-          <button className="merge-modal-close" onClick={onClose}>×</button>
+          <button type="button" className="modal-close" onClick={onClose} aria-label="Cerrar"><IoClose aria-hidden /></button>
         </div>
 
-        <div className="merge-modal-body">
+        <div className="modal-body">
           {/* PASO 1: Seleccionar Padre */}
           {currentStep === 'parent' && (
             <div className="merge-step">
@@ -135,7 +136,7 @@ export function MergeAllergensModal({
 
               {error && (
                 <div className="merge-error">
-                  <span>⚠️ {error}</span>
+                  <span>{error}</span>
                 </div>
               )}
 
@@ -165,10 +166,10 @@ export function MergeAllergensModal({
                       <div className="merge-item-content">
                         <div className="merge-item-name">{allergen.name}</div>
                         <div className="merge-item-type">
-                          {allergen.inspected ? '✅ Validado' : '⏳ Sin validar'}
+                          {allergen.inspected ? 'Validado' : 'Sin validar'}
                         </div>
                       </div>
-                      <div className="merge-item-action">→</div>
+                      <IoChevronForward className="merge-item-action" aria-hidden />
                     </div>
                   ))
                 )}
@@ -195,7 +196,7 @@ export function MergeAllergensModal({
 
               {error && (
                 <div className="merge-error">
-                  <span>⚠️ {error}</span>
+                  <span>{error}</span>
                 </div>
               )}
 
@@ -236,7 +237,7 @@ export function MergeAllergensModal({
                       <div className="merge-child-content">
                         <div className="merge-child-name">{allergen.name}</div>
                         <div className="merge-child-meta">
-                          {allergen.inspected ? '✅ Validado' : '⏳ Sin validar'}
+                          {allergen.inspected ? 'Validado' : 'Sin validar'}
                         </div>
                       </div>
                     </div>
@@ -266,8 +267,6 @@ export function MergeAllergensModal({
                   </div>
                 </div>
 
-                <div className="confirmation-arrow">⬇️</div>
-
                 <div className="confirmation-section">
                   <h5>Alérgenos a unificar ({selectedChildren.size}):</h5>
                   <div className="confirmation-children">
@@ -283,7 +282,6 @@ export function MergeAllergensModal({
                 </div>
 
                 <div className="confirmation-warning">
-                  <span className="warning-icon">⚠️</span>
                   <p>
                     <strong>Advertencia:</strong> Todas las relaciones de productos y restricciones
                     serán transferidas al alérgeno padre. Los alérgenos seleccionados serán
@@ -295,7 +293,7 @@ export function MergeAllergensModal({
           )}
         </div>
 
-        <div className="merge-modal-footer">
+        <div className="modal-footer">
           <Button
             type="button"
             variant="outline"

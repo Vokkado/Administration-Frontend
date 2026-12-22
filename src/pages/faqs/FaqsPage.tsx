@@ -115,8 +115,8 @@ export function FaqsPage() {
     <AdminLayout className="page-faqs">
         <PageHeader
           title="Preguntas frecuentes"
-          description="Administra las FAQs visibles en la app"
-          count={filteredFaqs.length}
+          description="Las que se ven en la app."
+          count={loading && !filteredFaqs.length ? undefined : filteredFaqs.length}
           countLabel="FAQs"
           countLabelSingular="FAQ"
           actions={

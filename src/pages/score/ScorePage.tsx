@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { PageHeader } from '../../components/ui';
+import { PageHeader, PageTabs } from '../../components/ui';
 import { AdminLayout } from '../../components/layout/AdminLayout';
 import { ScoreFamiliesPanel } from './ScoreFamiliesPanel';
 import { ApproximatePanel } from './ApproximatePanel';
@@ -31,14 +31,8 @@ export function ScorePage() {
   }, []);
 
   const tabs = (
-    <div className="score-tabs" role="tablist">
-      {TABS.map((t) => (
-        <button key={t.id} type="button" role="tab" aria-selected={tab === t.id}
-          className={`score-tab ${tab === t.id ? 'active' : ''}`} onClick={() => setTab(t.id)}>
-          {t.label}{t.id === 'aproximados' && approxCount !== null ? ` (${approxCount})` : ''}
-        </button>
-      ))}
-    </div>
+    <PageTabs tabs={TABS.map((t) => ({ key: t.id, label: t.id === 'aproximados' && approxCount !== null ? `${t.label} (${approxCount})` : t.label }))}
+      active={tab} onChange={setTab} label="Secciones" />
   );
 
   return (
@@ -46,8 +40,8 @@ export function ScorePage() {
       <PageHeader
         title="Puntaje"
         description="Cómo se arma el puntaje de cada producto y qué productos tienen un puntaje aproximado porque les falta información."
+        tabs={tabs}
       />
-      {tabs}
       {tab === 'familias' ? <ScoreFamiliesPanel /> : <ApproximatePanel onCount={setApproxCount} />}
     </AdminLayout>
   );

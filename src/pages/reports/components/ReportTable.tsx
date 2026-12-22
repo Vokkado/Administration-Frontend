@@ -27,15 +27,15 @@ const formatDateTime = (dateString: string) => {
 const getStatusBadgeClass = (status: string) => {
   switch (status) {
     case 'NEW':
-      return 'pending';
+      return 'badge-pending';
     case 'PENDING':
-      return 'pending';
+      return 'badge-pending';
     case 'IN_REVIEW':
-      return 'in-review';
+      return 'badge-pending';
     case 'APPROVED':
-      return 'approved';
+      return '';
     case 'REJECTED':
-      return 'rejected';
+      return 'tone-red';
     default:
       return '';
   }
@@ -45,7 +45,7 @@ const columns: DataTableColumn<AdminReportListItem>[] = [
   {
     key: 'createdAt',
     header: 'Fecha',
-    render: (r) => formatDateTime(r.createdAt),
+    render: (r) => <span className="td-nowrap">{formatDateTime(r.createdAt)}</span>,
   },
   {
     key: 'type',
@@ -56,7 +56,7 @@ const columns: DataTableColumn<AdminReportListItem>[] = [
     key: 'status',
     header: 'Estado',
     render: (r) => (
-      <span className={`report-status-badge ${getStatusBadgeClass(r.status)}`}>
+      <span className={`badge td-nowrap ${getStatusBadgeClass(r.status)}`}>
         {REPORT_STATUS_LABELS[r.status]}
       </span>
     ),
@@ -75,10 +75,7 @@ const columns: DataTableColumn<AdminReportListItem>[] = [
     key: 'description',
     header: 'Resumen',
     hideOnMobile: true,
-    render: (r) =>
-      r.type === 'OUTDATED_PRODUCT' || r.type === 'WRONG_ANALYSIS'
-        ? `Producto: ${r.productName || r.productId || '—'} — ${r.description}`
-        : r.description,
+    render: (r) => <span className="td-long">{r.type === 'OUTDATED_PRODUCT' || r.type === 'WRONG_ANALYSIS' ? `Producto: ${r.productName || r.productId || '—'} — ${r.description}` : r.description}</span>,
   },
 ];
 

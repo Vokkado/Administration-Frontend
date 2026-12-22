@@ -1,8 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { IoChevronBack, IoRefresh } from 'react-icons/io5';
-import { sectionHref } from '../../config/panelSections';
-import { usePanelNavigation } from '../../hooks/usePanelNavigation';
+import { usePanelBack } from '../../hooks/usePanelNavigation';
 import { AdminLayout } from '../layout/AdminLayout';
 import { Segmented } from './Basics';
 import { useRefresh } from './useMetric';
@@ -10,7 +9,7 @@ import './panel.css';
 
 /** Marco de toda pantalla con el diseño nuevo: menú de arriba, fondo y estilos. */
 export function PanelPage({ children }: { children: ReactNode }) {
-  return <AdminLayout className="vk-page">{children}</AdminLayout>;
+  return <AdminLayout>{children}</AdminLayout>;
 }
 
 function RefreshButton() {
@@ -22,10 +21,10 @@ function RefreshButton() {
 
 /** Volver, el título, los controles de la pantalla y la flecha de actualizar. */
 export function PanelTop({ title, children }: { title: string; children?: ReactNode }) {
-  const { location } = usePanelNavigation();
+  const back = usePanelBack();
   return (
     <>
-      <Link className="vk-back" to={location ? sectionHref(location.section.key) : '/dashboard'}><IoChevronBack aria-hidden />Volver</Link>
+      <Link className="vk-back" to={back}><IoChevronBack aria-hidden />Volver</Link>
       <div className="vk-top">
         <h1>{title}</h1>
         {children && <div className="vk-filters">{children}</div>}

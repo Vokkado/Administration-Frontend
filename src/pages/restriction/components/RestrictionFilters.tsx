@@ -18,8 +18,8 @@ interface RestrictionFiltersProps {
 
 const STATUS_OPTIONS: FilterOption[] = [
   { value: 'ALL', label: 'Todas' },
-  { value: 'ACTIVE', label: 'Activas', className: 'filter-btn-active' },
-  { value: 'INACTIVE', label: 'Inactivas', className: 'filter-btn-inactive' },
+  { value: 'ACTIVE', label: 'Activas' },
+  { value: 'INACTIVE', label: 'Inactivas' },
 ];
 
 const TYPE_OPTIONS: FilterOption[] = [
@@ -44,8 +44,7 @@ export function RestrictionFilters({
   onAbsoluteChange
 }: RestrictionFiltersProps) {
   return (
-    <div className="restriction-filters">
-      <div className="filters-row">
+    <div className="filter-bar">
         <SearchInput
           value={searchTerm}
           onChange={onSearchChange}
@@ -57,15 +56,14 @@ export function RestrictionFilters({
           value={filterStatus}
           onChange={onStatusChange}
         />
-      </div>
       <FilterButtonGroup
-        label="Tipo:"
+        label="Tipo"
         options={TYPE_OPTIONS}
         value={filterType}
         onChange={onFilterChange}
       />
       <FilterButtonGroup
-        label="Absoluta:"
+        label="Absoluta"
         options={ABSOLUTE_OPTIONS}
         value={filterAbsolute}
         onChange={onAbsoluteChange}

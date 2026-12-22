@@ -1,44 +1,11 @@
 :where(.page-tags) {
-  /* ===== Pestañas (mismo estilo que Metas e Ingredientes) ===== */
-  .tags-page-tabs {
-    display: flex;
-    gap: 8px;
-    margin-top: 16px;
-    margin-bottom: 16px;
-    overflow-x: auto;
-  }
-
-  .tags-page-tab {
-    padding: 12px 24px;
-    background: transparent;
-    border: none;
-    border-bottom: 3px solid transparent;
-    color: var(--color-secondary);
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    font-family: inherit;
-    white-space: nowrap;
-  }
-
-  .tags-page-tab:hover {
-    color: var(--color-primary);
-  }
-
-  .tags-page-tab.active {
-    color: var(--color-primary);
-    border-bottom-color: var(--color-primary);
-  }
 
   /* ===== Tablas ===== */
   .tags-table-container {
     background: var(--color-white);
     border-radius: 16px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
     overflow-x: auto;
     margin-bottom: 24px;
-    animation: slideUp 0.5s ease-out 0.2s both;
   }
 
   .td-name {
@@ -66,22 +33,6 @@
     .mobile-only {
       display: block;
     }
-  }
-
-  .badge {
-    display: inline-block;
-    padding: 6px 12px;
-    border-radius: 12px;
-    font-size: 12px;
-    font-weight: 600;
-    text-align: center;
-    border: 1px solid;
-  }
-
-  .badge-type {
-    background: var(--color-info-light);
-    color: #1565C0;
-    border-color: #42A5F5;
   }
 
   .badge-open {
@@ -118,41 +69,12 @@
     display: block;
     margin-top: 4px;
     font-size: 12px;
-    color: var(--color-warning-dark, #b45309);
-  }
-
-  .action-btn {
-    background: transparent;
-    border: none;
-    cursor: pointer;
-    padding: 8px;
-    border-radius: 8px;
-    transition: all 0.2s ease;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--color-secondary);
-  }
-
-  .action-btn:hover:not(:disabled) {
-    background: var(--color-friendly-white);
-    transform: scale(1.1);
-  }
-
-  .action-btn:disabled {
-    opacity: 0.4;
-    cursor: default;
+    color: var(--color-warning-dark, var(--vk-amber));
   }
 
   .tags-actions {
     display: flex;
     gap: 2px;
-  }
-
-  .icon-img {
-    width: 18px;
-    height: 18px;
-    object-fit: contain;
   }
 
   /* ===== Barra de filtros (pestañas Tags y Productos) ===== */
@@ -179,14 +101,10 @@
     cursor: pointer;
   }
 
-  .tags-toolbar-spacer {
-    flex: 1;
-  }
-
   .select {
     padding: 10px 14px;
-    border: 2px solid var(--color-border-light);
-    border-radius: 10px;
+    border: 1px solid var(--color-border-light);
+    border-radius: 12px;
     font-size: 14px;
     font-family: inherit;
     background: var(--color-white);
@@ -213,7 +131,7 @@
     max-width: 100%;
     padding: 4px 10px;
     border-radius: 14px;
-    border: 1px solid var(--color-primary);
+    border: 1px solid transparent;
     background: var(--color-success-light);
     color: var(--color-primary-dark);
     font-size: 13px;
@@ -229,14 +147,14 @@
 
   .tag-chip-group {
     font-weight: 500;
-    color: var(--color-secondary);
+    color: var(--vk-soft);
   }
 
   /* Creado por la IA y sin revisar todavía. */
   .tag-chip.pending {
     border-style: dashed;
-    border-color: var(--color-warning, #f59e0b);
-    background: #fff8e6;
+    border-color: var(--color-warning, #ecd3a4);
+    background: var(--vk-amber-bg);
   }
 
   /* Opción sin elegir (se toca para agregarla). */
@@ -321,8 +239,8 @@
     width: 100%;
     box-sizing: border-box;
     padding: 9px 12px;
-    border: 2px solid var(--color-border-light);
-    border-radius: 10px;
+    border: 1px solid var(--color-border-light);
+    border-radius: 12px;
     font-family: inherit;
     font-size: 14px;
     background: var(--color-white);
@@ -345,16 +263,14 @@
     list-style: none;
     max-height: 280px;
     overflow-y: auto;
-    border-radius: 10px;
+    border-radius: 12px;
     background: var(--color-white);
     border: 1px solid var(--color-border-light);
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
   }
 
   /* Dentro de un modal la lista va en el flujo: flotante, la tapa el pie del modal. */
   .tag-search.inline .tag-search-results {
     position: static;
-    box-shadow: none;
     margin-top: 4px;
   }
 
@@ -366,7 +282,7 @@
     width: 100%;
     padding: 8px 10px;
     border: none;
-    border-radius: 8px;
+    border-radius: 12px;
     background: transparent;
     font-family: inherit;
     font-size: 14px;
@@ -400,43 +316,18 @@
     margin-bottom: 16px;
   }
 
-  .form-group > label {
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--color-primary-dark);
-  }
-
-  .form-group input[type='text'] {
-    padding: 10px 14px;
-    border: 2px solid var(--color-border-light);
-    border-radius: 10px;
-    font-size: 14px;
-    font-family: inherit;
-  }
-
-  .form-group input[type='text']:focus {
-    outline: none;
-    border-color: var(--color-primary);
-  }
-
-  .form-hint {
-    margin: 0;
-    font-size: 13px;
-    color: var(--color-secondary);
-  }
-
   .tags-note {
     margin: 0 0 16px;
     padding: 10px 14px;
-    border-radius: 10px;
+    border-radius: 12px;
     font-size: 13px;
     background: var(--color-friendly-white);
     color: var(--color-secondary);
   }
 
   .tags-note.ai {
-    background: #fff8e6;
-    color: #8a5a00;
+    background: var(--vk-amber-bg);
+    color: var(--vk-amber);
   }
 
   .tags-radio-row {
@@ -457,7 +348,7 @@
     max-height: 280px;
     overflow-y: auto;
     border: 1px solid var(--color-border-light);
-    border-radius: 10px;
+    border-radius: 12px;
     padding: 8px 12px;
   }
 
@@ -513,10 +404,10 @@
   }
 
   .product-tag-group.ai-touched {
-    background: #fffcf2;
+    background: var(--vk-amber-bg);
     margin: 0 -12px;
     padding: 10px 12px 14px;
-    border-radius: 10px;
+    border-radius: 12px;
   }
 
   @media (max-width: 767px) {

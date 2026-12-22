@@ -4,7 +4,7 @@
     border-radius: 12px;
     /* Scroll horizontal cuando la tabla no entra (como el resto de las tablas del admin); también recorta las esquinas. */
     overflow-x: auto;
-    border: 1px solid #eadfd0;
+    border: 1px solid var(--vk-line);
   }
 
   .plan-cell {
@@ -19,7 +19,7 @@
 
   .plan-code {
     font-size: 12px;
-    color: #8a7a66;
+    color: var(--color-primary-dark);
   }
 
   .plan-badges {
@@ -28,24 +28,21 @@
     gap: 6px;
   }
 
-  .action-btn {
-    border: none;
-    background: transparent;
-    padding: 6px;
+  .history-btn {
+    width: auto;
+    min-height: 36px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--vk-idle);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
     cursor: pointer;
   }
 
-  .history-btn {
-    font: inherit;
-    font-size: 13px;
-    color: #8a5a1f;
-    text-decoration: underline;
-    text-underline-offset: 2px;
-  }
-
-  .icon-img {
-    width: 18px;
-    height: 18px;
+  .history-btn:hover {
+    background: var(--vk-line);
   }
 
   /* Modal */
@@ -99,9 +96,9 @@
   .plan-note {
     margin: 0;
     padding: 10px 12px;
-    border-radius: 10px;
-    background: #fbf3e6;
-    color: #6b5435;
+    border-radius: 12px;
+    background: var(--vk-amber-bg);
+    color: var(--color-primary-dark);
     font-size: 13px;
     line-height: 1.45;
   }
@@ -138,12 +135,6 @@
     cursor: pointer;
   }
 
-  .form-group label {
-    display: block;
-    font-weight: 600;
-    margin-bottom: 6px;
-  }
-
   /* El espaciado lo da el gap del cuerpo del modal: el margen global de .form-group lo duplicaba. */
   .plan-modal-body .form-group {
     margin-bottom: 0;
@@ -152,8 +143,8 @@
   /* Mismo borde, radio, padding y foco que los campos de <Input>. */
   .plan-modal-body .textarea {
     width: 100%;
-    border-radius: 8px;
-    border: 2px solid var(--color-border);
+    border-radius: 12px;
+    border: 1px solid var(--color-border);
     padding: 12px 16px;
     font-size: 16px;
     font-family: inherit;
@@ -165,7 +156,6 @@
   .plan-modal-body .textarea:focus {
     outline: none;
     border-color: var(--color-primary);
-    box-shadow: 0 0 0 3px rgba(91, 136, 6, 0.1);
   }
 
   .plan-checks {
@@ -193,7 +183,7 @@
     grid-column: 2;
     font-weight: 400;
     font-size: 12px;
-    color: #8a7a66;
+    color: var(--color-primary-dark);
   }
 
   .modal-actions {
@@ -204,7 +194,7 @@
 
   .plan-modal-actions {
     padding: 12px 24px 16px;
-    border-top: 1px solid #f0e8dc;
+    border-top: 1px solid var(--vk-line);
     background: #fff;
   }
 
@@ -220,7 +210,7 @@
 
   .plan-history-empty {
     margin: 0;
-    color: #8a7a66;
+    color: var(--color-primary-dark);
   }
 
   .plan-history-item header {
@@ -232,7 +222,7 @@
   }
 
   .plan-history-item header span {
-    color: #8a7a66;
+    color: var(--color-primary-dark);
   }
 
   .plan-history-item ul {
@@ -276,7 +266,7 @@
     display: flex;
     gap: 8px;
     margin-bottom: 20px;
-    border-bottom: 2px solid var(--color-border-light);
+    border-bottom: 1px solid var(--color-border-light);
     overflow-x: auto;
     padding-bottom: 8px;
   }
@@ -285,7 +275,7 @@
     padding: 12px 24px;
     background: transparent;
     border: none;
-    border-bottom: 3px solid transparent;
+    border-bottom: 1px solid transparent;
     color: var(--color-text-secondary);
     font-size: 14px;
     font-weight: 600;
@@ -304,49 +294,16 @@
     border-bottom-color: var(--color-primary);
   }
 
-  /* Pestaña Nutricionistas */
-  .access-filters {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: 12px 20px;
-    margin-bottom: 16px;
-  }
-
   /* Los grupos traen un margen abajo (para apilarlos): acá van en fila, alineados por la base. */
-  .access-filters .filter-button-group {
-    margin-bottom: 0;
-  }
 
   .access-plan-filter {
     min-width: 160px;
   }
 
   /* Como un botón de filtro: mismo alto, borde, radio y letra. */
-  .access-filter-select {
-    width: 100%;
-    /* El alto de un .filter-btn (texto + 10px de padding arriba y abajo + borde): el select nativo suma espacio propio. */
-    height: calc(1.2em + 24px);
-    padding: 0 36px 0 16px;
-    border: 2px solid var(--color-border-light);
-    border-radius: 10px;
-    background: var(--color-white);
-    color: #555;
-    font-family: inherit;
-    font-size: 14px;
-    font-weight: 600;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
-    cursor: pointer;
-  }
-
-  .access-filter-select:hover,
-  .access-filter-select:focus-visible {
-    border-color: var(--color-primary);
-    outline: none;
-  }
 
   .access-over {
-    color: var(--color-danger, #b3261e);
+    color: var(--color-danger, var(--vk-red));
     font-weight: 600;
   }
 
@@ -361,17 +318,9 @@
     margin: 0;
   }
 
-  .access-impact .history-btn {
-    align-self: flex-start;
-    border: none;
-    background: transparent;
-    padding: 0;
-    cursor: pointer;
-  }
-
   .plan-note-warning {
-    background: #fdf0d8;
-    color: #6b4a12;
+    background: var(--vk-amber-bg);
+    color: var(--vk-amber);
   }
 
   /* Modal de acceso */
@@ -388,7 +337,7 @@
   }
 
   .access-summary dt {
-    color: #8a7a66;
+    color: var(--color-primary-dark);
   }
 
   .access-summary dd {
@@ -397,8 +346,7 @@
 
   .access-note {
     display: block;
-    color: #8a7a66;
-    font-style: italic;
+    color: var(--color-primary-dark);
   }
 
   .access-actions {
@@ -456,9 +404,9 @@
     font-size: 13px;
     padding: 6px 10px;
     border-radius: 999px;
-    border: 1px solid #eadfd0;
+    border: 1px solid var(--vk-line);
     background: #fff;
-    color: #6b5435;
+    color: var(--color-primary-dark);
     cursor: pointer;
   }
 
@@ -470,7 +418,7 @@
   .access-field-error {
     margin: 0 0 0 24px;
     font-size: 13px;
-    color: var(--color-danger, #b3261e);
+    color: var(--color-danger, var(--vk-red));
   }
 
   @media (max-width: 640px) {
@@ -501,7 +449,7 @@
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background: #d97706;
+    background: #c98a1b;
   }
 
   /* Mismo alto en todas las pestañas: el modal no salta al cambiar. */
@@ -554,12 +502,6 @@
     gap: 8px;
   }
 
-  .coupon-section-head .history-btn {
-    border: none;
-    background: transparent;
-    cursor: pointer;
-  }
-
   .coupon-codes {
     list-style: none;
     margin: 0 0 8px;
@@ -585,7 +527,7 @@
     min-width: 0;
     padding: 6px 6px 6px 10px;
     border: 1px solid var(--color-border-light);
-    border-radius: 8px;
+    border-radius: 12px;
     background: var(--color-surface);
   }
 
@@ -601,7 +543,6 @@
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     font-size: 13px;
     font-weight: 600;
-    letter-spacing: 0.02em;
     color: var(--color-text);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -635,7 +576,7 @@
     height: 30px;
     padding: 0;
     border: 1px solid transparent;
-    border-radius: 6px;
+    border-radius: 12px;
     background: transparent;
     color: var(--color-primary);
     cursor: pointer;

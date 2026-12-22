@@ -6,7 +6,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { AdminLayout } from '../../components/layout/AdminLayout';
-import { Button, ConfirmDialog, NotificationBanner, LoadingSpinner } from '../../components/ui';
+import { Button, ConfirmDialog, NotificationBanner, LoadingSpinner, PageHeader, PageTabs } from '../../components/ui';
 import { useCRUDActions } from '../../hooks/useCRUDActions';
 import { LegalService, type LegalDocType, type LegalVersionHistoryItem } from '../../services/legal.service';
 import './LegalPage.css';
@@ -68,7 +68,7 @@ export function LegalPage() {
     try {
       await LegalService.publish(docType, contentToPublish);
       setShowPublishConfirm(false);
-      crud.showSuccess('✅ Nueva versión publicada. Los usuarios verán el cartel de aceptación la próxima vez que abran la app.');
+      crud.showSuccess('Nueva versión publicada. Los usuarios verán el cartel de aceptación la próxima vez que abran la app.');
       await load(docType);
     } catch (err: any) {
       setError(err.response?.data?.message || 'Error al publicar la versión');
@@ -78,20 +78,11 @@ export function LegalPage() {
   };
 
   return (
-    <AdminLayout className="page-legal" breadcrumb>
-      <div className="legal-page-tabs">
-        {TABS.map((tab) => (
-          <button
-            key={tab.key}
-            type="button"
-            className={`legal-page-tab ${activeTab === tab.key ? 'active' : ''}`}
-            onClick={() => setActiveTab(tab.key)}
-            disabled={publishing}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
+    <AdminLayout className="page-legal">
+      <PageHeader
+        title="Términos y Privacidad"
+        tabs={<PageTabs tabs={TABS} active={activeTab} onChange={(key) => { if (!publishing) setActiveTab(key); }} label="Documento" />}
+      />
 
       <NotificationBanner type="success" message={crud.successMessage} />
       <NotificationBanner type="error" message={error} />

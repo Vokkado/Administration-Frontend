@@ -17,8 +17,8 @@ interface CompanyFiltersProps {
 
 const VALIDATION_OPTIONS: FilterOption[] = [
   { value: 'ALL', label: 'Todos' },
-  { value: 'VALIDATED', label: 'Validados', className: 'filter-btn-validated' },
-  { value: 'NOT_VALIDATED', label: 'Sin validar', className: 'filter-btn-not-validated' },
+  { value: 'VALIDATED', label: 'Validados' },
+  { value: 'NOT_VALIDATED', label: 'Sin validar' },
 ];
 
 export function CompanyFilters({
@@ -39,7 +39,7 @@ export function CompanyFilters({
   ];
 
   return (
-    <div className="company-filters">
+    <div className="filter-bar">
       <SearchInput
         value={searchTerm}
         onChange={onSearchChange}
@@ -47,7 +47,7 @@ export function CompanyFilters({
       />
 
       <FilterButtonGroup
-        label="Estado de Validación:"
+        label="Validación"
         options={VALIDATION_OPTIONS}
         value={filterInspected}
         onChange={onFilterInspectedChange}
@@ -55,7 +55,7 @@ export function CompanyFilters({
 
       {availableCountries.length > 0 && (
         <FilterButtonGroup
-          label="País:"
+          label="País"
           options={countryOptions}
           value={filterCountry}
           onChange={onFilterCountryChange}

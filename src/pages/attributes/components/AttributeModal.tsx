@@ -390,14 +390,14 @@ export function AttributeModal({
                     className={`status-filter-btn status-active ${statusFilter === 'ACTIVE' ? 'active' : ''}`}
                     onClick={() => setStatusFilter('ACTIVE')}
                   >
-                    ✓ Activas
+                    Activas
                   </button>
                   <button
                     type="button"
                     className={`status-filter-btn status-inactive ${statusFilter === 'INACTIVE' ? 'active' : ''}`}
                     onClick={() => setStatusFilter('INACTIVE')}
                   >
-                    ✗ Inactivas
+                    Inactivas
                   </button>
                 </div>
 
@@ -501,7 +501,7 @@ export function AttributeModal({
               loading={isValidating}
               onClick={() => onValidate(editingAttribute.id, editingAttribute.isInspected)}
             >
-              {editingAttribute.isInspected ? '✖ Desvalidar' : '✔ Validar'}
+              {editingAttribute.isInspected ? 'Desvalidar' : 'Validar'}
             </Button>
           )}
           <Button type="submit" variant="primary" form="attribute-form" disabled={isValidating}>

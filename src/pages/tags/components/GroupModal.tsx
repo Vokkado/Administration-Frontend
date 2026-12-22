@@ -2,6 +2,7 @@
  * Crear o editar un grupo de tags: nombre y a qué productos aplica (todos, o ciertas categorías).
  * Una categoría padre incluye a sus hijas. El alcance no se cambia después de crearlo.
  */
+import { IoClose } from 'react-icons/io5';
 import { useMemo, useState } from 'react';
 import { Button, Modal } from '../../../components/ui';
 import { TagsService } from '../../../services/tags.service';
@@ -64,10 +65,10 @@ function GroupForm({ group, categories, onClose, onSaved }: GroupModalProps) {
           ...(trimmed !== group.name ? { name: trimmed } : {}),
           ...(scope === 'category' && !sameCategories ? { categoryIds } : {}),
         });
-        onSaved(`✅ Grupo "${trimmed}" actualizado`);
+        onSaved(`Grupo "${trimmed}" actualizado`);
       } else {
         await TagsService.createGroup({ name: trimmed, scope, categoryIds });
-        onSaved(`✅ Grupo "${trimmed}" creado. Agregale sus tags desde la pestaña Tags.`);
+        onSaved(`Grupo "${trimmed}" creado. Agregale sus tags desde la pestaña Tags.`);
       }
     } catch (err) {
       setError(getApiMessage(err, 'No se pudo guardar el grupo'));
@@ -112,7 +113,7 @@ function GroupForm({ group, categories, onClose, onSaved }: GroupModalProps) {
                     <span key={c.id} className="tag-chip">
                       {c.name}
                       <button type="button" className="tag-chip-remove" onClick={() => toggle(c.id)} title="Quitar" aria-label={`Quitar ${c.name}`}>
-                        ✕
+                        <IoClose aria-hidden />
                       </button>
                     </span>
                   ))}

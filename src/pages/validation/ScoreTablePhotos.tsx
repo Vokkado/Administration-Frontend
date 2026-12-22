@@ -57,7 +57,7 @@ export function ScoreTablePhotos({ photos, onChanged }: { photos: ScorePhotoLite
   return (
     <div className={`vw-photo-panel vw-score-photos ${pending.length ? 'vw-score-photos--pending' : ''}`}>
       <div className="vw-score-photos-head">
-        <strong>📷 {title}</strong>
+        <strong>{title}</strong>
         <span>{hint}</span>
       </div>
       <div className="vw-score-photos-grid">

@@ -3,7 +3,7 @@
  */
 import { useState } from 'react';
 import { AdminLayout } from '../../components/layout/AdminLayout';
-import { Button, ConfirmDialog, Pagination, PageHeader, NotificationBanner, LoadingSpinner } from '../../components/ui';
+import { Button, ConfirmDialog, Pagination, PageHeader, NotificationBanner, LoadingSpinner, FilterButtonGroup, SearchInput } from '../../components/ui';
 import { CategoryModal } from './components/CategoryModal';
 import { CategoryTable } from './components/CategoryTable';
 import { CategoryTreeView } from './components/CategoryTreeView';
@@ -12,6 +12,16 @@ import type { Category, CategoryFormData } from './types';
 import './CategoriesPage.css';
 
 
+
+const TYPE_OPTIONS = [
+  { value: 'all', label: 'Todas' },
+  { value: 'allowsProducts', label: 'Con productos' },
+  { value: 'notAllowsProducts', label: 'Solo agrupan' },
+];
+const VIEW_OPTIONS = [
+  { value: 'table', label: 'Tabla' },
+  { value: 'tree', label: 'Árbol' },
+];
 
 export function CategoriesPage() {
   const {
@@ -139,8 +149,7 @@ export function CategoriesPage() {
     <AdminLayout className="page-categories">
         <PageHeader
           title="Categorías"
-          description="Gestión de categorías del sistema"
-          count={total}
+          count={loading && !total ? undefined : total}
           countLabel="categorías"
           countLabelSingular="categoría"
           actions={
@@ -152,63 +161,10 @@ export function CategoriesPage() {
 
         <NotificationBanner type="error" message={hookError} />
 
-        <div className="page-controls">
-          <div className="search-box">
-            <input
-              type="text"
-              placeholder="🔍 Buscar categorías..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="search-input"
-            />
-          </div>
-
-          <div className="view-toggle">
-            <Button
-              variant={viewMode === 'table' ? 'primary' : 'outline'}
-              size="small"
-              onClick={() => setViewMode('table')}
-            >
-              📋 Tabla
-            </Button>
-            <Button
-              variant={viewMode === 'tree' ? 'primary' : 'outline'}
-              size="small"
-              onClick={() => setViewMode('tree')}
-            >
-              🌳 Árbol
-            </Button>
-          </div>
-        </div>
-
-        {/* Filters */}
-        <div className="page-filters">
-          <div className="filter-section">
-            <label className="filter-label">Filtrar por tipo</label>
-            <div className="filter-buttons">
-              <button
-                className={`filter-btn ${filterType === 'all' ? 'active' : ''}`}
-                onClick={() => setFilterType('all')}
-              >
-                Todas
-              </button>
-              <button
-                className={`filter-btn ${filterType === 'allowsProducts' ? 'active' : ''}`}
-                onClick={() => setFilterType('allowsProducts')}
-              >
-                Permiten productos
-              </button>
-              <button
-                className={`filter-btn ${filterType === 'notAllowsProducts' ? 'active' : ''}`}
-                onClick={() => setFilterType('notAllowsProducts')}
-              >
-                Solo agrupan
-              </button>
-            </div>
-            <p className="filter-hint">
-              💡 Las categorías "Solo agrupan" sirven para organizar otras categorías pero no pueden tener productos directamente
-            </p>
-          </div>
+        <div className="filter-bar">
+          <SearchInput value={searchTerm} onChange={setSearchTerm} placeholder="Buscar categorías…" />
+          <FilterButtonGroup label="Tipo" options={TYPE_OPTIONS} value={filterType} onChange={(v) => setFilterType(v as typeof filterType)} />
+          <FilterButtonGroup label="Ver como" options={VIEW_OPTIONS} value={viewMode} onChange={(v) => setViewMode(v as typeof viewMode)} />
         </div>
 
         {loading ? (

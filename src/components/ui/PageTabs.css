@@ -1,36 +1,9 @@
-/* Pestañas de página: mismo estilo que las de Ingredientes (.ingredient-page-tabs). */
-.page-tabs {
-  display: flex;
-  gap: 8px;
-  margin-top: 16px;
-  margin-bottom: 16px;
-  overflow-x: auto;
-}
-
-.page-tab {
-  padding: 12px 24px;
-  background: transparent;
-  border: none;
-  border-bottom: 3px solid transparent;
-  color: var(--color-secondary);
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  font-family: inherit;
-  white-space: nowrap;
-}
-
-.page-tab:hover {
-  color: var(--color-primary);
-}
-
-.page-tab.active {
-  color: var(--color-primary);
-  border-bottom-color: var(--color-primary);
-}
-
-.page-tab:focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: -2px;
+.page-tabs { display: flex; gap: 4px; margin: 16px 0 0; border-bottom: 1px solid var(--vk-line); overflow-x: auto; scrollbar-width: none; }
+.page-tab { display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 16px; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--vk-soft); font: inherit; font-size: 15px; font-weight: 500; white-space: nowrap; cursor: pointer; }
+.page-tab:hover { color: var(--color-primary-dark); }
+.page-tab.active { border-color: var(--color-primary-dark); color: var(--color-primary-dark); font-weight: 600; }
+.page-tab:focus-visible { outline: 2px solid var(--color-primary-dark); outline-offset: -3px; }
+@media (max-width: 640px) {
+  .page-tabs { margin: 12px -16px 0; padding: 0 8px; }
+  .page-tab { padding: 0 12px; }
 }

@@ -124,10 +124,10 @@ export function AttributesPage() {
 
       if (editingAttribute) {
         await updateAttribute(editingAttribute.id, payload);
-        crud.showSuccess('✅ Atributo actualizado exitosamente');
+        crud.showSuccess('Atributo actualizado exitosamente');
       } else {
         await createAttribute(payload);
-        crud.showSuccess('✅ Atributo creado exitosamente');
+        crud.showSuccess('Atributo creado exitosamente');
       }
 
       closeModal();
@@ -147,7 +147,7 @@ export function AttributesPage() {
     try {
       await deleteAttribute(crud.deletingId);
       crud.completeDelete();
-      crud.showSuccess('✅ Atributo eliminado exitosamente');
+      crud.showSuccess('Atributo eliminado exitosamente');
     } catch (err: any) {
       if (import.meta.env.DEV) console.error('Error al eliminar atributo:', err);
       setError(err.response?.data?.message || 'Error al eliminar atributo');
@@ -162,8 +162,8 @@ export function AttributesPage() {
       await validateAttribute(id, newState);
       setEditingAttribute(prev => (prev ? { ...prev, isInspected: newState } : null));
       const message = newState
-        ? '✅ Atributo validado exitosamente'
-        : '✅ Atributo marcado como sin validar';
+        ? 'Atributo validado exitosamente'
+        : 'Atributo marcado como sin validar';
       crud.showSuccess(message);
     } catch (err: any) {
       if (import.meta.env.DEV) console.error('Error al cambiar estado de validación:', err);
@@ -182,8 +182,8 @@ export function AttributesPage() {
       await validateAttribute(crud.validatingItem.id, newState);
       crud.completeValidation();
       const message = newState
-        ? '✅ Atributo validado exitosamente'
-        : '✅ Atributo marcado como sin validar';
+        ? 'Atributo validado exitosamente'
+        : 'Atributo marcado como sin validar';
       crud.showSuccess(message);
     } catch (err: any) {
       if (import.meta.env.DEV) console.error('Error al cambiar estado de validación:', err);
@@ -196,8 +196,7 @@ export function AttributesPage() {
     <AdminLayout className="page-attributes">
         <PageHeader
           title="Atributos"
-          description="Gestión de atributos y tipos de atributo del sistema"
-          count={total}
+          count={loading && !total ? undefined : total}
           countLabel="atributos"
           countLabelSingular="atributo"
           actions={

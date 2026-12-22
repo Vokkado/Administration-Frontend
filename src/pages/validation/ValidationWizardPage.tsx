@@ -13,6 +13,7 @@
  * Por eso hay aviso de "Cambios sin guardar" y confirmación al salir con cambios.
  */
 import { useEffect, useRef, useState } from 'react';
+import { IoChevronBack } from 'react-icons/io5';
 import { validatedByText } from '../../utils/validatedBy';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { AdminLayout } from '../../components/layout/AdminLayout';
@@ -428,13 +429,11 @@ export function ValidationWizardPage() {
         {/* Ruta sobre el fondo de la página: es navegación, no parte del producto. Volver a la
             lista es este link ("Validación › producto"), no un botón. */}
         <nav className="vw-crumbs" aria-label="Ruta">
-          <a href="/validation" className="vw-crumb-link" onClick={(e) => { e.preventDefault(); onBack(); }}>Validación</a>
+          <a href="/validation" className="vw-crumb-link" onClick={(e) => { e.preventDefault(); onBack(); }}><IoChevronBack aria-hidden />Volver</a>
           {parentOf && (<>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
             <a href={`/validation/${parentOf.id}`} className="vw-crumb-link" onClick={(e) => { e.preventDefault(); goTo(`/validation/${parentOf.id}`); }}>{parentOf.name || 'Producto principal'}</a>
           </>)}
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
-          <span className="vw-crumb-here" aria-current="page">{meta.name || 'Sin nombre'}</span>
         </nav>
 
         {/* ── Encabezado de la página, sobre el fondo (sin tarjeta): producto, estado, acciones
@@ -618,7 +617,7 @@ export function ValidationWizardPage() {
                       <small className="vw-rule-hint">{NAME_RULE_HINT}</small>
                       {nameIssues.map((iss) => (
                         <small key={iss.text} className="vw-rule-warn">
-                          ⚠️ {iss.text}
+                          {iss.text}
                           {iss.fix && <button type="button" className="nova-btn" onClick={() => set('name', iss.fix!)}>Aplicar</button>}
                         </small>
                       ))}
@@ -628,7 +627,7 @@ export function ValidationWizardPage() {
                       <small className="vw-rule-hint">{BRAND_RULE_HINT}</small>
                       {meta.brand.trim() && normalizeBrand(meta.brand) !== meta.brand.trim() && (
                         <small className="vw-rule-warn">
-                          ⚠️ ¿"{normalizeBrand(meta.brand)}"? (salvo que la marca se escriba así en el envase)
+                          ¿"{normalizeBrand(meta.brand)}"? (salvo que la marca se escriba así en el envase)
                           <button type="button" className="nova-btn" onClick={() => set('brand', normalizeBrand(meta.brand))}>Aplicar</button>
                         </small>
                       )}
@@ -640,7 +639,7 @@ export function ValidationWizardPage() {
                       <Input label="Graduación alcohólica (% vol)" type="number" value={meta.alcoholGraduation} onChange={(e) => set('alcoholGraduation', e.target.value)} fullWidth />
                       <small className="vw-rule-hint">Como figura en el envase (ej. 4,7). Sin alcohol: 0. Vacío si no es bebida.</small>
                       {missingAlcohol && (
-                        <small className="vw-rule-warn">⚠️ Por el nombre parece una bebida alcohólica: cargá la graduación (si es sin alcohol, poné 0).</small>
+                        <small className="vw-rule-warn">Por el nombre parece una bebida alcohólica: cargá la graduación (si es sin alcohol, poné 0).</small>
                       )}
                     </div>
                     {(() => {
@@ -652,7 +651,7 @@ export function ValidationWizardPage() {
                       return (
                         <div className="form-group form-group-full">
                           <div className="vw-cover-warn">
-                            ⚠️ {meta.image ? 'La portada es la foto que sacó el usuario: cambiala por una oficial (súper o marca).' : 'Falta la portada: poné una oficial (súper o marca).'}
+                            {meta.image ? 'La portada es la foto que sacó el usuario: cambiala por una oficial (súper o marca).' : 'Falta la portada: poné una oficial (súper o marca).'}
                             {fronts.length > 0 && (
                               <div className="vw-cover-options">
                                 {fronts.map((s) => (
@@ -1050,7 +1049,7 @@ export function ValidationWizardPage() {
               <label key={part} style={{ display: 'flex', gap: 6, alignItems: 'center', cursor: 'pointer' }}>
                 <input type="checkbox" checked={needsParts.includes(part)} onChange={() => toggleNeedsPart(part)} />
                 {NEEDS_PHOTO_LABELS[part][0].toUpperCase() + NEEDS_PHOTO_LABELS[part].slice(1)}
-                {skippedParts.includes(part) && <span style={{ fontSize: 12, color: 'var(--color-warning, #b45309)' }}>(el envase no la tiene, según quien lo cargó)</span>}
+                {skippedParts.includes(part) && <span style={{ fontSize: 12, color: 'var(--color-warning, #8a5300)' }}>(el envase no la tiene, según quien lo cargó)</span>}
               </label>
             ))}
           </div>

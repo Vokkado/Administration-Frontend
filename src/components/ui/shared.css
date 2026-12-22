@@ -1,136 +1,32 @@
-/**
- * Estilos compartidos para componentes reutilizables
- * Centraliza patrones visuales que se repetían en cada página
- */
+/** Lo que comparten las tablas y los formularios de las pantallas de gestión. */
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes pulse { 50% { opacity: 0.5; } }
+@keyframes fadeIn { from { opacity: 0; } }
+@keyframes slideUp { from { opacity: 0; transform: translateY(10px); } }
+@keyframes slideDown { from { opacity: 0; transform: translateY(-6px); } }
 
-/* ===== Modal Overlay =====
-   Sin animación acá a propósito: `backdrop-filter: blur` es carísimo de recomponer, y
-   animarle la opacidad (como antes) obliga al navegador a recalcular el blur de TODO lo
-   que hay detrás en cada frame durante los 0.2s — eso es lo que se sentía como "no smooth"
-   al abrir cualquier modal (afecta a todos, es compartido). El blur se paga una sola vez,
-   al pintar; solo el contenido del modal anima su entrada (ver `.modal-content`/`slideUp`). */
-.modal-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(4px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1000;
-}
+/* Botones de una fila: editar, borrar… */
+.action-btn { display: inline-grid; flex-shrink: 0; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 10px; background: none; color: var(--color-primary-dark); font: inherit; cursor: pointer; }
+.action-btn svg { width: 18px; height: 18px; }
+.action-btn:hover:not(:disabled) { background: var(--vk-line); }
+.action-btn.delete-btn { color: var(--vk-soft); }
+.action-btn.delete-btn:hover:not(:disabled) { background: var(--vk-red-bg); color: var(--vk-red); }
+.action-btn:disabled { opacity: 0.35; cursor: default; }
+.action-btn:focus-visible { outline: 2px solid var(--color-primary-dark); outline-offset: 0; }
 
-/* ===== Animaciones compartidas ===== */
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(-20px); }
-  to { opacity: 1; transform: translateY(0); }
-}
+.badge { display: inline-block; padding: 3px 10px; border: 0; border-radius: 99px; background: var(--vk-idle); color: var(--color-primary-dark); font-family: inherit; font-size: 12px; font-weight: 600; text-align: center; }
+.badge-clickable { white-space: nowrap; cursor: pointer; }
+.badge-clickable:hover:not(:disabled) { background: var(--vk-line); }
+.badge-clickable:disabled { opacity: 0.6; cursor: default; }
+.badge.validated-no,
+.badge.badge-pending { background: var(--vk-amber-bg); color: var(--vk-amber); }
+.badge.validated-no:hover:not(:disabled) { background: #ffe6b8; }
+.badge.tone-none { background: none; color: var(--vk-soft); font-weight: 500; }
+.badge.tone-amber { background: var(--vk-amber-bg); color: var(--vk-amber); }
+.badge.tone-red { background: var(--vk-red-bg); color: var(--vk-red); }
+.td-nowrap { white-space: nowrap; }
+.badge-loading { animation: pulse 1s ease-in-out infinite; }
 
-@keyframes slideUp {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes slideDown {
-  from { opacity: 0; transform: translateY(-10px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
-}
-
-/* ===== Checkbox con etiqueta al lado =====
-   `.checkbox-label` está definido en varias hojas de página, todas con `display: flex`,
-   pero adentro de un `.form-group` pierde: `.form-group label` (0,1,1) le gana a una
-   clase suelta (0,1,0) y lo vuelve un bloque en negrita con margen abajo — el cuadrado
-   y el texto dejan de alinearse y el `gap` no se aplica. Esta regla (0,2,0) gana, y al
-   vivir en el CSS global vale en todas las páginas sin tocar las cuatro copias. */
-.form-group .checkbox-label {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 0;
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--color-primary-dark);
-  cursor: pointer;
-}
-
-.form-group .checkbox-label input[type="checkbox"] {
-  width: 20px;
-  height: 20px;
-  /* El navegador le pone márgenes propios (~3px) que descentran el texto. */
-  margin: 0;
-  flex-shrink: 0;
-  accent-color: var(--color-primary);
-  cursor: pointer;
-}
-
-.form-group .checkbox-label span {
-  line-height: 1.2;
-}
-
-/* ===== Validation Badge Styles (unified across all pages) ===== */
-.badge-clickable {
-  cursor: pointer;
-  transition: all 0.2s ease;
-  border: 2px solid;
-  border-width: 2px;
-  font-family: inherit;
-  font-size: 12px;
-  padding: 6px 12px;
-  border-radius: 8px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.badge-clickable:not(:disabled):hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
-}
-
-.badge-clickable:disabled {
-  cursor: not-allowed;
-  opacity: 0.6;
-}
-
-.badge.validated-yes {
-  background: var(--color-success-light);
-  color: var(--color-success-darker);
-  border-color: var(--color-success);
-}
-
-.badge.validated-yes:not(:disabled):hover {
-  background: #C8E6C9;
-  border-color: var(--color-success-dark);
-}
-
-.badge.validated-no {
-  background: var(--color-warning-light);
-  color: var(--color-warning-darker);
-  border-color: var(--color-warning);
-}
-
-.badge.validated-no:not(:disabled):hover {
-  background: #FFE0B2;
-  border-color: var(--color-warning-dark);
-}
-
-.badge-loading {
-  display: inline-block;
-  animation: pulse 1s ease-in-out infinite;
-}
-
-@keyframes pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.5; }
-}
-
+.form-group .checkbox-label,
+.checkbox-label { display: flex; align-items: center; gap: 10px; margin-bottom: 0; font-size: 14px; font-weight: 500; line-height: 1.3; color: var(--color-primary-dark); cursor: pointer; }
+.checkbox-label input[type='checkbox'] { flex-shrink: 0; width: 20px; height: 20px; margin: 0; accent-color: var(--color-primary-dark); cursor: pointer; }

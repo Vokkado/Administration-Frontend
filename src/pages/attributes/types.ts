@@ -131,9 +131,3 @@ export const RESTRICTION_TYPE_LABELS: Record<RestrictionType, string> = {
   'INVOLUNTARY': 'Involuntaria',
 };
 
-export const getScoreColor = (score: number): string => {
-  if (score >= 8) return '#388E3C';
-  if (score >= 5) return '#FBC02D';
-  if (score >= 3) return '#F57C00';
-  return '#D32F2F';
-};

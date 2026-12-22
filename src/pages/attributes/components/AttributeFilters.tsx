@@ -20,16 +20,16 @@ interface AttributeFiltersProps {
 
 const VALIDATION_OPTIONS: FilterOption[] = [
   { value: 'ALL', label: 'Todos' },
-  { value: 'VALIDATED', label: 'Validados', className: 'filter-btn-validated' },
-  { value: 'NOT_VALIDATED', label: 'Sin validar', className: 'filter-btn-not-validated' },
+  { value: 'VALIDATED', label: 'Validados' },
+  { value: 'NOT_VALIDATED', label: 'Sin validar' },
 ];
 
 const SCORE_OPTIONS: FilterOption[] = [
   { value: 'ALL', label: 'Todos' },
-  { value: 'HIGH', label: 'Alto (8-10)', className: 'filter-btn-score-high' },
-  { value: 'MEDIUM', label: 'Medio (5-7)', className: 'filter-btn-score-medium' },
-  { value: 'LOW', label: 'Bajo (3-4)', className: 'filter-btn-score-low' },
-  { value: 'VERY_LOW', label: 'Muy bajo (1-2)', className: 'filter-btn-score-vlow' },
+  { value: 'HIGH', label: 'Alto (8-10)' },
+  { value: 'MEDIUM', label: 'Medio (5-7)' },
+  { value: 'LOW', label: 'Bajo (3-4)' },
+  { value: 'VERY_LOW', label: 'Muy bajo (1-2)' },
 ];
 
 export function AttributeFilters({
@@ -52,7 +52,7 @@ export function AttributeFilters({
   ];
 
   return (
-    <div className="attribute-filters">
+    <div className="filter-bar">
       <SearchInput
         value={searchTerm}
         onChange={onSearchChange}
@@ -60,7 +60,7 @@ export function AttributeFilters({
       />
 
       <FilterButtonGroup
-        label="Estado de Validación:"
+        label="Validación"
         options={VALIDATION_OPTIONS}
         value={filterInspected}
         onChange={onFilterInspectedChange}
@@ -68,7 +68,7 @@ export function AttributeFilters({
 
       {attributeTypes.length > 0 && (
         <FilterButtonGroup
-          label="Tipo de Atributo:"
+          label="Tipo"
           options={typeOptions}
           value={filterType}
           onChange={onFilterTypeChange}
@@ -76,7 +76,7 @@ export function AttributeFilters({
       )}
 
       <FilterButtonGroup
-        label="Puntuación:"
+        label="Puntuación"
         options={SCORE_OPTIONS}
         value={filterScore}
         onChange={onFilterScoreChange}

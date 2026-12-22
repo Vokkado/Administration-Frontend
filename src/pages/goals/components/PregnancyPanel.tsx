@@ -6,13 +6,13 @@
  *
  * Aparte, por código: un producto alcohólico (por graduación) es No apto. Eso no depende de atributos.
  */
+import { IoTrashOutline } from 'react-icons/io5';
 import { useMemo, useState } from 'react';
 import { Button, ConfirmDialog, DataTable, Modal, StatusBadge } from '../../../components/ui';
 import type { DataTableColumn } from '../../../components/ui';
 import type { AttributeRef, PregnancyView } from '../../../services/goals.service';
 import type { AttributeOption } from '../../../hooks/useAttributeOptions';
 import { AttributePicker } from './AttributePicker';
-import deleteIcon from '../../../../assets/icons/trashcan.png';
 
 interface PregnancyPanelProps {
   pregnancy: PregnancyView | null;
@@ -99,7 +99,7 @@ export function PregnancyPanel({ pregnancy, attributes, options, loading, saving
         actionsAlign="center"
         renderActions={(a) => (
           <button className="action-btn delete-btn" onClick={() => setUnlinking(a)} title="Desvincular del embarazo" disabled={saving}>
-            <img src={deleteIcon} alt="Desvincular" className="icon-img" />
+            <IoTrashOutline aria-hidden />
           </button>
         )}
       />

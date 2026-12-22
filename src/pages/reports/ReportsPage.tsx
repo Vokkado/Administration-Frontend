@@ -29,15 +29,15 @@ export function ReportsPage() {
     <AdminLayout className="page-reports">
         <PageHeader
           title="Reportes"
-          description="Consulta y gestiona reportes de BUG, Producto faltante, Producto desactualizado y Análisis incorrecto."
-          count={total}
+          description="Lo que mandan los usuarios desde la app: errores, productos que faltan o están desactualizados y sugerencias."
+          count={loading && !total ? undefined : total}
           countLabel="reportes"
           countLabelSingular="reporte"
         />
 
         {error && (
           <div className="error-banner">
-            ⚠️ {error}
+            {error}
             <div className="error-actions">
               <Button variant="outline" size="small" onClick={retry}>
                 Reintentar

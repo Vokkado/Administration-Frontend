@@ -10,6 +10,7 @@ import {
   isSectionKey,
   rememberedSection,
   SECTION_PARAM,
+  sectionHref,
   visibleSections,
   type PanelLocation,
   type PanelSectionConfig,
@@ -42,4 +43,11 @@ export function usePanelNavigation(): PanelNavigation {
   }
 
   return { sections, active, location, onDashboard };
+}
+
+/** A dónde lleva "Volver": de una pantalla de adentro (/reports/123) a su listado; si no, al inicio en su pestaña. */
+export function usePanelBack(): string {
+  const { location } = usePanelNavigation();
+  if (!location) return '/dashboard';
+  return location.exact ? sectionHref(location.section.key) : location.card.path;
 }

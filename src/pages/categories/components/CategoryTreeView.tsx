@@ -1,6 +1,7 @@
 /**
  * Vista de Árbol de Categorías
  */
+import { IoPencilOutline, IoTrashOutline, IoFolderOutline, IoPricetagOutline } from 'react-icons/io5';
 import type { Category, CategoryTree } from '../types';
 import { AdminOnly } from '../../../components/routing/AdminOnly';
 
@@ -18,7 +19,7 @@ export function CategoryTreeView({
   if (categoryTree.length === 0) {
     return (
       <div className="empty-state">
-        <p>🌳 No hay categorías disponibles</p>
+        <p>No hay categorías disponibles</p>
         <p className="empty-state-hint">Crea tu primera categoría para visualizar el árbol</p>
       </div>
     );
@@ -29,7 +30,7 @@ export function CategoryTreeView({
       <div className="tree-node-content">
         <div className="tree-node-info">
           <span className="tree-node-icon">
-            {node.children.length > 0 ? '📁' : '📄'}
+            {node.children.length > 0 ? <IoFolderOutline aria-hidden /> : <IoPricetagOutline aria-hidden />}
           </span>
           <span className="tree-node-label">
             <span className="tree-node-name">{node.name}</span>
@@ -46,7 +47,7 @@ export function CategoryTreeView({
             onClick={() => onEdit(node)}
             title="Editar categoría"
           >
-            <img src="../../../../assets/icons/brownPencil.png" alt="Editar" className="icon-img" />
+            <IoPencilOutline aria-hidden />
           </button>
           <AdminOnly>
             <button
@@ -54,7 +55,7 @@ export function CategoryTreeView({
               onClick={() => onDelete(node)}
               title="Eliminar categoría"
             >
-              <img src="../../../../assets/icons/trashcan.png" alt="Eliminar" className="icon-img" />
+              <IoTrashOutline aria-hidden />
             </button>
           </AdminOnly>
         </div>

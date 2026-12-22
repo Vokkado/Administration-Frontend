@@ -39,10 +39,10 @@ function TagEditForm({ tag, groups, defaultGroupId, onClose, onSaved }: TagEditM
     try {
       if (tag) {
         await TagsService.updateTag(tag.id, { name: trimmed });
-        onSaved(`✅ "${tag.name}" ahora se llama "${trimmed}"`);
+        onSaved(`"${tag.name}" ahora se llama "${trimmed}"`);
       } else {
         await TagsService.createTag({ tagGroupId: groupId, name: trimmed });
-        onSaved(`✅ Tag "${trimmed}" creado`);
+        onSaved(`Tag "${trimmed}" creado`);
       }
     } catch (err) {
       setError(getApiMessage(err, 'No se pudo guardar el tag'));

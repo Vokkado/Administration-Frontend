@@ -92,7 +92,6 @@ export function UserTable({ users, loading, onManageRoles, emptyMessage = 'No se
       data={users}
       loading={loading}
       loadingMessage="Cargando usuarios..."
-      emptyIcon="👤"
       emptyMessage={emptyMessage}
       keyExtractor={(user) => user.id}
       renderActions={(user) => (

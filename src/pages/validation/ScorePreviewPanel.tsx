@@ -38,7 +38,7 @@ export function ScorePreviewPanel({ productId, beforeCalc, isAlcoholic }: Props)
     <div className="vw-score-preview">
       <div className="vw-score-preview-head">
         <Button variant="outline" onClick={run} disabled={loading}>
-          {loading ? 'Calculando…' : data ? '↻ Recalcular' : '🔢 Ver POSIBLE PUNTAJE'}
+          {loading ? 'Calculando…' : data ? 'Recalcular' : 'Ver POSIBLE PUNTAJE'}
         </Button>
         <span className="vw-score-preview-note">Estimado con lo cargado ahora. No se guarda ni se publica.</span>
       </div>
