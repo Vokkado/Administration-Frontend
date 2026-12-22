@@ -5,13 +5,14 @@ import { MetricBars } from './MetricBars';
 import { MetricSelect, Segmented, Tile, Steps } from './MetricControls';
 import { TeamAccountsModal } from './TeamAccountsModal';
 
-type Metric = 'active' | 'opened' | 'scans' | 'signups';
+type Metric = 'active' | 'opened' | 'scans' | 'signups' | 'adminScans';
 
 const METRICS: { value: Metric; label: string }[] = [
   { value: 'active', label: 'Usuarios activos' },
   { value: 'opened', label: 'Abrieron la app' },
   { value: 'scans', label: 'Escaneos' },
   { value: 'signups', label: 'Cuentas nuevas' },
+  { value: 'adminScans', label: 'Escáner admin' },
 ];
 const GROUPS: { value: SeriesGroup; label: string }[] = [
   { value: 'day', label: 'Día' }, { value: 'week', label: 'Semana' }, { value: 'month', label: 'Mes' },
@@ -36,14 +37,24 @@ const dayMonth = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
 const monthName = (iso: string) => MONTHS[Number(iso.slice(5, 7)) - 1];
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
+const members = (n: number) => count(n, 'socio', 'socios');
+
 function toBar(p: SeriesPoint, group: SeriesGroup, metric: Metric) {
   let when = dayMonth(p.start);
   if (group === 'week') when = `Semana del ${when}`;
   if (group === 'month') when = `${monthName(p.start)} ${p.start.slice(0, 4)}`;
+  const bar = { key: p.start, label: group === 'month' ? monthName(p.start).slice(0, 3) : dayMonth(p.start), value: p[metric] ?? 0 };
+  if (metric === 'adminScans') return { ...bar, team: bar.value, detail: `${when}: ${count(bar.value, 'escaneo', 'escaneos')} con el escáner admin` };
+  if (p.team) {
+    const team = p.team[metric];
+    const users = bar.value - team;
+    const split = metric === 'scans'
+      ? `${count(bar.value, 'escaneo', 'escaneos')}: ${users} de usuarios · ${team} de socios`
+      : `${count(users, 'usuario', 'usuarios')} · ${members(team)}`;
+    return { ...bar, team, detail: `${when}: ${split}` };
+  }
   return {
-    key: p.start,
-    label: group === 'month' ? monthName(p.start).slice(0, 3) : dayMonth(p.start),
-    value: p[metric],
+    ...bar,
     detail: `${when}: ${metric === 'opened' ? `${count(p.opened, 'abrió la app', 'abrieron la app')} · ` : ''} ${count(p.active, 'activo', 'activos')} · ${count(p.scans, 'escaneo', 'escaneos')} · ${count(p.signups, 'cuenta nueva', 'cuentas nuevas')}`,
   };
 }
@@ -72,12 +83,16 @@ export function UsagePanel() {
     setChoosing(false);
     if (changed) setReload((n) => n + 1);
   };
-  const steps: [string, number][] = data ? [
-    ['Se registraron', data.funnel.signups],
-    ['Completaron el perfil', data.funnel.profiled],
-    ['Escanearon alguna vez', data.funnel.scanned],
-    ['Escanearon en 2 días o más', data.funnel.repeated],
-    ['Activos en los últimos 30 días', data.funnel.active],
+  const team = data?.team;
+  const admin = data?.adminScanner;
+  // Sin socios no hay datos del escáner admin: el gráfico vuelve a los activos.
+  const shown: Metric = metric === 'adminScans' && !admin ? 'active' : metric;
+  const steps: [string, number, number?][] = data ? [
+    ['Se registraron', data.funnel.signups, team?.funnel.signups],
+    ['Completaron el perfil', data.funnel.profiled, team?.funnel.profiled],
+    ['Escanearon alguna vez', data.funnel.scanned, team?.funnel.scanned],
+    ['Escanearon en 2 días o más', data.funnel.repeated, team?.funnel.repeated],
+    ['Activos en los últimos 30 días', data.funnel.active, team?.funnel.active],
   ] : [];
 
   return (
@@ -111,27 +126,33 @@ export function UsagePanel() {
       {data && (
         <div className={loading ? 'activity-updating' : undefined} aria-busy={loading}>
           <div className="activity-tiles">
-            <Tile label="Activos por semana" value={data.week.value}
+            <Tile label="Activos por semana" value={data.week.value} team={team && members(team.week)}
               detail={`Escanearon en los últimos 7 días. Los 7 anteriores: ${data.week.previous}`} />
-            <Tile label={`Activos en ${data.days} días`} value={data.active.value}
+            <Tile label={`Activos en ${data.days} días`} value={data.active.value} team={team && members(team.active)}
               detail={`Los ${data.days} días anteriores: ${data.active.previous}`} />
             <Tile label="Abandono" value={percent(data.churn.lost, data.churn.before)}
               detail={data.churn.before
                 ? `${data.churn.lost} de los ${data.churn.before} activos de los ${data.days} días anteriores no volvieron a escanear`
                 : `No hubo activos en los ${data.days} días anteriores`} />
-            <Tile label="Abrieron y no escanearon" value={data.opens.noScan}
+            <Tile label="Abrieron y no escanearon" value={data.opens.noScan} team={team && members(team.noScan)}
               detail={`De ${data.opens.value} que abrieron la app en ${data.days} días`} />
-            <Tile label="Productos escaneados" value={data.products.value}
+            <Tile label="Productos escaneados" value={data.products.value} team={team && `${count(team.scans, 'escaneo', 'escaneos')} de socios`}
               detail={`Distintos, en ${data.days} días. Escaneos en total: ${data.products.scans}`} />
           </div>
 
           <div className="activity-two">
             <section className="activity-card">
               <div className="activity-card-head">
-                <MetricSelect label="Ver" value={metric} options={METRICS.filter((m) => m.value !== 'opened' || data.opens.since)} onChange={(v) => setMetric(v as Metric)} />
+                <MetricSelect label="Ver" value={shown} options={METRICS.filter((m) => (m.value !== 'opened' || data.opens.since) && (m.value !== 'adminScans' || admin))} onChange={(v) => setMetric(v as Metric)} />
                 <Segmented label="Agrupar por" value={filters.group} options={GROUPS} onChange={(v) => set({ group: v as SeriesGroup })} />
               </div>
-              <MetricBars bars={data.series.map((p) => toBar(p, data.group, metric))} ongoing
+              {team && (
+                <p className="activity-legend">
+                  {shown !== 'adminScans' && <span><i />Usuarios</span>}
+                  <span><i className="team" />Socios</span>
+                </p>
+              )}
+              <MetricBars bars={data.series.map((p) => toBar(p, data.group, shown))} ongoing
                 hint="La última barra está en curso. Tocá una para ver el detalle." />
             </section>
 
@@ -141,6 +162,28 @@ export function UsagePanel() {
               <Steps steps={steps} total={data.funnel.signups} />
             </section>
           </div>
+
+          {admin && (
+            <section className="activity-card">
+              <h3>Escáner admin</h3>
+              <p className="activity-muted">El del botón naranja de la app, en los últimos {data.days} días. No cuentan como escaneos normales.</p>
+              {admin.scans === 0 ? <p className="activity-muted">Nadie lo usó en este período.</p> : (
+                <table className="activity-table activity-admin-scans">
+                  <thead><tr><th>Socio</th><th>Productos</th><th>Con fotos mandadas</th><th>Escaneos</th></tr></thead>
+                  <tbody>
+                    {[...admin.people, { ...admin, id: 'total', name: 'Total' }].map((p) => (
+                      <tr key={p.id}>
+                        <td>{p.name || 'Sin nombre'}</td>
+                        <td data-label="Productos">{p.products}</td>
+                        <td data-label="Con fotos mandadas">{p.withPhotos}</td>
+                        <td data-label="Escaneos">{p.scans}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </section>
+          )}
 
           <section className="activity-card">
             <h3>¿Vuelven?</h3>

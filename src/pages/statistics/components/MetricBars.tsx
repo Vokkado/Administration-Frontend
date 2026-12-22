@@ -1,8 +1,8 @@
 import { useState } from 'react';
 
-export interface Bar { key: string; label: string; value: number; detail: string }
+export interface Bar { key: string; label: string; value: number; detail: string; team?: number }
 
-/** Barras de una sola serie. Al pasar por arriba, tocar o llegar con el teclado, el detalle aparece en la línea de arriba. */
+/** Barras. Con `team`, la parte de los socios va en amarillo arriba de la de los usuarios. Al pasar por arriba, tocar o llegar con el teclado, el detalle aparece en la línea de arriba. */
 export function MetricBars({ bars, hint, ongoing = false }: { bars: Bar[]; hint: string; ongoing?: boolean }) {
   const [current, setCurrent] = useState<string | null>(null);
   const max = Math.max(1, ...bars.map((b) => b.value));
@@ -20,7 +20,8 @@ export function MetricBars({ bars, hint, ongoing = false }: { bars: Bar[]; hint:
           >
             <span className="activity-bar-plot">
               <span className="activity-bar-value">{b.value || ''}</span>
-              <span className="activity-bar-fill" style={{ height: `${(b.value / max) * 100}%` }} />
+              {!!b.team && <span className="activity-bar-fill team" style={{ height: `${(b.team / max) * 100}%` }} />}
+              {b.value > (b.team ?? 0) && <span className="activity-bar-fill" style={{ height: `${((b.value - (b.team ?? 0)) / max) * 100}%` }} />}
             </span>
             <span className="activity-bar-label">{b.label}</span>
           </button>

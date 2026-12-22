@@ -1,3 +1,6 @@
+/* Amarillo de la app para los socios. Sobre blanco contrasta poco: siempre lleva borde y su texto al lado. */
+.page-activity { --activity-team: #ecbf0a; --activity-team-edge: #a88600; }
+
 /* Estadísticas → Actividad. Los números del gráfico son texto HTML (no SVG): no se achican en el celular. */
 .activity-toolbar,
 .activity-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 16px; }
@@ -118,6 +121,22 @@ span.activity-muted { margin: 0; }
 .activity-bar.ongoing .activity-bar-fill { background: var(--color-primary-light); }
 .activity-bar.current .activity-bar-fill { background: var(--color-primary-dark); }
 
+/* Socios (amarillo) arriba, usuarios (verde) abajo. */
+.activity-bar-fill.team { box-sizing: border-box; border: 1px solid var(--activity-team-edge); background: var(--activity-team); }
+.activity-bar-fill.team + .activity-bar-fill { margin-top: 2px; border-radius: 0; }
+.activity-bar.ongoing .activity-bar-fill.team { background: color-mix(in srgb, var(--activity-team) 45%, #fff); }
+.activity-bar.current .activity-bar-fill.team { background: var(--activity-team-edge); }
+
+.activity-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0 0 6px; font-size: 13px; color: var(--color-grey-700); }
+.activity-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.activity-legend i,
+.activity-team-note::before { flex-shrink: 0; box-sizing: border-box; width: 12px; height: 12px; border-radius: 3px; background: var(--color-primary); }
+.activity-legend i.team,
+.activity-team-note::before { border: 1px solid var(--activity-team-edge); background: var(--activity-team); }
+.activity-team-note { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 4px; font-size: 13px; font-weight: 600; color: var(--color-grey-700); }
+.activity-team-note::before { content: ''; }
+.activity-step .activity-team-note { margin: 5px 0 0; font-weight: 400; }
+
 .activity-bar-label {
   display: flex;
   justify-content: center;
@@ -136,9 +155,12 @@ span.activity-muted { margin: 0; }
 .activity-step { margin-top: 14px; font-size: 14px; }
 .activity-step > div:first-child { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 5px; }
 .activity-step strong { white-space: nowrap; }
-.activity-track { height: 12px; border-radius: 4px; background: var(--color-grey-200); }
+.activity-track { display: flex; gap: 2px; height: 12px; overflow: hidden; border-radius: 4px; background: var(--color-grey-200); }
 .activity-track span { display: block; height: 100%; border-radius: 4px; background: var(--color-primary); }
 
+.activity-track .team { box-sizing: border-box; min-width: 4px; border: 1px solid var(--activity-team-edge); background: var(--activity-team); }
+
+.activity-admin-scans tr:last-child td { border-bottom: 0; font-weight: 700; }
 .activity-table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
 .activity-table th { padding: 8px; border-bottom: 1px solid var(--color-grey-300); font-size: 13px; text-align: right; color: var(--color-grey-700); }
 .activity-table td { padding: 10px 8px; border-bottom: 1px solid var(--color-grey-200); text-align: right; }

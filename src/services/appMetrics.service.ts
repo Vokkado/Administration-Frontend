@@ -13,7 +13,10 @@ export interface ActivityFilters {
   ageBucket: string;
 }
 
-export interface SeriesPoint { start: string; active: number; scans: number; opened: number; signups: number }
+interface SeriesCounts { active: number; scans: number; opened: number; signups: number }
+/** team: la parte de los socios. adminScans: lo del escáner admin, que no suma en scans. Los dos, solo con socios. */
+export interface SeriesPoint extends SeriesCounts { start: string; team?: SeriesCounts | null; adminScans?: number | null }
+export interface Funnel { signups: number; profiled: number; scanned: number; repeated: number; active: number }
 
 export interface ActivityReport {
   days: number;
@@ -26,9 +29,15 @@ export interface ActivityReport {
   /** Abrieron la app. since: desde qué día se registra (null = todavía no hay datos). */
   opens: { value: number; noScan: number; since: string | null };
   series: SeriesPoint[];
-  funnel: { signups: number; profiled: number; scanned: number; repeated: number; active: number };
+  funnel: Funnel;
   /** week1 / month1 en null: todavía no pasaron los días para saberlo. */
   cohorts: { month: string; signups: number; scanned: number; week1: number | null; month1: number | null }[];
+  /** Solo con socios (un backend anterior a 2026-12-22 no los manda). */
+  team?: { week: number; active: number; scans: number; noScan: number; funnel: Funnel };
+  adminScanner?: {
+    scans: number; products: number; withPhotos: number;
+    people: { id: string; name: string | null; scans: number; products: number; withPhotos: number }[];
+  };
 }
 
 export interface ErrorsReport {
@@ -79,7 +88,7 @@ export interface DevicesReport {
 export interface UserActivity {
   user: { id: string; name: string | null; email: string | null; createdAt: string; lastAccess: string | null };
   days: number;
-  events: { kind: 'scan' | 'search' | 'miss' | 'open' | 'push'; at: string; text: string | null; detail: string | null; found: number | null }[];
+  events: { kind: 'scan' | 'search' | 'miss' | 'open' | 'push' | 'adminScan'; at: string; text: string | null; detail: string | null; found: number | null }[];
   phones: { platform: string; osVersion: string | null; deviceModel: string | null; appVersion: string | null; notifications: string | null; camera: string | null; last: string }[];
   /** false: esta persona todavía no aceptó la política que permite guardar su actividad. */
   linked: boolean;
