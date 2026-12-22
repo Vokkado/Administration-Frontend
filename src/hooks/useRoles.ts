@@ -1,16 +1,17 @@
 /**
- * Qué puede hacer el usuario logueado, según sus roles de la DB.
+ * Qué puede hacer el usuario logueado, según el rol con el que eligió ver el panel.
  *
  * El backend manda igual: esto es solo para no mostrar acciones que van a terminar en un 403
  * (borrar registros maestros y procesos masivos son solo de admin).
  */
 
+import { useMemo } from 'react';
 import { useAuthContext } from '../contexts/AuthContext';
 import { CATALOG_ROLES, ROLES } from '../modules/auth/types';
 
 export function useRoles() {
-  const { user } = useAuthContext();
-  const roles = user?.roles ?? [];
+  const { view } = useAuthContext();
+  const roles = useMemo(() => (view ? [view] : []), [view]);
 
   return {
     roles,

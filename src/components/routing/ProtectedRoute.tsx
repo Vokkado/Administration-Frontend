@@ -17,7 +17,7 @@ interface ProtectedRouteProps {
 }
 
 export function ProtectedRoute({ children, roles = ['admin'] }: ProtectedRouteProps) {
-  const { status, user } = useAuthContext();
+  const { status, view } = useAuthContext();
   const location = useLocation();
 
   if (status === 'loading') {
@@ -41,7 +41,7 @@ export function ProtectedRoute({ children, roles = ['admin'] }: ProtectedRoutePr
 
   // Con acceso al panel pero sin el rol de esta sección (p. ej. el editor de catálogo entrando a
   // Usuarios): vuelve al dashboard, que ya muestra solo lo suyo. Sin acceso al panel: /access.
-  if (status === 'authorized' && !user?.roles.some((role) => roles.includes(role))) {
+  if (status === 'authorized' && !(view && roles.includes(view))) {
     return <Navigate to="/dashboard" replace />;
   }
   if (status !== 'authorized') {
