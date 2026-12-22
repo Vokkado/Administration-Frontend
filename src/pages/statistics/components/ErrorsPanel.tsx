@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { LoadingSpinner, NotificationBanner } from '../../../components/ui';
 import { AppMetricsService, type ErrorsReport } from '../../../services/appMetrics.service';
-import { MetricBars } from './MetricBars';
+import { MetricLine } from './MetricLine';
 import { Segmented, Tile } from './MetricControls';
 import { PhoneErrors } from './PhoneErrors';
 
@@ -68,8 +68,8 @@ function ServerErrors({ days }: { days: string }) {
           {data.byDay.length > 1 && (
             <section className="activity-card">
               <h3>Errores por día</h3>
-              <MetricBars hint="Tocá una barra para ver el detalle."
-                bars={data.byDay.map((d) => ({
+              <MetricLine hint="Tocá un punto para ver el detalle."
+                points={data.byDay.map((d) => ({
                   key: d.day, label: dayMonth(d.day), value: d.errors,
                   detail: `${dayMonth(d.day)}: ${d.errors} ${d.errors === 1 ? 'error' : 'errores'} en ${number(d.requests)} pedidos`,
                 }))} />
