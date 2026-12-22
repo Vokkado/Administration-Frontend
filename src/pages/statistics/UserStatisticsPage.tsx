@@ -1,9 +1,9 @@
 /** Estadísticas → Usuarios (rediseñada 2026-12-22): quiénes son, si siguen entrando y qué hizo cada persona. */
 import { useState } from 'react';
 import {
-  agoText, Bars, Card, count, Empty, FiltersMenu, fullDay, Hero, initials, Loaded, localDay, type Measure, nameOf, number,
-  optionText, PanelPage, PanelTop, PeriodPicker, Pyramid, RankTable, SearchBox, Segmented, TeamSwitch, useMetric, usePage,
-  useSearch,
+  agoText, BarBones, Bars, Bone, Card, count, Empty, FiltersMenu, fullDay, Hero, HeroSkeleton, initials, Loaded,
+  localDay, type Measure, nameOf, number, optionText, PanelPage, PanelTop, PeriodPicker, Pyramid, PyramidBones,
+  RankTable, SearchBox, Segmented, TeamSwitch, TextBone, useMetric, usePage, useSearch,
 } from '../../components/panel';
 import { StatisticsService, type RankedUser, type StatsFilters, type UserMeasure, type UserSort, type UsersReport } from '../../services/statistics.service';
 import { Avocado } from './components/Avocado';
@@ -37,7 +37,23 @@ export function UserStatisticsPage() {
         <FiltersMenu fields={FILTERS} value={filters} onChange={set} />
         <PeriodPicker value={filters.period} onChange={setPeriod} />
       </PanelTop>
-      <Loaded metric={report}>
+      <Loaded metric={report} skeleton={(
+        <>
+          <HeroSkeleton measures={MEASURES} period={filters.period} includeTeam={filters.includeTeam} group={group} onGroup={setGroup} />
+          <div className="vk-grid three even">
+            <Card title="Quiénes son" note={<TextBone like="Por edad, de 100 cuentas" />}><PyramidBones /><p className="vk-sub vk-after"><TextBone like="50 personas no dijeron su edad o género." /></p></Card>
+            <Card title="Siguen entrando">
+              <p className="vk-big"><Bone width="1.6ch" /> <span><Bone width="64px" /></span></p>
+              <p className="vk-sub">entraron en los últimos 30 días</p>
+              <BarBones names={ACCESS} />
+            </Card>
+            <Card title="Cómo se registran" note={<TextBone like="100 cuentas nuevas en estas fechas" />}>
+              <BarBones names={3} />
+              <p className="vk-drop"><TextBone like="50 de 100 no dijeron su edad o género: con ellos no podemos filtrar." /></p>
+            </Card>
+          </div>
+        </>
+      )}>
         {(data) => (
           <>
             <Hero report={data} measures={MEASURES} period={filters.period} includeTeam={filters.includeTeam} group={group} onGroup={setGroup} />
@@ -54,16 +70,14 @@ export function UserStatisticsPage() {
   );
 }
 
+const ACCESS = ['Últimos 7 días', 'De 8 a 30 días', 'De 1 a 3 meses', 'Más de 3 meses'];
 function Access({ access: { week, month, quarter, older } }: { access: UsersReport['access'] }) {
   const total = week + month + quarter + older;
   return (
     <Card title="Siguen entrando">
       <p className="vk-big">{number(week + month)} <span>de {number(total)}</span></p>
       <p className="vk-sub">entraron en los últimos 30 días</p>
-      <Bars total={total} items={[
-        { label: 'Últimos 7 días', value: week }, { label: 'De 8 a 30 días', value: month },
-        { label: 'De 1 a 3 meses', value: quarter }, { label: 'Más de 3 meses', value: older, idle: true },
-      ]} />
+      <Bars total={total} items={[week, month, quarter, older].map((value, i) => ({ label: ACCESS[i], value, idle: i === 3 }))} />
     </Card>
   );
 }
@@ -96,7 +110,7 @@ function Ranking({ filters }: { filters: StatsFilters }) {
       <div className="vk-small-only"><Segmented label="Ordenar por" value={sort} options={SORTS} onChange={setSort} /></div>
       <RankTable metric={users} sort={sort} onSort={setSort} page={page} size={PAGE_SIZE} onPage={setPage} onOpen={setOpen}
         empty={<Empty title={term ? 'No hay nadie con ese nombre o email' : 'No hay cuentas con estos filtros'} />}
-        first={{ label: 'Persona', cell: (u) => (
+        first={{ label: 'Persona', like: ['Nombre', 'Desde 13 may 2026'], bone: <><span className="vk-place" /><span className="vk-avatar vk-block" /></>, cell: (u) => (
           <>
             <span className="vk-place">{u.place}</span>
             <span className={`vk-avatar${u.isTeam ? ' team' : ''}`} aria-hidden>{initials(nameOf(u))}</span>
@@ -104,7 +118,7 @@ function Ranking({ filters }: { filters: StatsFilters }) {
           </>
         ) }}
         columns={[
-          { label: 'Insignias', className: 'medals', zero: (u) => u.badges.length === 0, cell: (u) => (u.badges.length === 0 ? '–' : (
+          { label: 'Insignias', className: 'medals', bone: <span className="vk-medals"><i className="vk-round vk-block" style={{ width: 30 }} /></span>, zero: (u) => u.badges.length === 0, cell: (u) => (u.badges.length === 0 ? '–' : (
             <span className="vk-medals">
               {[...u.badges].sort((a, b) => levelOf(b.tier) - levelOf(a.tier)).map((b) => <span key={b.metric} role="img" aria-label={b.name} title={b.name}><Avocado tier={b.tier} size={30} /></span>)}
             </span>

@@ -22,7 +22,7 @@ export function Segmented<K extends string>({ label, value, options, onChange }:
 }
 
 export function Card({ title, note, side, className = '', children }: {
-  title: string; note?: string; side?: ReactNode; className?: string; children: ReactNode;
+  title: string; note?: ReactNode; side?: ReactNode; className?: string; children: ReactNode;
 }) {
   return (
     <section className={`vk-card ${className}`}>

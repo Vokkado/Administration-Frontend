@@ -1,12 +1,14 @@
 import { Link } from 'react-router-dom';
 import {
-  agoText, count, Drawer, Figures, fullDay, initials, Loaded, localDay, MonthChart, nameOf, number, optionText,
-  ProductPhoto, rangeText, useMetric,
+  agoText, Bone, ChartBones, count, Drawer, FigureBones, Figures, fullDay, initials, Loaded, localDay, MonthChart,
+  nameOf, number, optionText, ProductPhoto, rangeText, RowBones, useMetric,
 } from '../../../components/panel';
 import type { Period } from '../../../services/appMetrics.service';
 import { StatisticsService, type RankedUser, type UserDetail } from '../../../services/statistics.service';
 import { Avocado } from './Avocado';
 import { FAMILIES, LEVELS, levelOf } from './badges';
+
+const FIGURES = ['Puntos', 'Escaneos', 'Productos cargados', 'Aprobados', 'Compras', 'Reportes aprobados'];
 
 export function UserDrawer({ user, period, onClose }: { user: RankedUser; period: Period; onClose: () => void }) {
   const detail = useMetric(`${user.id}|${period.from}|${period.to}`, () => StatisticsService.getUser(user.id, period), 'No se pudo cargar esta persona. Probá de nuevo en unos segundos.');
@@ -20,7 +22,19 @@ export function UserDrawer({ user, period, onClose }: { user: RankedUser; period
           <p className="vk-sub">Se registró el {fullDay(localDay(user.createdAt))} · {!last ? 'nunca volvió a entrar' : last === 'Hoy' || last === 'Ayer' ? `entró ${last.toLowerCase()}` : `entró el ${last}`}</p>
         </div>
       </div>
-      <Loaded metric={detail}>{(data) => <Detail data={data} period={period} />}</Loaded>
+      <Loaded metric={detail} skeleton={(
+        <div className="vk-shine">
+          <div className="vk-facts"><span><Bone width="110px" /></span><span><Bone width="60px" /></span></div>
+          <p className="vk-sub">{rangeText(period)}</p>
+          <FigureBones names={FIGURES} />
+          <h3>Escaneos por mes</h3>
+          <ChartBones small />
+          <h3>Insignias</h3>
+          <RowBones rows={4} shape="avatar" />
+        </div>
+      )}>
+        {(data) => <Detail data={data} period={period} />}
+      </Loaded>
     </Drawer>
   );
 }
@@ -36,10 +50,7 @@ function Detail({ data: { user, stats, months, badges, last }, period }: { data:
         {!user.profiled && <span>Perfil sin completar</span>}
       </div>
       <p className="vk-sub">{rangeText(period)}</p>
-      <Figures items={[
-        [stats.points, 'Puntos'], [stats.scans, 'Escaneos'], [stats.uploads, 'Productos cargados'],
-        [stats.approved, 'Aprobados'], [stats.carts, 'Compras'], [stats.reports, 'Reportes aprobados'],
-      ]} />
+      <Figures items={[stats.points, stats.scans, stats.uploads, stats.approved, stats.carts, stats.reports].map((n, i) => [n, FIGURES[i]])} />
       <h3>Escaneos por mes</h3>
       <MonthChart months={months} />
       <h3>Insignias</h3>

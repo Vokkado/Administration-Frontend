@@ -1,20 +1,24 @@
 /** Estadísticas → Productos (rediseñada 2026-12-22): qué escanean, qué les dice la app, dónde y cuánto gasta la IA. */
 import { useState } from 'react';
 import {
-  Bars, Card, Chip, count, Empty, FiltersMenu, Hero, Loaded, type Measure, number, PanelPage, PanelTop, PeriodPicker,
-  ProductPhoto, RankTable, SearchBox, Segmented, Stack, TeamSwitch, useMetric, usePage, useSearch,
+  BarBones, Bars, Bone, Card, Chip, count, Empty, FiltersMenu, Hero, HeroSkeleton, Loaded, type Measure, number,
+  PanelPage, PanelTop, PeriodPicker, ProductPhoto, RankTable, SearchBox, Segmented, Skeleton, Stack, StackBones,
+  TeamSwitch, TextBone, useMetric, usePage, useSearch,
 } from '../../components/panel';
 import { StatisticsService, type ProductMeasure, type ProductSort, type ProductsReport, type RankedProduct, type StatsFilters } from '../../services/statistics.service';
 import { AiCosts } from './components/AiCosts';
 import { ProductDrawer, Score } from './components/ProductDrawer';
 import { ScanMap } from './components/ScanMap';
-import { scoreParts, verdictParts } from './components/scores';
+import { SCORE_NAMES, scoreParts, VERDICT_NAMES, verdictParts } from './components/scores';
 import { useStatsFilters } from './components/useStatsFilters';
 import './Statistics.css';
 
 const FILTERS = ['gender', 'ageBucket'] as const;
 const PAGE_SIZE = 8;
 const ZONES = 7;
+const SCORES = { title: 'Qué puntaje tienen', note: 'Los productos que escanean' };
+const VERDICTS = { title: 'Qué les dijo la app', note: 'El veredicto personal, en cada escaneo' };
+const NOWHERE: ProductsReport['map']['points'] = [];
 const MEASURES: Measure<ProductMeasure>[] = [
   { key: 'scans', label: 'Escaneos', one: 'escaneo', many: 'escaneos', fromScans: true },
   { key: 'people', label: 'Personas', one: 'persona', many: 'personas', fromScans: true },
@@ -37,20 +41,29 @@ export function ProductStatisticsPage() {
         <FiltersMenu fields={FILTERS} value={filters} onChange={set} />
         <PeriodPicker value={filters.period} onChange={setPeriod} />
       </PanelTop>
-      <Loaded metric={report}>
+      <Loaded metric={report} skeleton={(
+        <>
+          <HeroSkeleton measures={MEASURES} period={filters.period} includeTeam={filters.includeTeam} group={group} onGroup={setGroup} />
+          <div className="vk-grid three even">
+            <Card title="Qué tipo de producto" note={<TextBone like="38 tipos distintos, los más escaneados" />}><BarBones names={6} /></Card>
+            <Card {...SCORES}><StackBones names={SCORE_NAMES} /></Card>
+            <Card {...VERDICTS}><StackBones names={VERDICT_NAMES} /></Card>
+          </div>
+        </>
+      )}>
         {(data) => (
           <>
             <Hero report={data} measures={MEASURES} period={filters.period} includeTeam={filters.includeTeam} group={group} onGroup={setGroup} />
             <div className="vk-grid three even">
               <Types types={data.types} scans={data.now.scans} />
-              <Card title="Qué puntaje tienen" note="Los productos que escanean"><Stack items={scoreParts(data.scores)} /></Card>
-              <Card title="Qué les dijo la app" note="El veredicto personal, en cada escaneo"><Stack items={verdictParts(data.verdicts)} /></Card>
+              <Card {...SCORES}><Stack items={scoreParts(data.scores)} /></Card>
+              <Card {...VERDICTS}><Stack items={verdictParts(data.verdicts)} /></Card>
             </div>
           </>
         )}
       </Loaded>
       <Ranking filters={filters} />
-      <Loaded metric={report}>{(data) => <Where map={data.map} scans={data.now.scans} />}</Loaded>
+      {!report.error && <Where data={report.data} updating={report.loading} />}
       <AiCosts period={filters.period} />
     </PanelPage>
   );
@@ -64,17 +77,19 @@ function Types({ types, scans }: { types: ProductsReport['types']; scans: number
   );
 }
 
-function Where({ map, scans }: { map: ProductsReport['map']; scans: number }) {
-  const located = map.zones.reduce((n, z) => n + z.n, 0);
+/** El mapa está desde el principio, así va cargando mientras llegan los escaneos. */
+function Where({ data, updating }: { data: ProductsReport | null; updating: boolean }) {
+  const zones = data?.map.zones ?? [];
+  const located = zones.reduce((n, z) => n + z.n, 0);
   return (
     <Card className="vk-below" title="Dónde escanean">
-      <div className="vk-map-grid">
-        <ScanMap points={map.points} />
+      <div className={`vk-map-grid${data && updating ? ' vk-updating' : ''}`}>
+        <ScanMap points={data?.map.points ?? NOWHERE} />
         <div>
-          {located === 0 ? <Empty title="Sin ubicaciones en estas fechas" /> : (
+          {!data ? <Skeleton><div className="vk-shine"><p className="vk-sub"><Bone width="190px" /></p><BarBones names={ZONES} /></div></Skeleton> : located === 0 ? <Empty title="Sin ubicaciones en estas fechas" /> : (
             <>
-              <p className="vk-sub">{number(located)} de {count(scans, 'escaneo', 'escaneos')} con ubicación</p>
-              <Bars total={located} items={map.zones.slice(0, ZONES).map((z) => ({ label: z.name, value: z.n }))} />
+              <p className="vk-sub">{number(located)} de {count(data.now.scans, 'escaneo', 'escaneos')} con ubicación</p>
+              <Bars total={located} items={zones.slice(0, ZONES).map((z) => ({ label: z.name, value: z.n }))} />
             </>
           )}
         </div>
@@ -103,14 +118,14 @@ function Ranking({ filters }: { filters: StatsFilters }) {
     )}>
       <RankTable metric={products} sort={sort} onSort={setSort} page={page} size={PAGE_SIZE} onPage={setPage} onOpen={setOpen}
         empty={<Empty title="No hay productos">Probá con otra búsqueda o un período más largo.</Empty>}
-        first={{ label: 'Producto', cell: (p) => (
+        first={{ label: 'Producto', like: ['Galletitas de avena y pasas 150 g', 'Marca del producto'], bone: <span className="vk-photo vk-block" />, cell: (p) => (
           <>
             <ProductPhoto src={p.image} />
             <span className="vk-grow"><b>{p.name}</b><span className="vk-sub">{p.brand || p.type}{!p.validated && <> <Chip tone="warn">Sin validar</Chip></>}</span></span>
           </>
         ) }}
         columns={[
-          { label: 'Puntaje', cell: (p) => <Score {...p} /> },
+          { label: 'Puntaje', bone: <span className="vk-score vk-block" />, cell: (p) => <Score {...p} /> },
           { sort: 'scans', label: 'Escaneos', cell: (p) => number(p.scans), zero: (p) => !p.scans },
           { sort: 'people', label: 'Personas', cell: (p) => number(p.people), zero: (p) => !p.people },
           { sort: 'toCart', label: 'Al carrito', cell: (p) => number(p.toCart), zero: (p) => !p.toCart },

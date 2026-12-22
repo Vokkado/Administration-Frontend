@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import type { Period, SeriesGroup } from '../../services/appMetrics.service';
 import type { StatsReport } from '../../services/statistics.service';
 import { LineChart, type ChartPoint } from './LineChart';
+import { Bone, ChartBones } from './Skeleton';
 import { Chip, Difference, Segmented } from './Basics';
 import { comparable, dayMonth, FIRST_DAY, monthName, previousOf, rangeText, today, whenText } from './period';
 import { count, number } from './text';
@@ -35,6 +36,35 @@ export function PlotFrame({ period, before, team, group, onGroup, children }: {
       </div>
       {children}
     </div>
+  );
+}
+
+export const NOTHING_BEFORE = 'Sin datos anteriores';
+
+/** Los números de arriba y su gráfico, mientras cargan. note: lo que va debajo del número, si ya se sabe. */
+export function HeroBones({ items, chosen = 0, period, before, team, group, onGroup }: {
+  items: { label: string; note?: string }[]; chosen?: number; period: Period; before: Period | null; team: boolean; group: SeriesGroup; onGroup: (g: SeriesGroup) => void;
+}) {
+  return (
+    <section className="vk-card vk-hero">
+      <div className="vk-kpis">
+        {items.map(({ label, note }, i) => (
+          <div key={label} className={`vk-kpi${i === chosen ? ' on' : ''}`}><span>{label}</span><strong><Bone width="2.2ch" /></strong><small>{note ?? <Bone width="96px" />}</small></div>
+        ))}
+      </div>
+      <PlotFrame period={period} before={before} team={team} group={group} onGroup={onGroup}><ChartBones /></PlotFrame>
+    </section>
+  );
+}
+
+/** Hero todavía sin datos. */
+export function HeroSkeleton<K extends string>({ measures, period, includeTeam, group, onGroup }: {
+  measures: Measure<K>[]; period: Period; includeTeam: boolean; group: SeriesGroup; onGroup: (g: SeriesGroup) => void;
+}) {
+  const compare = comparable(period);
+  return (
+    <HeroBones items={measures.map((m) => ({ label: m.label, note: includeTeam || m.note || compare ? undefined : NOTHING_BEFORE }))}
+      period={period} before={!includeTeam && compare ? previousOf(period) : null} team={includeTeam} group={group} onGroup={onGroup} />
   );
 }
 
@@ -79,7 +109,7 @@ export function Hero<K extends string>({ report, measures, period, includeTeam, 
               {includeTeam ? <Chip tone="warn">{number(report.team[m.key])} de socios</Chip>
                 : m.note ? m.note(report.now)
                 : compare ? <Difference value={report.now[m.key]} previous={report.before[m.key]} />
-                : 'Sin datos anteriores'}
+                : NOTHING_BEFORE}
             </small>
           </button>
         ))}

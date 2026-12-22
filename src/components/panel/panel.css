@@ -185,7 +185,9 @@ button.vk-square:disabled { opacity: 0.3; cursor: default; }
 /* Mientras carga. El brillo es uno solo por tarjeta y va por debajo de los títulos. */
 .vk-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .vk-bone { display: inline-block; max-width: 100%; height: 0.78em; border-radius: 6px; background: var(--vk-bone); vertical-align: -0.04em; }
+.vk-bone.text { display: inline; border-radius: 0; background: linear-gradient(var(--vk-bone), var(--vk-bone)) center / 100% 0.72em no-repeat; -webkit-box-decoration-break: clone; box-decoration-break: clone; color: transparent; font-style: normal; user-select: none; }
 .vk-page .vk-block { background: var(--vk-bone); color: transparent; }
+.vk-round { display: block; flex-shrink: 0; aspect-ratio: 1; border-radius: 50%; }
 .vk-chip.vk-block { flex-shrink: 0; width: 74px; height: 22px; }
 .vk-button.vk-block { flex-shrink: 0; width: 82px; }
 .vk-seg.vk-block { width: 216px; height: 44px; background: var(--vk-idle); }
@@ -198,6 +200,11 @@ button.vk-square:disabled { opacity: 0.3; cursor: default; }
 .vk-shine::after { content: ''; position: absolute; z-index: 1; inset: 0; background: linear-gradient(100deg, transparent 30%, #ffffffb3 50%, transparent 70%); transform: translateX(-100%); animation: vk-shine 1.6s ease-in-out infinite; pointer-events: none; }
 .vk-shine { position: relative; overflow: hidden; }
 .vk-skeleton h2,
+.vk-skeleton h3,
+.vk-skeleton dt,
+.vk-skeleton th,
+.vk-skeleton .vk-bar span,
+.vk-skeleton .vk-stack-list span,
 .vk-skeleton .vk-head > :last-child:not(.vk-block),
 .vk-skeleton .vk-step > div > span,
 .vk-skeleton .vk-kpi > span { position: relative; z-index: 2; }
@@ -315,11 +322,12 @@ button.vk-square:disabled { opacity: 0.3; cursor: default; }
 .vk-table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .vk-table th { padding-bottom: 6px; text-align: right; font-size: 13px; font-weight: 500; color: var(--vk-soft); white-space: nowrap; }
 .vk-table tr > :first-child { text-align: left; }
-.vk-table th button { display: inline-flex; align-items: center; gap: 3px; min-height: 36px; padding: 0 0 0 10px; border: 0; background: none; }
+.vk-table th button { display: inline-flex; align-items: center; gap: 3px; min-height: 36px; padding: 0 0 0 10px; border: 0; background: none; text-align: inherit; }
 .vk-page .vk-table th[aria-sort] button { font-weight: 600; color: var(--color-primary-dark); }
 .vk-table th button:hover { color: var(--color-primary-dark); }
 .vk-table th svg { width: 14px; height: 14px; }
 .vk-table tr > :not(:first-child) { padding-left: 14px; }
+.vk-table td:not(:first-child) { white-space: nowrap; }
 .vk-table td { padding: 9px 0; border-top: 1px solid var(--vk-line); text-align: right; font-variant-numeric: tabular-nums; }
 .vk-table tbody tr { cursor: pointer; }
 .vk-table tbody tr:hover td { background: var(--vk-hover); }
@@ -385,10 +393,11 @@ button.vk-square:disabled { opacity: 0.3; cursor: default; }
   .vk-grid.three,
   .vk-grid.people { grid-template-columns: minmax(0, 1fr); }
   .vk-kpi { padding: 16px 12px 14px 14px; }
-  .vk-kpi > span { font-size: 13px; white-space: nowrap; letter-spacing: -0.01em; }
+  .vk-kpi > span { font-size: 12px; white-space: nowrap; letter-spacing: -0.01em; }
   .vk-kpi strong { font-size: 28px; }
   .vk-grid.three.even { grid-template-columns: minmax(0, 1fr); }
   .vk-table .medals { display: none; }
+  .vk-table th { white-space: normal; }
 }
 
 @media (max-width: 640px) {

@@ -1,8 +1,8 @@
 import { useState, type ReactNode } from 'react';
 import { IoBarcodeOutline, IoChevronForward, IoNotificationsOutline, IoSearchOutline, IoWarningOutline } from 'react-icons/io5';
 import {
-  Bone, Card, ChartBones, type ChartPoint, Chip, comparable, count, dayMonth, defaultGroup, Difference, Empty, FIRST_DAY, initials,
-  LineChart, LineBones, Loaded, monthName, number, percent, PlotFrame, previousOf, StepBones, Steps, today, useMetric, whenText,
+  Bone, Card, type ChartPoint, Chip, comparable, count, dayMonth, defaultGroup, Difference, Empty, FIRST_DAY, HeroBones, initials,
+  LineChart, LineBones, Loaded, monthName, NOTHING_BEFORE, number, percent, PlotFrame, previousOf, StepBones, Steps, today, useMetric, whenText,
 } from '../../../components/panel';
 import {
   AppMetricsService, type ActivityReport, type NotificationsReport, type PeopleFilters, type SeriesGroup,
@@ -18,7 +18,6 @@ const MEASURES: { key: Measure; label: string; one: string; many: string }[] = [
   { key: 'signups', label: 'Cuentas nuevas', one: 'cuenta nueva', many: 'cuentas nuevas' },
   { key: 'uploads', label: 'Productos cargados', one: 'producto cargado', many: 'productos cargados' },
 ];
-const NOTHING_BEFORE = 'Sin datos anteriores';
 const FUNNEL = { title: 'Dónde se caen', note: 'De los que se registraron en estas fechas' };
 const FUNNEL_STEPS = ['Se registraron', 'Completaron el perfil', 'Escanearon algo', 'Escanearon otro día'];
 const RETURN = { title: '¿Vuelven?', note: 'Por mes de registro' };
@@ -45,16 +44,9 @@ export function SummaryPanel({ filters, version, pending, waiting, reach, errors
   return (
     <Loaded metric={report} skeleton={(
       <>
-        <section className="vk-card vk-hero">
-          <div className="vk-kpis">
-            {MEASURES.map((m) => (
-              <div key={m.key} className={`vk-kpi${measure === m.key ? ' on' : ''}`}><span>{m.label}</span><strong><Bone width="2.2ch" /></strong><small>{!filters.includeTeam && m.key !== 'opened' && !comparable(filters.period) ? NOTHING_BEFORE : <Bone width="96px" />}</small></div>
-            ))}
-          </div>
-          <PlotFrame period={filters.period} before={measure !== 'opened' && comparable(filters.period) ? previousOf(filters.period) : null} team={filters.includeTeam} group={group} onGroup={setGroup}>
-            <ChartBones />
-          </PlotFrame>
-        </section>
+        <HeroBones chosen={MEASURES.findIndex((m) => m.key === measure)} period={filters.period} team={filters.includeTeam} group={group} onGroup={setGroup}
+          before={!filters.includeTeam && measure !== 'opened' && comparable(filters.period) ? previousOf(filters.period) : null}
+          items={MEASURES.map(({ key, label }) => ({ label, note: filters.includeTeam || key === 'opened' || comparable(filters.period) ? undefined : NOTHING_BEFORE }))} />
         <div className="vk-grid three">
           <Card title="Para atender"><TodoBones /></Card>
           <Card {...FUNNEL}><StepBones labels={FUNNEL_STEPS} /><p className="vk-drop"><Bone width="70%" /></p></Card>
