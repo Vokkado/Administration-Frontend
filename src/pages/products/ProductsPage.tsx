@@ -2,6 +2,7 @@
  * Página de Gestión de Productos
  */
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { AdminLayout } from '../../components/layout/AdminLayout';
 import { Button, ConfirmDialog, Pagination, PageHeader, NotificationBanner, SearchInput } from '../../components/ui';
 import { ProductModal } from './components/ProductModal';
@@ -107,13 +108,17 @@ export function ProductsPage() {
     setCurrentPage(1);
   };
 
+  // Actividad manda acá con el código que falta: ?nuevo=<código> abre la carga con el código puesto.
+  const [params, setParams] = useSearchParams();
+  const newBarcode = params.get('nuevo') ?? '';
+
   // Modal state
-  const [showModal, setShowModal] = useState(false);
+  const [showModal, setShowModal] = useState(newBarcode !== '');
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [formData, setFormData] = useState<ProductFormData>({
     name: '',
     brand: '',
-    barcode: '',
+    barcode: newBarcode,
     categoryId: '',
     registrationName: '',
     registrationCode: '',
@@ -226,6 +231,7 @@ export function ProductsPage() {
   };
 
   const closeModal = () => {
+    if (newBarcode) setParams({}, { replace: true });
     setShowModal(false);
     setEditingProduct(null);
     setError('');

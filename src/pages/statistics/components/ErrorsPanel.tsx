@@ -1,118 +1,148 @@
-import { useEffect, useState } from 'react';
-import { LoadingSpinner, NotificationBanner } from '../../../components/ui';
-import { AppMetricsService, type ErrorsReport } from '../../../services/appMetrics.service';
-import { MetricLine } from './MetricLine';
-import { Segmented, Tile } from './MetricControls';
-import { PhoneErrors } from './PhoneErrors';
+import { useState, type ReactNode } from 'react';
+import { IoChevronDown, IoPhonePortraitOutline, IoWarningOutline } from 'react-icons/io5';
+import { AppMetricsService, type ErrorsReport, type Period } from '../../../services/appMetrics.service';
+import { ActivityChart } from './ActivityChart';
+import { Card, Chip, Empty, Loaded, Paged } from './ActivityBits';
+import { agoText, dayMonth, hourText, longDay, rangeText, today } from './period';
+import { count, duration, number, times } from './text';
+import { useMetric, type Metric } from './useMetric';
 
-const PERIODS = [{ value: '1', label: '24 horas' }, { value: '7', label: '7 días' }, { value: '30', label: '30 días' }];
-
-const PLACES = [{ value: 'servidor', label: 'Servidor' }, { value: 'telefono', label: 'Teléfono' }];
-
-const number = (n: number) => n.toLocaleString('es-UY');
-const time = (ms: number) => (ms < 1000 ? `${ms} ms` : `${(ms / 1000).toFixed(1).replace('.', ',')} s`);
+/** Los errores más comunes, en palabras. El resto se muestra como lo escribió el servidor. */
+const PROBLEMS: [RegExp, string][] = [
+  [/registrar dispositivo/i, 'No se pudo registrar un teléfono para los avisos'],
+  [/connection slots|too many clients/i, 'La base se quedó sin conexiones'],
+  [/invalid input syntax for type uuid/i, 'Llegó un código interno inválido'],
+  [/not allowed by cors/i, 'Un sitio no autorizado quiso usar el servidor'],
+  [/operator does not exist|syntax error at/i, 'Una consulta a la base estaba mal escrita'],
+  [/timeout|timed out/i, 'Tardó demasiado y se cortó'],
+];
+const REQUESTS: [RegExp, string][] = [
+  [/analyze-images$/, 'Leer las fotos de un producto'],
+  [/analyze-enriched$/, 'Analizar un producto con más datos'],
+  [/analyze-from-cover$/, 'Analizar desde la portada'],
+  [/generate-text$/, 'Escribir el texto del veredicto'],
+  [/ai\/extract$/, 'Leer la etiqueta al validar'],
+  [/ai\/orient$/, 'Enderezar las fotos al validar'],
+  [/ai\/map$/, 'Buscar los ingredientes en el catálogo al validar'],
+  [/ai\/sources$/, 'Buscar fuentes al validar'],
+  [/suggest-category$/, 'Sugerir la categoría al validar'],
+  [/validation\/[^/]+\/approve$/, 'Validar un producto'],
+  [/suggest-attributes$/, 'Sugerir atributos de un ingrediente'],
+  [/metrics\/errors$/, 'Leer los errores de esta pantalla'],
+  [/alternatives$/, 'Buscar alternativas a un producto'],
+  [/\/prices/, 'Ver precios'],
+];
+const inWords = (list: [RegExp, string][], text: string) => list.find(([pattern]) => pattern.test(text))?.[1];
+/** Los ids largos no dicen nada: se muestran como "…". */
+const shortPath = (path: string) => path.replace(/[0-9a-f]{8}-[0-9a-f-]{27}/gi, '…').replace(/^\/api/, '') || '/';
 /** Se redondea para abajo: con un solo error no puede decir 100 %. */
 const okRate = (errors: number, requests: number) => (requests
   ? `${(Math.floor((1 - errors / requests) * 10000) / 100).toFixed(2).replace('.', ',')} %` : '–');
-const dayMonth = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
-const when = (iso: string | null) => (iso
-  ? new Date(iso).toLocaleString('es-UY', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false })
-  : '–');
-/** Los ids largos no dicen nada: se muestran como "…". */
-const shortPath = (path: string) => path.replace(/[0-9a-f]{8}-[0-9a-f-]{27}/gi, '…').replace(/^\/api/, '') || '/';
+const lastTime = (at: string | null) => (at ? ` · último: ${agoText(at)}, ${hourText(at)}` : '');
 
-export function ErrorsPanel() {
-  const [where, setWhere] = useState('servidor');
-  const [days, setDays] = useState('7');
-
+export function ErrorsPanel({ server, period }: { server: Metric<ErrorsReport>; period: Period }) {
   return (
     <>
-      <div className="activity-toolbar">
-        <Segmented label="Dónde" value={where} options={PLACES} onChange={setWhere} />
-        <Segmented label="Período" value={days} options={PERIODS} onChange={setDays} />
-      </div>
-      {where === 'telefono' ? <PhoneErrors days={days} /> : <ServerErrors days={days} />}
+      <Loaded metric={server}>{(data) => <Server data={data} period={period} />}</Loaded>
+      <Phones period={period} />
     </>
   );
 }
 
-function ServerErrors({ days }: { days: string }) {
-  const [data, setData] = useState<ErrorsReport | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    let alive = true;
-    setLoading(true);
-    AppMetricsService.getErrors(days)
-      .then((d) => { if (alive) { setData(d); setError(null); } })
-      .catch((e) => { if (alive) { setData(null); setError(e?.response?.data?.message || 'No se pudieron leer los errores.'); } })
-      .finally(() => { if (alive) setLoading(false); });
-    return () => { alive = false; };
-  }, [days]);
-
+function Server({ data, period }: { data: ErrorsReport; period: Period }) {
+  const slowest = Math.max(1, ...data.slow.map((s) => s.p95));
   return (
     <>
-      {error && <NotificationBanner type="error" message={error} />}
-      {loading && !data && <LoadingSpinner />}
-
-      {data && (
-        <div className={loading ? 'activity-updating' : undefined} aria-busy={loading}>
-          <div className="activity-tiles">
-            <Tile label="Errores" value={number(data.errors)} detail="Pedidos que fallaron por un problema del servidor" />
-            <Tile label="Salieron bien" value={okRate(data.errors, data.requests)} detail={`De ${number(data.requests)} pedidos de la app, el panel y el portal`} />
-            <Tile label="Demora habitual" value={time(data.p50)} detail="La mitad de los pedidos tarda esto o menos" />
-            <Tile label="Los más lentos" value={time(data.p95)} detail="1 de cada 20 pedidos tarda más que esto" />
-          </div>
-
-          {data.byDay.length > 1 && (
-            <section className="activity-card">
-              <h3>Errores por día</h3>
-              <MetricLine hint="Tocá un punto para ver el detalle."
-                points={data.byDay.map((d) => ({
-                  key: d.day, label: dayMonth(d.day), value: d.errors,
-                  detail: `${dayMonth(d.day)}: ${d.errors} ${d.errors === 1 ? 'error' : 'errores'} en ${number(d.requests)} pedidos`,
-                }))} />
-            </section>
+      <div className="act-grid two">
+        <Card title="El servidor respondió bien">
+          <p className="act-big">{okRate(data.errors, data.requests)}</p>
+          <p className="act-sub">{count(data.errors, 'error', 'errores')} en {count(data.requests, 'pedido', 'pedidos')} · {rangeText(period)}</p>
+          {data.requests > 0 && <p className="act-sub act-speed">Lo normal tarda {duration(data.p50)}. 1 de cada 20 pedidos tarda más de {duration(data.p95)}.</p>}
+        </Card>
+        <Card title="Errores por día">
+          {data.byDay.length === 0 ? <Empty title="No hay pedidos en estas fechas" /> : (
+            <ActivityChart small name="Errores por día" live={period.to === today()} points={data.byDay.map((d) => ({
+              key: d.day, label: dayMonth(d.day), value: d.errors,
+              tip: <><span>{longDay(d.day)}</span><b>{count(d.errors, 'error', 'errores')}</b><span>en {number(d.requests)} pedidos</span></>,
+            }))} />
           )}
-
-          <section className="activity-card">
-            <h3>Qué falló</h3>
-            {data.problems.length === 0 ? <p className="activity-muted">Ningún error en este período.</p> : (
-              <table className="activity-table activity-table-text">
-                <thead><tr><th>Error</th><th>Veces</th><th>Usuarios</th><th>Última vez</th></tr></thead>
-                <tbody>
-                  {data.problems.map((p) => (
-                    <tr key={`${p.method}-${p.message}`}>
-                      <td>{p.message}<small>{p.method} {shortPath(p.path)}</small></td>
-                      <td data-label="Veces">{p.count}</td>
-                      <td data-label="Usuarios">{p.users || '–'}</td>
-                      <td data-label="Última vez">{when(p.last)}</td>
-                    </tr>
+        </Card>
+      </div>
+      <div className="act-grid two top act-below">
+        <Card title="Qué falló en el servidor">
+          {data.problems.length === 0 ? <Empty title="Ningún error en estas fechas" /> : (
+            <Paged items={data.problems} size={6}>
+              {(page) => (
+                <ul className="act-rows">
+                  {page.map((p) => (
+                    <Problem key={`${p.method}-${p.path}-${p.message}`} icon={<IoWarningOutline />} title={inWords(PROBLEMS, p.message) ?? p.message}
+                      note={`${times(p.count)}${p.users ? ` · ${count(p.users, 'persona', 'personas')}` : ''}${lastTime(p.last)}`}>
+                      <p className="act-code">{p.method} {shortPath(p.path)}<br />{p.message}</p>
+                    </Problem>
                   ))}
-                </tbody>
-              </table>
-            )}
-          </section>
-
-          <section className="activity-card">
-            <h3>Lo que más demora</h3>
-            <p className="activity-muted">1 de cada 20 veces tarda más que esto. Solo lo que se usó 10 veces o más.</p>
-            <table className="activity-table activity-table-text">
-              <thead><tr><th>Pedido</th><th>Veces</th><th>Demora</th></tr></thead>
-              <tbody>
-                {data.slow.map((s) => (
-                  <tr key={`${s.method}-${s.route}`}>
-                    <td>{s.method} {shortPath(s.route)}</td>
-                    <td data-label="Veces">{number(s.count)}</td>
-                    <td data-label="Demora">{time(s.p95)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </section>
-        </div>
-      )}
+                </ul>
+              )}
+            </Paged>
+          )}
+        </Card>
+        <Card title="Lo que más demora" note="1 de cada 20 veces tarda más que esto. Solo lo que se usó 10 veces o más.">
+          {data.slow.length === 0 ? <Empty title="Nada se usó tanto en estas fechas" /> : data.slow.slice(0, 8).map((s) => (
+            <div key={`${s.method}-${s.route}`} className="act-slow" title={`${s.method} ${shortPath(s.route)} · ${times(s.count)}`}>
+              <span>{inWords(REQUESTS, s.route) ?? shortPath(s.route)}</span>
+              <div className="act-track"><i style={{ width: `${(s.p95 / slowest) * 100}%` }} /></div>
+              <b>{duration(s.p95)}</b>
+            </div>
+          ))}
+        </Card>
+      </div>
     </>
+  );
+}
+
+function Problem({ icon, title, note, side, children }: { icon: ReactNode; title: string; note: string; side?: ReactNode; children: ReactNode }) {
+  return (
+    <li>
+      <details className="act-details">
+        <summary>
+          <span className="act-icon bad" aria-hidden>{icon}</span>
+          <span className="act-grow"><b>{title}</b><span className="act-sub">{note}</span></span>
+          {side}<IoChevronDown aria-hidden className="act-caret" />
+        </summary>
+        {children}
+      </details>
+    </li>
+  );
+}
+
+/** Lo que falló dentro del teléfono, agrupado: el mismo mensaje en la misma pantalla es un solo error. */
+function Phones({ period }: { period: Period }) {
+  const [version, setVersion] = useState('');
+  const report = useMetric(`${period.from}|${period.to}|${version}`, () => AppMetricsService.getPhoneErrors(period, version), 'No se pudieron cargar los errores del teléfono. Probá de nuevo en unos segundos.');
+  const versions = report.data?.versions ?? [];
+  return (
+    <Card className="act-below" title="Qué falló en el teléfono" note="Primero los que cierran la app. Los mandan las versiones que ya traen este registro." side={versions.length > 1 && (
+      <select className="act-select" aria-label="Versión de la app" value={version} onChange={(e) => setVersion(e.target.value)}>
+        <option value="">Todas las versiones</option>
+        {versions.map((v) => <option key={v.version} value={v.version}>{v.version} ({v.times})</option>)}
+      </select>
+    )}>
+      <Loaded metric={report}>
+        {({ groups }) => (groups.length === 0 ? <Empty title="Ningún error en estas fechas" /> : (
+          <Paged key={version} items={groups} size={6}>
+            {(page) => (
+              <ul className="act-rows">
+                {page.map((g) => (
+                  <Problem key={g.id} icon={<IoPhonePortraitOutline />} title={g.message} side={g.fatal && <Chip tone="down">Cierra la app</Chip>}
+                    note={`${g.screen ? `Pantalla ${g.screen}` : 'Pantalla desconocida'} · ${times(g.times)}${lastTime(g.last)}`}>
+                    <p className="act-sub">{[g.versions.length > 0 && `Versión ${g.versions.join(', ')}`, g.systems.join(', '), g.devices.join(', '), g.users > 0 && count(g.users, 'persona', 'personas'), `primera vez: ${agoText(g.first)}`].filter(Boolean).join(' · ')}</p>
+                    {g.stack && <pre className="act-code">{g.stack}</pre>}
+                  </Problem>
+                ))}
+              </ul>
+            )}
+          </Paged>
+        ))}
+      </Loaded>
+    </Card>
   );
 }

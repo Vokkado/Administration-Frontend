@@ -4,37 +4,48 @@ import { apiService } from './api.service';
 export interface Compared { value: number; previous: number }
 export type SeriesGroup = 'day' | 'week' | 'month';
 
-export interface ActivityFilters {
+/** De día a día en hora de Uruguay ("AAAA-MM-DD"), con los dos incluidos. */
+export interface Period { from: string; to: string }
+
+export interface PeopleFilters {
+  period: Period;
   includeTeam: boolean;
-  days: string;
-  group: SeriesGroup;
   platform: string;
   gender: string;
   ageBucket: string;
 }
 
-interface SeriesCounts { active: number; scans: number; opened: number; signups: number; uploads?: number }
+interface SeriesCounts { active: number; scans: number; signups: number; uploads: number }
 /** team: la parte de los socios. adminScans: lo del escáner admin, que no suma en scans. Los dos, solo con socios. */
-/** uploads: un backend anterior al 2026-12-22 no lo manda. */
-export interface SeriesPoint extends SeriesCounts { start: string; team?: SeriesCounts | null; adminScans?: number | null }
-export interface Funnel { signups: number; profiled: number; scanned: number; repeated: number; active: number }
+/** opened en null: todavía no se registraban las aperturas. previous: el mismo tramo del período anterior. */
+export interface SeriesPoint extends SeriesCounts {
+  start: string;
+  end: string;
+  opened: number | null;
+  previous: SeriesCounts;
+  team?: SeriesCounts & { opened: number };
+  adminScans?: number;
+}
+export interface Funnel { signups: number; profiled: number; scanned: number; repeated: number }
 
 export interface ActivityReport {
   days: number;
   group: SeriesGroup;
   teamAccounts: number;
-  week: Compared;
   active: Compared;
-  products: Compared & { scans: number };
+  scans: Compared;
+  signups: Compared;
+  uploads: Compared;
+  /** De los activos del período anterior, cuántos no volvieron a escanear en este. */
   churn: { before: number; lost: number };
-  /** Abrieron la app. since: desde qué día se registra (null = todavía no hay datos). */
-  opens: { value: number; noScan: number; since: string | null };
+  /** Abrieron la app. since: desde qué día se registra. value en null: el período es anterior. */
+  opens: { value: number | null; noScan: number; since: string | null };
   series: SeriesPoint[];
   funnel: Funnel;
   /** week1 / month1 en null: todavía no pasaron los días para saberlo. */
   cohorts: { month: string; signups: number; scanned: number; week1: number | null; month1: number | null }[];
-  /** Solo con socios (un backend anterior a 2026-12-22 no los manda). */
-  team?: { week: number; active: number; scans: number; noScan: number; funnel: Funnel };
+  /** Solo con socios. */
+  team?: { active: number; scans: number; signups: number; uploads: number; opened: number; noScan: number; funnel: Funnel };
   adminScanner?: {
     scans: number; products: number; withPhotos: number;
     people: { id: string; name: string | null; scans: number; products: number; withPhotos: number }[];
@@ -104,37 +115,43 @@ export interface PhoneErrorsReport {
   versions: { version: string; times: number; fatal: number }[];
 }
 
+export interface Person { id: string; name: string | null; email: string | null; isTeam: boolean; last: string | null; scans: number }
+
 export interface TeamAccount { id: string; name: string | null; email: string | null; isTeam: boolean; scans: number }
 
 interface Envelope<T> { data: T }
 
+const inPeriod = ({ from, to }: Period, more: Record<string, string | boolean> = {}) => {
+  const qs = new URLSearchParams({ from, to });
+  for (const [key, value] of Object.entries(more)) if (value !== '') qs.set(key, String(value));
+  return qs;
+};
+
 export const AppMetricsService = {
-  async getActivity(f: ActivityFilters): Promise<ActivityReport> {
-    const qs = new URLSearchParams({ includeTeam: String(f.includeTeam), days: f.days, group: f.group });
-    if (f.platform) qs.set('platform', f.platform);
-    if (f.gender) qs.set('gender', f.gender);
-    if (f.ageBucket) qs.set('ageBucket', f.ageBucket);
-    return (await apiService.get<Envelope<ActivityReport>>(`/admin/metrics/activity?${qs}`)).data;
+  async getActivity({ period, ...filters }: PeopleFilters, group: SeriesGroup): Promise<ActivityReport> {
+    return (await apiService.get<Envelope<ActivityReport>>(`/admin/metrics/activity?${inPeriod(period, { ...filters, group })}`)).data;
   },
-  async getErrors(days: string): Promise<ErrorsReport> {
-    return (await apiService.get<Envelope<ErrorsReport>>(`/admin/metrics/errors?days=${days}`)).data;
+  async getErrors(period: Period): Promise<ErrorsReport> {
+    return (await apiService.get<Envelope<ErrorsReport>>(`/admin/metrics/errors?${inPeriod(period)}`)).data;
   },
-  async getMissing(days: string, includeTeam: boolean): Promise<MissingReport> {
-    return (await apiService.get<Envelope<MissingReport>>(`/admin/metrics/missing?days=${days}&includeTeam=${includeTeam}`)).data;
+  async getMissing(period: Period, includeTeam: boolean): Promise<MissingReport> {
+    return (await apiService.get<Envelope<MissingReport>>(`/admin/metrics/missing?${inPeriod(period, { includeTeam })}`)).data;
   },
-  async getNotifications(days: string, includeTeam: boolean): Promise<NotificationsReport> {
-    return (await apiService.get<Envelope<NotificationsReport>>(`/admin/metrics/notifications?days=${days}&includeTeam=${includeTeam}`)).data;
+  async getNotifications(period: Period, includeTeam: boolean): Promise<NotificationsReport> {
+    return (await apiService.get<Envelope<NotificationsReport>>(`/admin/metrics/notifications?${inPeriod(period, { includeTeam })}`)).data;
   },
-  async getDevices(days: string, includeTeam: boolean): Promise<DevicesReport> {
-    return (await apiService.get<Envelope<DevicesReport>>(`/admin/metrics/devices?days=${days}&includeTeam=${includeTeam}`)).data;
+  async getDevices(period: Period, includeTeam: boolean): Promise<DevicesReport> {
+    return (await apiService.get<Envelope<DevicesReport>>(`/admin/metrics/devices?${inPeriod(period, { includeTeam })}`)).data;
   },
-  async getUserActivity(id: string, days: string): Promise<UserActivity> {
-    return (await apiService.get<Envelope<UserActivity>>(`/admin/metrics/users/${id}/activity?days=${days}`)).data;
+  /** Los que usaron la app en el período. Buscando, cualquier cuenta. */
+  async getPeople({ period, ...filters }: PeopleFilters, search: string): Promise<Person[]> {
+    return (await apiService.get<Envelope<Person[]>>(`/admin/metrics/people?${inPeriod(period, { ...filters, search })}`)).data;
   },
-  async getPhoneErrors(days: string, version: string): Promise<PhoneErrorsReport> {
-    const qs = new URLSearchParams({ days });
-    if (version) qs.set('version', version);
-    return (await apiService.get<Envelope<PhoneErrorsReport>>(`/admin/metrics/phone-errors?${qs}`)).data;
+  async getUserActivity(id: string, period: Period): Promise<UserActivity> {
+    return (await apiService.get<Envelope<UserActivity>>(`/admin/metrics/users/${id}/activity?${inPeriod(period)}`)).data;
+  },
+  async getPhoneErrors(period: Period, version: string): Promise<PhoneErrorsReport> {
+    return (await apiService.get<Envelope<PhoneErrorsReport>>(`/admin/metrics/phone-errors?${inPeriod(period, { version })}`)).data;
   },
   async getTeamAccounts(search: string): Promise<TeamAccount[]> {
     const qs = search.trim() ? `?search=${encodeURIComponent(search.trim())}` : '';
