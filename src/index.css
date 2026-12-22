@@ -9,26 +9,27 @@
 :root {
   /* ========== Colores base ========== */
   --color-primary-dark: #22521D;
-  --color-primary: #5B8806;
-  --color-primary-light: #B8C445;
-  --color-secondary: #885B02;
-  --color-alternative: #A7BECE;
+  --color-primary: #22521D;
+  --color-primary-hover: #2f6b28;
+  --color-primary-light: #E3E3E3;
+  --color-secondary: #5A5A5A;
+  --color-alternative: #E3E3E3;
   --color-friendly-white: #F1F1F1;
   --color-dark: #161616;
   --color-white: #FCFCFC;
   --color-grey: #727272;
 
   /* Escala de grises (usados en tablas, bordes, textos secundarios) */
-  --color-grey-50: #F9FAFB;
-  --color-grey-100: #F3F4F6;
-  --color-grey-200: #E5E7EB;
-  --color-grey-300: #D1D5DB;
-  --color-grey-400: #9CA3AF;
-  --color-grey-500: #6B7280;
-  --color-grey-600: #4B5563;
-  --color-grey-700: #374151;
-  --color-grey-800: #1F2937;
-  --color-grey-900: #111827;
+  --color-grey-50: #F6F6F6;
+  --color-grey-100: #F1F1F1;
+  --color-grey-200: #E3E3E3;
+  --color-grey-300: #CFCFCF;
+  --color-grey-400: #9A9A9A;
+  --color-grey-500: #5A5A5A;
+  --color-grey-600: #505050;
+  --color-grey-700: #3C3C3C;
+  --color-grey-800: #2A2A2A;
+  --color-grey-900: #1A1A1A;
 
   /* ========== Colores semánticos ========== */
   --color-background: var(--color-friendly-white);
@@ -37,27 +38,27 @@
   --color-text-secondary: var(--color-secondary);
   --color-text-muted: var(--color-grey);
   --color-border: var(--color-alternative);
-  --color-border-light: #E8EBE8;
+  --color-border-light: #E3E3E3;
 
   /* Status */
   --color-error: #DC2626;
-  --color-success: #4CAF50;
-  --color-warning: #FF9800;
-  --color-info: #2196F3;
+  --color-success: #22521D;
+  --color-warning: #C98A1B;
+  --color-info: #5A5A5A;
 
   /* Status backgrounds (para badges, banners) */
-  --color-error-light: #FFEBEE;
-  --color-success-light: #E8F5E9;
-  --color-warning-light: #FFF3E0;
-  --color-info-light: #E3F2FD;
+  --color-error-light: #FBEAE7;
+  --color-success-light: #EDEDED;
+  --color-warning-light: #FFF1D6;
+  --color-info-light: #EDEDED;
 
   /* Status shades (para badges, filtros de validación) */
-  --color-success-dark: #388E3C;
-  --color-success-darker: #2E7D32;
-  --color-error-dark: #D32F2F;
+  --color-success-dark: #22521D;
+  --color-success-darker: #22521D;
+  --color-error-dark: #B3261E;
   --color-error-darker: #B71C1C;
-  --color-warning-dark: #F57C00;
-  --color-warning-darker: #E65100;
+  --color-warning-dark: #A86400;
+  --color-warning-darker: #8A5300;
 
   /* ========== Spacing (alineado con theme/spacing.ts) ========== */
   --spacing-xs: 0.25rem;   /* 4px */
@@ -146,4 +147,24 @@ a {
 
 a:hover {
   text-decoration: underline;
+}
+
+/* Tildes y opciones: el verde de la marca, no el azul del navegador. */
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--color-primary-dark);
+}
+
+/* Elegir archivo: mismo botón que el resto. */
+input[type="file"]::file-selector-button {
+  min-height: 34px;
+  margin-right: 10px;
+  padding: 0 14px;
+  border: 1px solid var(--vk-line, #E3E3E3);
+  border-radius: 10px;
+  background: var(--color-surface);
+  color: var(--color-primary-dark);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
 }

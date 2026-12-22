@@ -154,10 +154,10 @@ export function BillingPlansPage() {
   return (
     <AdminLayout className="page-billing-plans">
       <PageHeader
-        aboveTitle={tabs}
+        tabs={tabs}
         title="Planes"
         description="Precios y límites de la web de nutricionistas. Los cambios valen para contrataciones nuevas; quien ya contrató conserva sus condiciones."
-        count={plans.length}
+        count={plans.length || undefined}
         countLabel="planes"
         countLabelSingular="plan"
         actions={

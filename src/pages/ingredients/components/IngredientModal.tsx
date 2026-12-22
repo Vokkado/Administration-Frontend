@@ -332,14 +332,14 @@ export function IngredientModal({
                     className={`status-filter-btn status-active ${statusFilter === 'ACTIVE' ? 'active' : ''}`}
                     onClick={() => setStatusFilter('ACTIVE')}
                   >
-                    ✓ Activas
+                    Activas
                   </button>
                   <button
                     type="button"
                     className={`status-filter-btn status-inactive ${statusFilter === 'INACTIVE' ? 'active' : ''}`}
                     onClick={() => setStatusFilter('INACTIVE')}
                   >
-                    ✗ Inactivas
+                    Inactivas
                   </button>
                 </div>
 
@@ -431,7 +431,7 @@ export function IngredientModal({
           </Button>
           <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
             {editingIngredient?.isInspected && (
-              <span style={{ fontSize: 12, color: '#065f46' }}>✔ {validatedByText(editingIngredient.validatedByEmail, editingIngredient.validatedAt)}</span>
+              <span style={{ fontSize: 12, color: '#5a5a5a' }}>{validatedByText(editingIngredient.validatedByEmail, editingIngredient.validatedAt)}</span>
             )}
             {editingIngredient && onValidate && (
               <Button
@@ -440,7 +440,7 @@ export function IngredientModal({
                 loading={isValidating}
                 onClick={() => onValidate(editingIngredient.id, editingIngredient.isInspected)}
               >
-                {editingIngredient.isInspected ? '✖ Desvalidar' : '✔ Validar'}
+                {editingIngredient.isInspected ? 'Desvalidar' : 'Validar'}
               </Button>
             )}
             <Button type="submit" variant="primary" form="ingredient-form" disabled={isValidating}>

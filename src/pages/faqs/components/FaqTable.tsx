@@ -1,8 +1,7 @@
+import { IoPencilOutline, IoTrashOutline } from 'react-icons/io5';
 import type { Faq } from '../types';
 import { DataTable } from '../../../components/ui';
 import type { DataTableColumn } from '../../../components/ui';
-import editIcon from '../../../../assets/icons/brownPencil.png';
-import deleteIcon from '../../../../assets/icons/trashcan.png';
 
 interface FaqTableProps {
   faqs: Faq[];
@@ -54,14 +53,14 @@ export function FaqTable({ faqs, loading, onEdit, onDelete }: FaqTableProps) {
             onClick={() => onEdit(faq)}
             title="Editar"
           >
-            <img src={editIcon} alt="Editar" className="icon-img" />
+            <IoPencilOutline aria-hidden />
           </button>
           <button
             className="action-btn delete-btn"
             onClick={() => onDelete(faq.id)}
             title="Eliminar"
           >
-            <img src={deleteIcon} alt="Eliminar" className="icon-img" />
+            <IoTrashOutline aria-hidden />
           </button>
         </>
       )}

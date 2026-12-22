@@ -44,14 +44,14 @@ type RowStatus = EnrichStatus | 'error';
 type BadgeVariant = 'validated' | 'pending' | 'inactive' | 'info' | 'danger';
 
 const STATUS_UI: Record<RowStatus, { variant: BadgeVariant; label: string; hint: string }> = {
-  enriched: { variant: 'validated', label: '✅ Enriquecido', hint: 'Pasó a la cola de validación' },
-  incomplete: { variant: 'pending', label: '⚠️ Incompleto', hint: 'La IA no consiguió todo lo necesario' },
-  no_sources: { variant: 'info', label: '🔍 Sin datos', hint: 'No apareció en ningún súper: no se llamó a la IA' },
+  enriched: { variant: 'validated', label: 'Enriquecido', hint: 'Pasó a la cola de validación' },
+  incomplete: { variant: 'pending', label: 'Incompleto', hint: 'La IA no consiguió todo lo necesario' },
+  no_sources: { variant: 'info', label: 'Sin datos', hint: 'No apareció en ningún súper: no se llamó a la IA' },
   sources_timeout: { variant: 'pending', label: '⏱ Súper lentos', hint: 'Las fuentes tardaron demasiado' },
-  ai_error: { variant: 'danger', label: '✖ Falló la IA', hint: 'La IA no respondió a tiempo o dio error' },
-  throttled: { variant: 'inactive', label: '⏳ Muy reciente', hint: 'Ya se intentó hace menos de 24 h' },
+  ai_error: { variant: 'danger', label: 'Falló la IA', hint: 'La IA no respondió a tiempo o dio error' },
+  throttled: { variant: 'inactive', label: 'Muy reciente', hint: 'Ya se intentó hace menos de 24 h' },
   not_reference: { variant: 'inactive', label: '— Ya no aplica', hint: 'Dejó de ser un producto de referencia' },
-  error: { variant: 'danger', label: '✖ Error', hint: 'Se cortó la conexión o se agotó el tiempo. Puede haber quedado a medias: reintentá forzando.' },
+  error: { variant: 'danger', label: 'Error', hint: 'Se cortó la conexión o se agotó el tiempo. Puede haber quedado a medias: reintentá forzando.' },
 };
 
 const MISSING_LABEL: Record<string, string> = {
@@ -217,8 +217,8 @@ export function EnrichmentPage() {
     },
     {
       key: 'image', header: '', width: '56px', hideOnMobile: true, render: (p) => p.image
-        ? <img src={p.image} alt="" style={{ width: 40, height: 40, borderRadius: 6, objectFit: 'contain', background: '#f3f4f6' }} />
-        : <div style={{ width: 40, height: 40, borderRadius: 6, background: '#f3f4f6' }} />,
+        ? <img src={p.image} alt="" style={{ width: 40, height: 40, borderRadius: 6, objectFit: 'contain', background: '#ededed' }} />
+        : <div style={{ width: 40, height: 40, borderRadius: 6, background: '#ededed' }} />,
     },
     {
       // La marca va acá y no en su propia columna: las fichas de referencia casi nunca
@@ -243,7 +243,7 @@ export function EnrichmentPage() {
       key: 'lastEnrichAttemptAt', header: 'Intento', align: 'center', hideOnMobile: true, width: '110px',
       render: (p) => (
         <span
-          style={{ fontSize: 13, color: p.lastEnrichAttemptAt ? '#6b7280' : '#9ca3af' }}
+          style={{ fontSize: 13, color: p.lastEnrichAttemptAt ? '#5a5a5a' : '#8a8a8a' }}
           title={p.lastEnrichAttemptAt ? new Date(p.lastEnrichAttemptAt).toLocaleString('es-UY') : 'Nunca se intentó'}
         >
           {formatDate(p.lastEnrichAttemptAt)}
@@ -252,7 +252,7 @@ export function EnrichmentPage() {
     },
     {
       key: 'result', header: 'Resultado', width: '150px', align: 'center', hideOnMobile: true,
-      render: (p) => renderResult(p.id) ?? <span style={{ color: '#d1d5db' }}>—</span>,
+      render: (p) => renderResult(p.id) ?? <span style={{ color: '#8a8a8a' }}>—</span>,
     },
   ];
 
@@ -260,15 +260,13 @@ export function EnrichmentPage() {
     <AdminLayout className="page-enrichment">
       <PageHeader
         title="Enriquecer productos"
+        count={loading && !total ? undefined : total}
+        countLabel="productos"
         description="Fichas de referencia sin nutrición ni ingredientes. Se buscan sus datos en los supermercados y se completan con IA; lo que sale completo pasa a la cola de validación."
         actions={
           <div className="header-actions">
-            <div className="header-count">
-              <span className="count-number">{total}</span>
-              <span className="count-label">{total === 1 ? 'producto' : 'productos'}</span>
-            </div>
             <div className="header-search">
-              <SearchInput value={searchTerm} onChange={setSearchTerm} placeholder="🔍 Buscar por nombre o código…" />
+              <SearchInput value={searchTerm} onChange={setSearchTerm} placeholder="Buscar por nombre o código…" />
             </div>
           </div>
         }
@@ -363,7 +361,6 @@ export function EnrichmentPage() {
         columns={columns}
         data={items}
         loading={loading}
-        emptyIcon="✨"
         emptyMessage="No hay fichas de referencia pendientes de enriquecer."
         actionsHeader=""
         actionsWidth="150px"

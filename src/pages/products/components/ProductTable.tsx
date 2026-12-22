@@ -5,10 +5,8 @@ import { useMemo } from 'react';
 import { DataTable, ColumnFilter } from '../../../components/ui';
 import type { DataTableColumn, DataTableSort, ColumnFilterOption } from '../../../components/ui';
 import type { Product } from '../types';
-import { IoSparkles } from 'react-icons/io5';
+import { IoSparkles, IoPencilOutline, IoTrashOutline , IoCubeOutline, IoTimeOutline } from 'react-icons/io5';
 import { GiWineBottle } from 'react-icons/gi';
-import editIcon from '../../../../assets/icons/brownPencil.png';
-import deleteIcon from '../../../../assets/icons/trashcan.png';
 import { AdminOnly } from '../../../components/routing/AdminOnly';
 import { ValidatedBy } from '../../ingredients/components/ValidationStatus';
 import { scoreColor } from '../../../constants/scoreColors';
@@ -136,13 +134,15 @@ export function ProductTable({
                 src={product.image}
                 alt=""
                 loading="lazy"
-                style={{ width: 56, height: 56, borderRadius: 8, objectFit: 'contain', background: '#f3f3f3', flexShrink: 0 }}
+                className="product-thumb"
+                style={{ borderRadius: 8, objectFit: 'contain', background: '#f3f3f3', flexShrink: 0 }}
               />
             ) : (
               <span
-                style={{ width: 56, height: 56, borderRadius: 8, background: '#f0f0f0', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, fontSize: 22 }}
+                className="product-thumb"
+                style={{ borderRadius: 12, background: '#f0f0f0', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, fontSize: 22 }}
               >
-                📦
+                <IoCubeOutline aria-hidden />
               </span>
             )}
             {/* El badge REF salió de acá: ahora el dato vive en la columna Tipo. */}
@@ -154,7 +154,7 @@ export function ProductTable({
         key: 'type',
         header: 'Tipo',
         align: 'center',
-        width: '135px',
+        width: '94px',
         headerAction: (
           <ColumnFilter
             value={filterReference}
@@ -178,7 +178,7 @@ export function ProductTable({
       {
         key: 'brand',
         header: 'Marca',
-        width: '140px',
+        width: '106px',
         render: (product) => product.brand,
       },
       {
@@ -186,7 +186,7 @@ export function ProductTable({
         // "Código de Barras" no entra en un ancho razonable y se recortaba.
         header: 'Código',
         hideOnMobile: true,
-        width: '160px',
+        width: '130px',
         render: (product) => product.barcode,
       },
       {
@@ -194,14 +194,14 @@ export function ProductTable({
         key: 'photos',
         header: 'Fotos',
         hideOnMobile: true,
-        width: '170px',
+        width: '148px',
         render: (product) => <LabelPhotoThumbs photos={product.labelPhotos} />,
       },
       {
         key: 'category',
         header: 'Categoría',
         hideOnMobile: true,
-        width: '165px',
+        width: '130px',
         headerAction: (
           <ColumnFilter
             value={filterCategoryValue}
@@ -222,7 +222,7 @@ export function ProductTable({
         header: 'Puntaje',
         hideOnMobile: true,
         align: 'center',
-        width: '125px',
+        width: '102px',
         headerAction: (
           <ColumnFilter
             value={filterScore}
@@ -265,7 +265,7 @@ export function ProductTable({
               <span className="badge-score" style={{ background: color }} title={product.scoreApproximate ? 'Puntaje aproximado: a la etiqueta le faltan datos' : undefined}>
                 {score !== null ? `${product.scoreApproximate ? '≈' : ''}${score}` : '—'}
               </span>
-              {product.scoreOutdated && <span title="Calculado con reglas viejas: se recalcula al abrir el producto o con 'Solo desactualizados'">🕒</span>}
+              {product.scoreOutdated && <span title="Calculado con reglas viejas: se recalcula al abrir el producto o con 'Solo desactualizados'"><IoTimeOutline aria-hidden /></span>}
             </span>
           );
         },
@@ -276,7 +276,7 @@ export function ProductTable({
         sortable: true,
         align: 'center',
         hideOnMobile: true,
-        width: '135px',
+        width: '98px',
         render: (product) => (
           <span title={product.createdAt ? new Date(product.createdAt).toLocaleString('es-UY') : ''}>
             {formatDate(product.createdAt)}
@@ -287,7 +287,7 @@ export function ProductTable({
         key: 'inspected',
         header: 'Validado',
         align: 'center',
-        width: '155px',
+        width: '114px',
         headerAction: (
           <ColumnFilter
             value={filterInspected}
@@ -315,7 +315,7 @@ export function ProductTable({
               disabled={validatingId !== null}
             >
               {validatingId === product.id
-                ? '⏳'
+                ? '…'
                 : product.inspected
                   ? 'Validado'
                   : 'Sin validar'}
@@ -328,7 +328,7 @@ export function ProductTable({
         header: 'Validado por',
         align: 'center',
         hideOnMobile: true,
-        width: '140px',
+        width: '108px',
         render: (product) => (
           <ValidatedBy
             isValidated={product.inspected && !product.isReference}
@@ -370,7 +370,7 @@ export function ProductTable({
           className="action-btn price-btn"
           onClick={() => onShowPrices(product)}
           title="Consultar precios en los súper"
-          style={{ fontWeight: 700, fontSize: 16, color: '#388E3C' }}
+          style={{ fontWeight: 700, fontSize: 16, color: '#22521D' }}
         >
           $
         </button>
@@ -379,7 +379,7 @@ export function ProductTable({
           onClick={() => onEdit(product)}
           title="Editar producto"
         >
-          <img src={editIcon} alt="Editar" className="icon-img" />
+          <IoPencilOutline aria-hidden />
         </button>
         <AdminOnly>
           <button
@@ -387,7 +387,7 @@ export function ProductTable({
             onClick={() => onDelete(product.id)}
             title="Eliminar producto"
           >
-            <img src={deleteIcon} alt="Eliminar" className="icon-img" />
+            <IoTrashOutline aria-hidden />
           </button>
         </AdminOnly>
       </>
@@ -401,11 +401,10 @@ export function ProductTable({
       data={products}
       loading={loading}
       loadingMessage="Cargando productos..."
-      emptyIcon="📦"
       emptyMessage="Sin productos"
       keyExtractor={(product) => product.id}
       // 4 botones de acción: necesita más ancho que el resto de las tablas.
-      actionsWidth="190px"
+      actionsWidth="160px"
       fixedLayout
       sort={sort}
       onSortChange={onSortChange}

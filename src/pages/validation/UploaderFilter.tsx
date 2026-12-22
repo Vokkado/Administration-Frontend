@@ -4,6 +4,7 @@
  * llega el aviso de "producto validado").
  */
 import { useEffect, useRef, useState } from 'react';
+import { IoClose } from 'react-icons/io5';
 import { ValidationService, type UploaderSummary } from '../../services/validation.service';
 
 export function UploaderFilter({ value, exact, onChange }: { value: string; exact: boolean; onChange: (email: string, exact: boolean) => void }) {
@@ -38,8 +39,8 @@ export function UploaderFilter({ value, exact, onChange }: { value: string; exac
   if (value) {
     return (
       <span className="uf-chip" title="Filtrando por quién lo cargó">
-        👤 {exact ? value : `contiene "${value}"`}
-        <button type="button" aria-label="Quitar filtro" onClick={() => onChange('', false)}>✕</button>
+        {exact ? value : `contiene "${value}"`}
+        <button type="button" aria-label="Quitar filtro" onClick={() => onChange('', false)} ><IoClose aria-hidden /></button>
       </span>
     );
   }
@@ -49,7 +50,7 @@ export function UploaderFilter({ value, exact, onChange }: { value: string; exac
       <input
         className="uf-input"
         value={text}
-        placeholder="👤 Cargado por (mail)…"
+        placeholder="Cargado por (mail)…"
         onFocus={() => setOpen(true)}
         onChange={(e) => { setText(e.target.value); setOpen(true); }}
         onKeyDown={(e) => { if (e.key === 'Enter' && text.trim()) { onChange(text.trim(), false); setOpen(false); setText(''); } }}

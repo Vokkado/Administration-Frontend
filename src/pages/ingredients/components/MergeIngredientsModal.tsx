@@ -4,12 +4,13 @@
  * 1. Seleccionar ingrediente padre (que se mantiene)
  * 2. Seleccionar ingredientes hijos (que se unifican)
  */
+import { IoClose, IoChevronForward } from 'react-icons/io5';
 import { useState, useEffect } from 'react';
 import { Button, Input } from '../../../components/ui';
 import type { Ingredient } from '../types';
 import { RISK_LABELS } from '../types';
 import { matchesSearch } from '../../../utils/search';
-import './MergeIngredientsModal.css';
+import '../../../components/ui/MergeDialog.css';
 import { useBodyScrollLock } from '../../../components/ui/useBodyScrollLock';
 
 interface MergeIngredientsModalProps {
@@ -118,14 +119,14 @@ export function MergeIngredientsModal({
   if (!show) return null;
 
   return (
-    <div className="merge-modal-overlay">
-      <div className="merge-modal-content">
-        <div className="merge-modal-header">
+    <div className="modal-overlay">
+      <div className="modal-content merge-modal">
+        <div className="modal-header">
           <h3>Unificar Ingredientes</h3>
-          <button className="merge-modal-close" onClick={onClose}>×</button>
+          <button type="button" className="modal-close" onClick={onClose} aria-label="Cerrar"><IoClose aria-hidden /></button>
         </div>
 
-        <div className="merge-modal-body">
+        <div className="modal-body">
           {/* PASO 1: Seleccionar Padre */}
           {currentStep === 'parent' && (
             <div className="merge-step">
@@ -136,7 +137,7 @@ export function MergeIngredientsModal({
 
               {error && (
                 <div className="merge-error">
-                  <span>⚠️ {error}</span>
+                  <span>{error}</span>
                 </div>
               )}
 
@@ -169,7 +170,7 @@ export function MergeIngredientsModal({
                           Riesgo: {RISK_LABELS[ingredient.toxicityLevel as keyof typeof RISK_LABELS] || ingredient.toxicityLevel || 'N/A'}
                         </div>
                       </div>
-                      <div className="merge-item-action">→</div>
+                      <IoChevronForward className="merge-item-action" aria-hidden />
                     </div>
                   ))
                 )}
@@ -196,7 +197,7 @@ export function MergeIngredientsModal({
 
               {error && (
                 <div className="merge-error">
-                  <span>⚠️ {error}</span>
+                  <span>{error}</span>
                 </div>
               )}
 
@@ -267,8 +268,6 @@ export function MergeIngredientsModal({
                   </div>
                 </div>
 
-                <div className="confirmation-arrow">⬇️</div>
-
                 <div className="confirmation-section">
                   <h5>Ingredientes a unificar ({selectedChildren.size}):</h5>
                   <div className="confirmation-children">
@@ -284,7 +283,6 @@ export function MergeIngredientsModal({
                 </div>
 
                 <div className="confirmation-warning">
-                  <span className="warning-icon">⚠️</span>
                   <p>
                     <strong>Advertencia:</strong> Las variantes de los seleccionados pasan al ingrediente padre (si ya
                     tiene una con el mismo nombre, se unifican y sus productos conservan la posición). Las restricciones
@@ -297,7 +295,7 @@ export function MergeIngredientsModal({
           )}
         </div>
 
-        <div className="merge-modal-footer">
+        <div className="modal-footer">
           <Button
             type="button"
             variant="outline"

@@ -1,29 +1,8 @@
 :where(.page-access-requests) {
   /* Solicitudes de Acceso (Admin) */
 
-  .filters-section {
-    background: white;
-    border-radius: 12px;
-    padding: 24px;
-    margin-bottom: 24px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-  }
-
-  .ar-filters {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-  }
-
-  .results-info {
-    margin-bottom: 16px;
-    color: #6B7280;
-    font-size: 14px;
-  }
-
   .text-muted {
-    color: #9CA3AF;
-    font-style: italic;
+    color: var(--vk-dim);
   }
 
   .ar-user {
@@ -107,8 +86,8 @@
     align-items: flex-start;
     gap: 12px;
     padding: 12px 14px;
-    border: 2px solid var(--color-border-light);
-    border-radius: 10px;
+    border: 1px solid var(--color-border-light);
+    border-radius: 12px;
     cursor: pointer;
     transition: border-color 0.2s ease, background 0.2s ease;
   }
@@ -146,11 +125,5 @@
     display: flex;
     justify-content: flex-end;
     gap: 12px;
-  }
-
-  @media (max-width: 768px) {
-    .filters-section {
-      padding: 16px;
-    }
   }
 }

@@ -27,7 +27,7 @@ export function ProductSourceImagesSection({ productId }: ProductSourceImagesSec
         {/* `pulse` y `spin` son animaciones globales (components/ui/shared.css). */}
         <div style={{ display: 'flex', gap: 16 }}>
           {[0, 1, 2].map((i) => (
-            <div key={i} style={{ width: 120, height: 120, borderRadius: 8, background: '#f0f0f0', animation: 'pulse 1.2s ease-in-out infinite' }} />
+            <div key={i} style={{ width: 120, height: 120, borderRadius: 12, background: '#f0f0f0', animation: 'pulse 1.2s ease-in-out infinite' }} />
           ))}
         </div>
         <small style={{ ...hintStyle, display: 'inline-flex', alignItems: 'center', gap: 8, marginTop: 8 }}>
@@ -68,8 +68,8 @@ export function ProductSourceImagesSection({ productId }: ProductSourceImagesSec
                   height: 120,
                   objectFit: 'cover',
                   borderRadius: 8,
-                  border: '1px solid #e0e0e0',
-                  background: '#fafafa',
+                  border: '1px solid #e3e3e3',
+                  background: '#f6f6f6',
                   cursor: 'zoom-in',
                   display: 'block',
                 }}

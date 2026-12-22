@@ -1,27 +1,18 @@
-/**
- * AdminLayout - Layout wrapper for all admin pages.
- * Provides consistent Navbar + main content structure; optionally the way back (PanelBreadcrumb).
- */
+/** Marco de todas las pantallas del panel: menú de arriba, fondo y estilos del diseño (components/panel/panel.css). */
 import { Navbar } from './Navbar';
-import { PanelBreadcrumb } from './PanelBreadcrumb';
+import '../panel/panel.css';
 import './AdminLayout.css';
 
 interface AdminLayoutProps {
   className?: string;
-  /**
-   * Muestra arriba el camino de vuelta (General > Catálogo > …). Para pantallas sin PageHeader: el PageHeader ya
-   * lo trae en su breadcrumb.
-   */
-  breadcrumb?: boolean;
   children: React.ReactNode;
 }
 
-export function AdminLayout({ className, breadcrumb = false, children }: AdminLayoutProps) {
+export function AdminLayout({ className, children }: AdminLayoutProps) {
   return (
-    <div className={className ? `admin-layout ${className}` : 'admin-layout'}>
+    <div className={className ? `admin-layout vk-page ${className}` : 'admin-layout vk-page'}>
       <Navbar />
       <main className="admin-main">
-        {breadcrumb && <PanelBreadcrumb />}
         {children}
       </main>
     </div>

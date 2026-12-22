@@ -4,11 +4,12 @@
  * 1. Seleccionar variante padre (que se mantiene)
  * 2. Seleccionar variantes hijas (que se unifican)
  */
+import { IoClose, IoChevronForward } from 'react-icons/io5';
 import { useState, useEffect } from 'react';
 import { Button, Input } from '../../../components/ui';
 import type { IngredientVariant } from '../types';
 import { matchesSearch } from '../../../utils/search';
-import './MergeIngredientsModal.css';
+import '../../../components/ui/MergeDialog.css';
 import { useBodyScrollLock } from '../../../components/ui/useBodyScrollLock';
 
 interface MergeIngredientVariantsModalProps {
@@ -127,14 +128,14 @@ export function MergeIngredientVariantsModal({
   if (!show) return null;
 
   return (
-    <div className="merge-modal-overlay">
-      <div className="merge-modal-content">
-        <div className="merge-modal-header">
+    <div className="modal-overlay">
+      <div className="modal-content merge-modal">
+        <div className="modal-header">
           <h3>Unificar Variantes de Ingredientes</h3>
-          <button className="merge-modal-close" onClick={onClose}>×</button>
+          <button type="button" className="modal-close" onClick={onClose} aria-label="Cerrar"><IoClose aria-hidden /></button>
         </div>
 
-        <div className="merge-modal-body">
+        <div className="modal-body">
           {/* PASO 1: Seleccionar Padre */}
           {currentStep === 'parent' && (
             <div className="merge-step">
@@ -145,7 +146,7 @@ export function MergeIngredientVariantsModal({
 
               {error && (
                 <div className="merge-error">
-                  <span>⚠️ {error}</span>
+                  <span>{error}</span>
                 </div>
               )}
 
@@ -178,7 +179,7 @@ export function MergeIngredientVariantsModal({
                           Ingrediente: {getIngredientName(variant.ingredientId)}
                         </div>
                       </div>
-                      <div className="merge-item-action">→</div>
+                      <IoChevronForward className="merge-item-action" aria-hidden />
                     </div>
                   ))
                 )}
@@ -206,7 +207,7 @@ export function MergeIngredientVariantsModal({
 
               {error && (
                 <div className="merge-error">
-                  <span>⚠️ {error}</span>
+                  <span>{error}</span>
                 </div>
               )}
 
@@ -275,14 +276,12 @@ export function MergeIngredientVariantsModal({
                   <div className="confirmation-item parent">
                     <span className="confirmation-name">
                       {selectedParent.name}
-                      <small style={{ marginLeft: '8px', color: '#666' }}>
+                      <small style={{ marginLeft: '8px', color: '#5a5a5a' }}>
                         ({getIngredientName(selectedParent.ingredientId)})
                       </small>
                     </span>
                   </div>
                 </div>
-
-                <div className="confirmation-arrow">⬇️</div>
 
                 <div className="confirmation-section">
                   <h5>Variantes a unificar ({selectedChildren.size}):</h5>
@@ -299,7 +298,6 @@ export function MergeIngredientVariantsModal({
                 </div>
 
                 <div className="confirmation-warning">
-                  <span className="warning-icon">⚠️</span>
                   <p>
                     <strong>Advertencia:</strong> Los productos pasan a la variante padre en la misma posición de su
                     lista de ingredientes. Si la variante padre está validada, sus atributos no cambian; si no, recibe
@@ -312,7 +310,7 @@ export function MergeIngredientVariantsModal({
           )}
         </div>
 
-        <div className="merge-modal-footer">
+        <div className="modal-footer">
           <Button
             type="button"
             variant="outline"

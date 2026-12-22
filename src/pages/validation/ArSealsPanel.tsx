@@ -59,7 +59,7 @@ export function ArSealsPanel(props: {
         </label>
         {enabled && (
           <span className="dc-sub">
-            {values.length} marcados · {mismatches.length === 0 ? '✅ coincide con la cuenta' : `⚠️ ${mismatches.length} para revisar`}
+            {values.length} marcados · {mismatches.length === 0 ? 'coincide con la cuenta' : `${mismatches.length} para revisar`}
           </span>
         )}
       </div>

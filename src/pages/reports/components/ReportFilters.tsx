@@ -4,7 +4,7 @@
 
 import type { AdminReportsFilters, ReportStatus } from '../types';
 import { REPORT_STATUS_LABELS, REPORT_TYPE_LABELS } from '../types';
-import './ReportFilters.css';
+import { Button, FilterButtonGroup } from '../../../components/ui';
 
 interface ReportFiltersProps {
   filters: AdminReportsFilters;
@@ -12,18 +12,6 @@ interface ReportFiltersProps {
 }
 
 export function ReportFilters({ filters, onFiltersChange }: ReportFiltersProps) {
-  const handleTypeChange = (type: AdminReportsFilters['type']) => {
-    onFiltersChange({ ...filters, type });
-  };
-
-  const handleStatusChange = (status: AdminReportsFilters['status']) => {
-    onFiltersChange({ ...filters, status });
-  };
-
-  const handleClearFilters = () => {
-    onFiltersChange({ type: 'ALL', status: 'ALL' });
-  };
-
   const typeOptions: Array<{ value: AdminReportsFilters['type']; label: string }> = [
     { value: 'ALL', label: 'Todos' },
     { value: 'BUG', label: REPORT_TYPE_LABELS.BUG },
@@ -43,45 +31,11 @@ export function ReportFilters({ filters, onFiltersChange }: ReportFiltersProps) 
   ];
 
   return (
-    <div className="filters-section">
-      <div className="filter-section">
-        <label>Tipo</label>
-        <div className="filter-buttons">
-          {typeOptions.map((opt) => (
-            <button
-              key={opt.value}
-              type="button"
-              className={`filter-btn ${filters.type === opt.value ? 'active' : ''}`}
-              onClick={() => handleTypeChange(opt.value)}
-            >
-              {opt.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div className="filter-section">
-        <label>Estado</label>
-        <div className="filter-buttons">
-          {statusOptions.map((opt) => (
-            <button
-              key={opt.value}
-              type="button"
-              className={`filter-btn ${filters.status === opt.value ? 'active' : ''}`}
-              onClick={() => handleStatusChange(opt.value)}
-            >
-              {opt.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
+    <div className="filter-bar">
+      <FilterButtonGroup label="Tipo" options={typeOptions} value={filters.type} onChange={(type) => onFiltersChange({ ...filters, type: type as AdminReportsFilters['type'] })} />
+      <FilterButtonGroup label="Estado" options={statusOptions} value={filters.status} onChange={(status) => onFiltersChange({ ...filters, status: status as AdminReportsFilters['status'] })} />
       {(filters.type !== 'ALL' || filters.status !== 'ALL') && (
-        <div className="filter-actions">
-          <button type="button" onClick={handleClearFilters} className="clear-filters-btn">
-            ✕ Limpiar Filtros
-          </button>
-        </div>
+        <Button variant="neutral" onClick={() => onFiltersChange({ type: 'ALL', status: 'ALL' })}>Limpiar filtros</Button>
       )}
     </div>
   );

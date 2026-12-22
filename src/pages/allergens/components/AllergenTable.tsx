@@ -1,12 +1,11 @@
 /**
  * Componente de Tabla de Alérgenos
  */
+import { IoPencilOutline, IoTrashOutline } from 'react-icons/io5';
 import { useMemo } from 'react';
 import type { Allergen } from '../types';
 import { DataTable, ColumnFilter } from '../../../components/ui';
 import type { DataTableColumn, DataTableSort, ColumnFilterOption } from '../../../components/ui';
-import editIcon from '../../../../assets/icons/brownPencil.png';
-import deleteIcon from '../../../../assets/icons/trashcan.png';
 import { AdminOnly } from '../../../components/routing/AdminOnly';
 
 interface AllergenTableProps {
@@ -93,7 +92,7 @@ export function AllergenTable({
             title={isValidated ? 'Click para marcar como sin validar' : 'Click para validar'}
           >
             {validatingId === allergen.id ? (
-              <span className="badge-loading">⏳</span>
+              <span className="badge-loading">…</span>
             ) : (
               isValidated ? 'Validado' : 'Sin validar'
             )}
@@ -110,7 +109,7 @@ export function AllergenTable({
         onClick={() => onEdit(allergen)}
         title="Editar"
       >
-        <img src={editIcon} alt="Editar" className="icon-img" />
+        <IoPencilOutline aria-hidden />
       </button>
       <AdminOnly>
         <button
@@ -118,7 +117,7 @@ export function AllergenTable({
           onClick={() => onDelete(allergen.id)}
           title="Eliminar"
         >
-          <img src={deleteIcon} alt="Eliminar" className="icon-img" />
+          <IoTrashOutline aria-hidden />
         </button>
       </AdminOnly>
     </>

@@ -2,6 +2,7 @@
  * Fusionar un tag en otro del mismo grupo (típico: sinónimos que inventó la IA, "Galleta" y
  * "Galletita"). Los productos del origen pasan al destino y el origen se borra.
  */
+import { IoClose } from 'react-icons/io5';
 import { useState } from 'react';
 import { Button, Modal } from '../../../components/ui';
 import { TagsService } from '../../../services/tags.service';
@@ -30,7 +31,7 @@ function MergeTagForm({ source, onClose, onMerged }: MergeTagModalProps & { sour
     setError('');
     try {
       await TagsService.mergeTag(source.id, target.id);
-      onMerged(`✅ "${source.name}" fusionado en "${target.name}"`);
+      onMerged(`"${source.name}" fusionado en "${target.name}"`);
     } catch (err) {
       setError(getApiMessage(err, 'No se pudo fusionar'));
       setSaving(false);
@@ -53,7 +54,7 @@ function MergeTagForm({ source, onClose, onMerged }: MergeTagModalProps & { sour
                 {target.name}
                 <span className="tag-chip-group">· {target.productCount} {target.productCount === 1 ? 'producto' : 'productos'}</span>
                 <button type="button" className="tag-chip-remove" onClick={() => setTarget(null)} title="Elegir otro" aria-label="Elegir otro">
-                  ✕
+                  <IoClose aria-hidden />
                 </button>
               </span>
             </div>

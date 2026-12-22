@@ -3,6 +3,7 @@
  * Modal base reutilizable para formularios y diálogos
  */
 
+import { IoClose } from 'react-icons/io5';
 import { useBodyScrollLock } from './useBodyScrollLock';
 import './Modal.css';
 
@@ -37,11 +38,11 @@ export function Modal({
       >
         <div className="modal-header">
           <h3>{title}</h3>
-          <button className="modal-close" onClick={onClose} type="button">
-            ✕
+          <button className="modal-close" onClick={onClose} type="button" aria-label="Cerrar">
+            <IoClose aria-hidden />
           </button>
         </div>
-        {error && <div className="modal-error">⚠️ {error}</div>}
+        {error && <div className="modal-error">{error}</div>}
         <div className="modal-body-content">{children}</div>
       </div>
     </div>

@@ -28,7 +28,7 @@ export function ValidationStatus({ isValidated, loading, disabled, onClick }: Va
         aria-label={`${isValidated ? 'Validado' : 'Sin validar'}. ${action}`}
         aria-busy={loading || undefined}
       >
-        {loading ? <span className="badge-loading">⏳</span> : isValidated ? 'Validado' : 'Sin validar'}
+        {loading ? <span className="badge-loading">…</span> : isValidated ? 'Validado' : 'Sin validar'}
       </button>
     </Tooltip>
   );

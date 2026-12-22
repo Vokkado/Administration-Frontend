@@ -3,9 +3,9 @@
  */
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { AdminLayout } from '../../components/layout/AdminLayout';
-import { Button } from '../../components/ui';
+import { Button, EmptyState, LoadingSpinner, NotificationBanner, PageHeader } from '../../components/ui';
 import { useReportDetail } from './hooks/useReportDetail';
 import type { MissingProductDetails, OutdatedProductDetails, ReportStatus } from './types';
 import { REPORT_STATUS_LABELS, REPORT_TYPE_LABELS } from './types';
@@ -16,7 +16,6 @@ function isPending(status: ReportStatus): boolean {
 }
 
 export function ReportDetailPage() {
-  const navigate = useNavigate();
   const { id } = useParams();
   const { report, loading, error, saving, saveError, saveSuccess, fetchReport, updateStatus, updateAdminResponse } = useReportDetail(id);
 
@@ -68,42 +67,26 @@ export function ReportDetailPage() {
   const canRespond = report && effectiveSelectedStatus ? !isPending(effectiveSelectedStatus as ReportStatus) : false;
 
   return (
-    <AdminLayout className="page-reports" breadcrumb>
-        <div className="reports-header">
-          <div className="reports-title">
-            <Button variant="outline" onClick={() => navigate('/reports')}>
-              ← Volver a Reportes
-            </Button>
-            <h2>Detalle</h2>
-            <p className="text-muted">ID: {id}</p>
-          </div>
-        </div>
+    <AdminLayout className="page-reports">
+        <PageHeader title="Detalle del reporte" />
 
         {loading ? (
-          <div className="loading-container">
-            <div className="spinner"></div>
-            <p>Cargando reporte...</p>
-          </div>
+          <LoadingSpinner message="Cargando reporte…" />
         ) : error ? (
           <div className="error-banner">
-            ⚠️ {error}
+            {error}
             <div className="error-actions">
               <Button variant="outline" size="small" onClick={fetchReport}>
                 Reintentar
               </Button>
-              <Button variant="outline" size="small" onClick={() => navigate('/reports')}>
-                Volver
-              </Button>
             </div>
           </div>
         ) : !report ? (
-          <div className="empty-state">
-            <p>No se encontró el reporte</p>
-          </div>
+          <EmptyState title="No se encontró el reporte" message="" />
         ) : (
           <>
-            {saveSuccess && <div className="success-banner">{saveSuccess}</div>}
-            {saveError && <div className="error-banner">⚠️ {saveError}</div>}
+            {saveSuccess && <NotificationBanner type="success" message={saveSuccess} />}
+            {saveError && <NotificationBanner type="error" message={saveError} />}
 
             <div className="report-detail-card">
               <div className="report-detail-row">

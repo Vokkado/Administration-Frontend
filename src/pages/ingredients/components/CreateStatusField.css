@@ -47,9 +47,8 @@
 .csf-option.is-on {
   background: var(--color-white, #fff);
   color: var(--color-primary-dark);
-  box-shadow: 0 1px 2px rgba(17, 24, 39, 0.08), 0 1px 6px rgba(17, 24, 39, 0.06);
 }
-.csf-option--pending.is-on { --csf-dot: #D97706; }
+.csf-option--pending.is-on { --csf-dot: var(--vk-amber); }
 .csf-option--validated.is-on { --csf-dot: var(--color-primary); }
 
 .csf-dot {
@@ -70,7 +69,7 @@
   cursor: pointer;
 }
 .csf-option:has(.csf-input:focus-visible) {
-  outline: 3px solid rgba(91, 136, 6, 0.45);
+  outline: 3px solid var(--vk-mist);
   outline-offset: 1px;
 }
 

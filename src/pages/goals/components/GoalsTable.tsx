@@ -2,11 +2,11 @@
  * Tabla de metas: lo justo para encontrar una (nombre, grupo, uso, estado). El detalle —umbrales,
  * qué datos usa, historial, activar— está en el modal de edición.
  */
+import { IoPencilOutline } from 'react-icons/io5';
 import { useMemo } from 'react';
 import { ColumnFilter, DataTable, StatusBadge } from '../../../components/ui';
 import type { ColumnFilterOption, DataTableColumn } from '../../../components/ui';
 import type { AdminGoal } from '../../../services/goals.service';
-import editIcon from '../../../../assets/icons/brownPencil.png';
 import { GoalIcon } from '../goalIcons';
 import { displayCode } from '../goalFormat';
 
@@ -96,7 +96,7 @@ export function GoalsTable({
   const renderActions = useMemo(
     () => (goal: AdminGoal) => (
       <button className="action-btn edit-btn" onClick={() => onEdit(goal)} title="Editar">
-        <img src={editIcon} alt="Editar" className="icon-img" />
+        <IoPencilOutline aria-hidden />
       </button>
     ),
     [onEdit],

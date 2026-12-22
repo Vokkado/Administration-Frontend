@@ -3,6 +3,7 @@
  * Tabla reutilizable con soporte responsive, loading, empty state y acciones personalizadas.
  */
 import { useRef } from 'react';
+import { IoArrowDown, IoArrowUp, IoSwapVertical } from 'react-icons/io5';
 import { LoadingSpinner } from './LoadingSpinner';
 import { EmptyState } from './EmptyState';
 import { useColumnWidths } from './useColumnWidths';
@@ -53,7 +54,6 @@ interface DataTableProps<T> {
    * filtros…"), que no tiene sentido en una tabla sin filtros: pasarlo en esas.
    */
   emptyDescription?: string;
-  emptyIcon?: string;
   keyExtractor?: (item: T) => string;
   renderActions?: (item: T) => React.ReactNode;
   actionsHeader?: string;
@@ -85,16 +85,18 @@ const SKELETON_ROWS = [0, 1, 2, 3, 4];
 
 /** Ancho mínimo de una columna sin `width` (o con `width` en %) cuando la tabla usa anchos fijos. */
 const FLEX_COLUMN_MIN_PX = 200;
+/** En celular, el nombre tiene que entrar entero al lado de las acciones fijas. */
+const FLEX_COLUMN_MIN_MOBILE_PX = 130;
 
 /**
  * Con `table-layout: fixed` las columnas sin `width` se quedan con el sobrante, y en pantallas
  * angostas ese sobrante llega a cero y el texto pisa a la columna vecina. Se fija un ancho
  * mínimo para que la tabla haga scroll horizontal en vez de aplastar columnas.
  */
-function fixedMinWidth(widths: Array<string | undefined>): string | undefined {
+function fixedMinWidth(widths: Array<string | undefined>, flexMin = FLEX_COLUMN_MIN_PX): string | undefined {
   let total = 0;
   for (const width of widths) {
-    if (!width || width.endsWith('%')) total += FLEX_COLUMN_MIN_PX;
+    if (!width || width.endsWith('%')) total += flexMin;
     else if (width.endsWith('px')) total += parseFloat(width);
     else return undefined;
   }
@@ -111,7 +113,7 @@ function fixedMinWidthVars<T>(
   const mobileActions = hideActionsOnMobile ? [] : actions;
   return {
     '--dt-min-width': fixedMinWidth([...columns.map((c) => c.width), ...actions]),
-    '--dt-min-width-mobile': fixedMinWidth([...columns.filter((c) => !c.hideOnMobile).map((c) => c.width), ...mobileActions]),
+    '--dt-min-width-mobile': fixedMinWidth([...columns.filter((c) => !c.hideOnMobile).map((c) => c.width), ...mobileActions], FLEX_COLUMN_MIN_MOBILE_PX),
   } as React.CSSProperties;
 }
 
@@ -202,7 +204,6 @@ export function DataTable<T>({
   loadingMessage = 'Cargando...',
   emptyMessage = 'No se encontraron resultados',
   emptyDescription,
-  emptyIcon,
   keyExtractor = (item: any) => item.id,
   renderActions,
   actionsHeader = 'Acciones',
@@ -228,7 +229,7 @@ export function DataTable<T>({
 
   // Vacío de verdad (ya cargó y no hay nada).
   if (!loading && data.length === 0) {
-    return <EmptyState icon={emptyIcon} title={emptyMessage} message={emptyDescription} />;
+    return <EmptyState title={emptyMessage} message={emptyDescription} />;
   }
 
   const hasActions = !!renderActions;
@@ -255,7 +256,7 @@ export function DataTable<T>({
   const showSkeleton = loading && data.length === 0;
 
   return (
-    <div className={`dt-wrapper${className ? ` ${className}` : ''}${loading ? ' is-loading' : ''}`}>
+    <div className={`dt-wrapper${className ? ` ${className}` : ''}${loading ? ' is-loading' : ''}${showSkeleton ? ' vk-shine' : ''}`}>
       <table
         ref={tableRef}
         className={`dt-table${fixedLayout ? ' dt-fixed' : ''}`}
@@ -292,9 +293,7 @@ export function DataTable<T>({
                         }
                       >
                         {col.header}
-                        <span className={`dt-sort-arrow${active ? ' is-active' : ''}`}>
-                          {active ? (sort!.direction === 'asc' ? '▲' : '▼') : '↕'}
-                        </span>
+                        {active ? (sort!.direction === 'asc' ? <IoArrowUp aria-hidden /> : <IoArrowDown aria-hidden />) : <IoSwapVertical className="idle" aria-hidden />}
                       </button>
                     ) : (
                       col.header

@@ -95,10 +95,10 @@ export function CompaniesPage() {
 
       if (editingCompany) {
         await updateCompany(editingCompany.id, payload);
-        crud.showSuccess('✅ Empresa actualizada exitosamente');
+        crud.showSuccess('Empresa actualizada exitosamente');
       } else {
         await createCompany(payload);
-        crud.showSuccess('✅ Empresa creada exitosamente');
+        crud.showSuccess('Empresa creada exitosamente');
       }
 
       closeModal();
@@ -120,7 +120,7 @@ export function CompaniesPage() {
     try {
       await deleteCompany(crud.deletingId);
       crud.completeDelete();
-      crud.showSuccess('✅ Empresa eliminada exitosamente');
+      crud.showSuccess('Empresa eliminada exitosamente');
     } catch (err: any) {
       if (import.meta.env.DEV) console.error('Error al eliminar empresa:', err);
       setError(err.response?.data?.message || 'Error al eliminar empresa');
@@ -137,8 +137,8 @@ export function CompaniesPage() {
       await validateCompany(crud.validatingItem.id, newState);
       crud.completeValidation();
       const message = newState
-        ? '✅ Empresa validada exitosamente'
-        : '✅ Empresa marcada como sin validar';
+        ? 'Empresa validada exitosamente'
+        : 'Empresa marcada como sin validar';
       crud.showSuccess(message);
     } catch (err: any) {
       if (import.meta.env.DEV) console.error('Error al cambiar estado de validación:', err);
@@ -151,8 +151,7 @@ export function CompaniesPage() {
     <AdminLayout className="page-companies">
         <PageHeader
           title="Empresas"
-          description="Gestión de empresas del sistema"
-          count={total}
+          count={loading && !total ? undefined : total}
           countLabel="empresas"
           countLabelSingular="empresa"
           actions={

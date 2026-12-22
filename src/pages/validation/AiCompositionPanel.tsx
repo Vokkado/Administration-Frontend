@@ -19,10 +19,10 @@ const STEP_LABEL: Record<Step, string> = {
 
 const chip = (bg: string, color: string): React.CSSProperties => ({ fontSize: 11, padding: '1px 7px', borderRadius: 8, background: bg, color, whiteSpace: 'nowrap' });
 const STATUS_CHIP: Record<string, React.CSSProperties> = {
-  igual: chip('#ecfdf5', '#047857'), nuevo: chip('#eff6ff', '#1d4ed8'), cambia: chip('#fffbeb', '#b45309'),
-  crear: chip('#fef2f2', '#b91c1c'), revisar: chip('#fffbeb', '#b45309'), 'falta en catálogo': chip('#fef2f2', '#b91c1c'), quitar: chip('#fef2f2', '#b91c1c'),
+  igual: chip('#ededed', '#22521D'), nuevo: chip('#ededed', '#22521D'), cambia: chip('#fff1d6', '#8a5300'),
+  crear: chip('#fbeae7', '#b3261e'), revisar: chip('#fff1d6', '#8a5300'), 'falta en catálogo': chip('#fbeae7', '#b3261e'), quitar: chip('#fbeae7', '#b3261e'),
 };
-const CONF_COLOR = { alta: '#047857', media: '#b45309', baja: '#b91c1c' } as const;
+const CONF_COLOR = { alta: '#22521D', media: '#8a5300', baja: '#b3261e' } as const;
 const fmt = (v: number | null) => (v == null ? '—' : String(v).replace('.', ','));
 
 export function AiCompositionPanel({ productId, detail, busy, setBusy, onChanged }: {
@@ -101,18 +101,18 @@ export function AiCompositionPanel({ productId, detail, busy, setBusy, onChanged
   const working = step !== 'idle';
 
   return (
-    <div className="vp-sugg" style={{ marginBottom: 16, borderColor: '#c4b5fd', background: '#faf5ff' }}>
+    <div className="vp-sugg" style={{ marginBottom: 16, borderColor: '#e3e3e3', background: '#fcfcfc' }}>
       <div className="vp-sugg-head">
         <p className="vp-sugg-note">
-          <strong><IoSparkles aria-hidden style={{ color: '#2563EB', verticalAlign: '-2px' }} /> Completar con IA</strong> <span style={chip('#ede9fe', '#6d28d9')}>Beta</span>{' '}
+          <strong><IoSparkles aria-hidden style={{ color: '#22521D', verticalAlign: '-2px' }} /> Completar con IA</strong> <span style={chip('#ededed', '#22521D')}>Beta</span>{' '}
           Lee la etiqueta (fotos del usuario, sitio de la marca y súper) y propone ingredientes en orden, alérgenos declarados y la tabla.
           No guarda nada: tildá lo que está bien y aplicalo.
         </p>
         <Button variant="outline" onClick={run} loading={working && step !== 'apply'} disabled={busy || working}>
-          {proposal ? '↻ Volver a analizar' : <><IoSparkles aria-hidden style={{ color: '#2563EB', verticalAlign: '-2px' }} /> Completar con IA</>}
+          {proposal ? 'Volver a analizar' : <><IoSparkles aria-hidden style={{ color: '#22521D', verticalAlign: '-2px' }} /> Completar con IA</>}
         </Button>
       </div>
-      {working && <div className="vp-sugg-note">⏳ {STEP_LABEL[step]}</div>}
+      {working && <div className="vp-sugg-note">{STEP_LABEL[step]}</div>}
       {error && <div className="vp-sugg-note" role="alert" style={{ color: 'var(--color-error)' }}>{error}</div>}
 
       {proposal && (
@@ -124,11 +124,11 @@ export function AiCompositionPanel({ productId, detail, busy, setBusy, onChanged
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginTop: 10 }}>
               <div className="vp-sugg-note">
                 Fuente: {proposal.sourceUsed || '—'}
-                {!proposal.labelReadable && <strong style={{ color: '#b91c1c' }}> · No se pudo leer la etiqueta en ninguna fuente: no aprobar sin conseguirla.</strong>}
+                {!proposal.labelReadable && <strong style={{ color: '#b3261e' }}> · No se pudo leer la etiqueta en ninguna fuente: no aprobar sin conseguirla.</strong>}
               </div>
 
               {proposal.doubts.length > 0 && (
-                <div style={{ background: '#fffbeb', border: '1px solid #fde68a', borderRadius: 8, padding: '8px 12px' }}>
+                <div style={{ background: '#fff1d6', border: '1px solid #ecd3a4', borderRadius: 12, padding: '8px 12px' }}>
                   <strong style={{ fontSize: 13 }}>Dudas para revisar</strong>
                   <ul style={{ margin: '4px 0 0 18px', fontSize: 13 }}>{proposal.doubts.map((d, i) => <li key={i}>{d}</li>)}</ul>
                 </div>
@@ -139,10 +139,10 @@ export function AiCompositionPanel({ productId, detail, busy, setBusy, onChanged
                   <Row key={i}
                     check={ing.status === 'nuevo' ? { on: checked.has(`ing:${i}`), toggle: () => toggle(`ing:${i}`) } : null}
                     status={ing.status}
-                    main={<><span style={{ color: '#6b7280' }}>{i + 1}.</span> “{ing.labelText}” → {ing.variantName
+                    main={<><span style={{ color: '#5a5a5a' }}>{i + 1}.</span> “{ing.labelText}” → {ing.variantName
                       ? <strong>{ing.variantName}</strong>
                       : <em>crear a mano: “{ing.newVariant}”</em>}
-                      {ing.variantId && !ing.validated && <span style={chip('#fef2f2', '#b91c1c')} title="Variante o ingrediente sin validar">sin validar</span>}</>}
+                      {ing.variantId && !ing.validated && <span style={chip('#fbeae7', '#b3261e')} title="Variante o ingrediente sin validar">sin validar</span>}</>}
                     sub={<><span style={{ color: CONF_COLOR[ing.confidence] }}>confianza {ing.confidence}</span>{ing.reason ? ` · ${ing.reason}` : ''}</>}
                   />
                 ))}
@@ -174,13 +174,13 @@ export function AiCompositionPanel({ productId, detail, busy, setBusy, onChanged
                 <div className="vp-sugg-note">
                   Porción de la etiqueta: {proposal.portion.amount != null ? `${fmt(proposal.portion.amount)} ${proposal.portion.unit ?? ''}` : '—'}
                   {' · '}cargada: {proposal.portion.current.amount != null ? `${fmt(proposal.portion.current.amount)} ${proposal.portion.current.unit ?? ''}` : '—'}
-                  {proposal.portion.amount != null && proposal.portion.amount !== proposal.portion.current.amount && <strong style={{ color: '#b45309' }}> · corregila en la pestaña Tabla nutricional</strong>}
+                  {proposal.portion.amount != null && proposal.portion.amount !== proposal.portion.current.amount && <strong style={{ color: '#8a5300' }}> · corregila en la pestaña Tabla nutricional</strong>}
                 </div>
                 {proposal.nutrition.map((n, i) => (
                   <Row key={i} status={n.status}
                     check={n.nutritionFactId && (n.status === 'nuevo' || n.status === 'cambia') ? { on: checked.has(`nut:${i}`), toggle: () => toggle(`nut:${i}`) } : null}
-                    main={<><strong>{n.name}</strong>: {fmt(n.value)} {n.unit ?? ''}{n.status === 'cambia' && n.current ? <span style={{ color: '#6b7280' }}> (antes {fmt(n.current.value)} {n.current.unit ?? ''})</span> : null}</>}
-                    sub={n.suspect ? <span style={{ color: '#b91c1c' }}>⚠ {n.suspect}</span> : n.unitWarning ? <span style={{ color: '#b45309' }}>{n.unitWarning}</span> : n.status === 'falta en catálogo' ? 'No existe ese nutriente: crealo en Nutrientes si corresponde.' : undefined} />
+                    main={<><strong>{n.name}</strong>: {fmt(n.value)} {n.unit ?? ''}{n.status === 'cambia' && n.current ? <span style={{ color: '#5a5a5a' }}> (antes {fmt(n.current.value)} {n.current.unit ?? ''})</span> : null}</>}
+                    sub={n.suspect ? <span style={{ color: '#b3261e' }}>{n.suspect}</span> : n.unitWarning ? <span style={{ color: '#8a5300' }}>{n.unitWarning}</span> : n.status === 'falta en catálogo' ? 'No existe ese nutriente: crealo en Nutrientes si corresponde.' : undefined} />
                 ))}
                 {proposal.removeNutrition.map((n) => (
                   <Row key={n.nutritionFactId} check={{ on: checked.has(`nutdel:${n.nutritionFactId}`), toggle: () => toggle(`nutdel:${n.nutritionFactId}`) }}
@@ -220,13 +220,13 @@ function Row({ check, status, main, sub }: {
   check: { on: boolean; toggle: () => void } | null; status: string; main: React.ReactNode; sub?: React.ReactNode;
 }) {
   return (
-    <label style={{ display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: 13, background: '#fff', border: '1px solid #ede9fe', borderRadius: 8, padding: '6px 10px', cursor: check ? 'pointer' : 'default' }}>
+    <label style={{ display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: 13, background: '#fff', border: '1px solid #ededed', borderRadius: 12, padding: '6px 10px', cursor: check ? 'pointer' : 'default' }}>
       <span style={{ width: 16, flexShrink: 0, paddingTop: 1 }}>{check ? <input type="checkbox" checked={check.on} onChange={check.toggle} /> : null}</span>
       <span style={{ flex: 1, minWidth: 0 }}>
         <span style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>{main}</span>
-        {sub && <span style={{ display: 'block', color: '#6b7280', fontSize: 12, marginTop: 2 }}>{sub}</span>}
+        {sub && <span style={{ display: 'block', color: '#5a5a5a', fontSize: 12, marginTop: 2 }}>{sub}</span>}
       </span>
-      <span style={STATUS_CHIP[status] ?? chip('#f3f4f6', '#374151')}>{status}</span>
+      <span style={STATUS_CHIP[status] ?? chip('#ededed', '#22521D')}>{status}</span>
     </label>
   );
 }

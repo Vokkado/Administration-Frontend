@@ -3,7 +3,7 @@
  * Validar, renombrar y fusionar (editor de catálogo); borrar (solo admin).
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { IoGitMergeOutline } from 'react-icons/io5';
+import { IoGitMergeOutline, IoPencilOutline, IoTrashOutline } from 'react-icons/io5';
 import { Button, ColumnFilter, ConfirmDialog, DataTable, Pagination, StatusBadge } from '../../../components/ui';
 import type { ColumnFilterOption, DataTableColumn } from '../../../components/ui';
 import { AdminOnly } from '../../../components/routing/AdminOnly';
@@ -12,8 +12,6 @@ import type { PaginatedFetchParams } from '../../../hooks/usePaginatedList';
 import { TagsService } from '../../../services/tags.service';
 import type { AdminTag, TagGroupSummary } from '../../../services/tags.service';
 import { getApiMessage } from '../../../services/apiError';
-import editIcon from '../../../../assets/icons/brownPencil.png';
-import deleteIcon from '../../../../assets/icons/trashcan.png';
 import { TagEditModal } from './TagEditModal';
 import { MergeTagModal } from './MergeTagModal';
 
@@ -80,7 +78,7 @@ export function TagsPanel({
     setBusyId(tags.length === 1 ? tags[0].id : 'BULK');
     try {
       await TagsService.validateTags(tags.map((t) => t.id));
-      await afterChange(tags.length === 1 ? `✅ "${tags[0].name}" validado` : `✅ ${tags.length} tags validados`);
+      await afterChange(tags.length === 1 ? `"${tags[0].name}" validado` : `${tags.length} tags validados`);
     } catch (err) {
       onError(getApiMessage(err, 'No se pudo validar'));
     } finally {
@@ -93,7 +91,7 @@ export function TagsPanel({
     setSaving(true);
     try {
       await TagsService.deleteTag(deleting.id);
-      await afterChange(`✅ "${deleting.name}" eliminado`);
+      await afterChange(`"${deleting.name}" eliminado`);
     } catch (err) {
       onError(getApiMessage(err, 'No se pudo eliminar el tag'));
     } finally {
@@ -175,7 +173,7 @@ export function TagsPanel({
               onClick={() => busyId === null && validate([tag])}
               title={tag.createdByAi ? 'Lo creó la IA. Click para validarlo' : 'Click para validarlo'}
             >
-              {busyId === tag.id ? '⏳' : tag.createdByAi ? 'Sin validar · IA' : 'Sin validar'}
+              {busyId === tag.id ? '…' : tag.createdByAi ? 'Sin validar · IA' : 'Sin validar'}
             </StatusBadge>
           ),
       },
@@ -215,14 +213,14 @@ export function TagsPanel({
         renderActions={(tag) => (
           <div className="tags-actions">
             <button className="action-btn edit-btn" onClick={() => setEditing(tag)} title="Renombrar">
-              <img src={editIcon} alt="Renombrar" className="icon-img" />
+              <IoPencilOutline aria-hidden />
             </button>
             <button className="action-btn" onClick={() => setMerging(tag)} title="Fusionar con otro tag del mismo grupo">
               <IoGitMergeOutline size={18} />
             </button>
             <AdminOnly>
               <button className="action-btn delete-btn" onClick={() => setDeleting(tag)} title="Eliminar">
-                <img src={deleteIcon} alt="Eliminar" className="icon-img" />
+                <IoTrashOutline aria-hidden />
               </button>
             </AdminOnly>
           </div>

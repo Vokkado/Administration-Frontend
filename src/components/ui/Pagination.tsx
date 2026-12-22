@@ -1,6 +1,7 @@
 /**
  * Componente de Paginación
  */
+import { IoChevronBack, IoChevronForward } from 'react-icons/io5';
 import './Pagination.css';
 
 interface PaginationProps {
@@ -57,7 +58,7 @@ export function Pagination({ currentPage, totalPages, onPageChange }: Pagination
         aria-label="Página anterior"
         title="Anterior"
       >
-        ←
+        <IoChevronBack aria-hidden />
       </button>
       
       <div className="pagination-numbers">
@@ -66,7 +67,8 @@ export function Pagination({ currentPage, totalPages, onPageChange }: Pagination
             <button
               type="button"
               key={index}
-              className={`pagination-number ${page === currentPage ? 'active' : ''}`}
+              className={`pagination-number${page === currentPage ? ' active' : ''}`}
+              aria-current={page === currentPage ? 'page' : undefined}
               onClick={() => onPageChange(page)}
             >
               {page}
@@ -87,7 +89,7 @@ export function Pagination({ currentPage, totalPages, onPageChange }: Pagination
         aria-label="Página siguiente"
         title="Siguiente"
       >
-        →
+        <IoChevronForward aria-hidden />
       </button>
     </div>
   );

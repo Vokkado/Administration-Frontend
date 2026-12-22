@@ -2,14 +2,13 @@
  * Componente de Tabla de Variantes de Ingrediente
  * Usa el componente genérico DataTable para renderizar la tabla.
  */
+import { IoPencilOutline, IoTrashOutline , IoCubeOutline } from 'react-icons/io5';
 import { useMemo } from 'react';
 import { DataTable, ColumnFilter, AttributeBadge } from '../../../components/ui';
 import { ProductCountCell } from './ProductCountCell';
 import { ValidationStatus, ValidatedBy } from './ValidationStatus';
 import type { DataTableColumn, DataTableSort, ColumnFilterOption } from '../../../components/ui';
 import type { IngredientVariant } from '../types';
-import editIcon from '../../../../assets/icons/brownPencil.png';
-import deleteIcon from '../../../../assets/icons/trashcan.png';
 import { AdminOnly } from '../../../components/routing/AdminOnly';
 import { useGoalsAdminView } from '../../../hooks/useGoalsAdminView';
 
@@ -229,14 +228,14 @@ export function VariantTable({
           onClick={() => onViewProducts(variant)}
           title="Ver productos con esta variante"
         >
-          📦
+          <IoCubeOutline aria-hidden />
         </button>
         <button
           className="action-btn edit-btn"
           onClick={() => onEdit(variant)}
           title="Editar variante"
         >
-          <img src={editIcon} alt="Editar" className="icon-img" />
+          <IoPencilOutline aria-hidden />
         </button>
         <AdminOnly>
           <button
@@ -244,7 +243,7 @@ export function VariantTable({
             onClick={() => onDelete(variant.id)}
             title="Eliminar variante"
           >
-            <img src={deleteIcon} alt="Eliminar" className="icon-img" />
+            <IoTrashOutline aria-hidden />
           </button>
         </AdminOnly>
       </>

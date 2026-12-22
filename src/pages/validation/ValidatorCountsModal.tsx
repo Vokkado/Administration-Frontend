@@ -12,17 +12,17 @@ import { AGENTS_VALIDATOR_ID, ValidationService, type ValidatorCounts, type Vali
 type View = 'all' | 'validated' | 'needsPhotos';
 type Row = ValidatorCounts['items'][number];
 
-const MEDALS = ['🥇', '🥈', '🥉'];
+const MEDALS = ['1', '2', '3'];
 const VIEWS = [
   { value: 'all', label: 'Todo' },
-  { value: 'validated', label: '✅ Validados' },
-  { value: 'needsPhotos', label: '📷 Falta información' },
+  { value: 'validated', label: 'Validados' },
+  { value: 'needsPhotos', label: 'Falta información' },
 ];
 const fmtDate = (v: string | null) => (v ? new Date(v).toLocaleDateString('es-UY') : '—');
 const pctOf = (n: number, of: number) => (of ? Math.round((n / of) * 100) : 0);
 const isAgents = (r: Row) => r.userId === AGENTS_VALIDATOR_ID;
 const handle = (r: Row) => (isAgents(r) ? 'Agentes' : r.email.split('@')[0]);
-const initial = (r: Row) => (isAgents(r) ? '🤖' : (r.name || r.email).trim().charAt(0).toUpperCase());
+const initial = (r: Row) => (isAgents(r) ? 'IA' : (r.name || r.email).trim().charAt(0).toUpperCase());
 /** Fila de los agentes (Agentic Validator): no validan, solo marcan "Falta información". */
 const agentsRow = (a: NonNullable<ValidatorCounts['agents']>): Row => ({
   userId: AGENTS_VALIDATOR_ID, email: 'Agentic Validator', name: 'Agentic Validator',
@@ -57,8 +57,8 @@ function PersonProducts({ person, range, view, onBack }: { person: Row; range: D
           <span className="vc-sub">{isAgents(person) ? 'Agentic Validator · marcas que siguen esperando fotos' : <>{person.name ? `${person.name} · ` : ''}{person.email}</>}</span>
         </div>
         <div className="vc-nums">
-          {view !== 'needsPhotos' && <span className="vc-num vc-num-ok">✅ {person.validated}</span>}
-          {view !== 'validated' && <span className="vc-num vc-num-np">📷 {person.needsPhotos}</span>}
+          {view !== 'needsPhotos' && <span className="vc-num vc-num-ok">{person.validated}</span>}
+          {view !== 'validated' && <span className="vc-num vc-num-np">{person.needsPhotos}</span>}
           {loading && items && <span className="vc-updating">Actualizando…</span>}
         </div>
       </div>
@@ -73,13 +73,13 @@ function PersonProducts({ person, range, view, onBack }: { person: Row; range: D
           {items.map((p) => (
             <li key={`${p.kind}-${p.id}`}>
               <Link to={`/validation/${p.id}`} target="_blank" rel="noopener" className="vc-product" title="Abrir el producto en otra pestaña">
-                {p.image ? <img src={p.image} alt="" loading="lazy" /> : <span className="vc-product-noimg" aria-hidden>📦</span>}
+                {p.image ? <img src={p.image} alt="" loading="lazy" /> : <span className="vc-product-noimg" aria-hidden />}
                 <span className="vc-product-name">
                   <strong>{p.name}</strong>
                   <span className="vc-sub">{p.brand || 'Sin marca'}</span>
                 </span>
                 <span className={`vc-chip ${p.kind === 'validated' ? 'vc-chip-ok' : 'vc-chip-np'}`}>
-                  {p.kind === 'validated' ? '✅ Validado' : p.isRejected ? '🚫 Rechazado' : p.stillNeedsPhotos ? '📷 Falta información' : '📷 Marcado'}
+                  {p.kind === 'validated' ? 'Validado' : p.isRejected ? 'Rechazado' : p.stillNeedsPhotos ? 'Falta información' : 'Marcado'}
                 </span>
                 <span className="vc-product-date">{p.at ? fmtDate(p.at) : 'sin fecha'}</span>
               </Link>
@@ -125,7 +125,7 @@ export function ValidatorCountsModal({ show, onClose }: { show: boolean; onClose
       <div className="modal-body vc-body">
         <div className="vc-daterow">
           <DateRangePicker label="Fecha:" value={range} onChange={setRange} />
-          <FilterButtonGroup label="Ver:" options={VIEWS} value={view} onChange={(v) => setView(v as View)} />
+          <FilterButtonGroup label="Ver" options={VIEWS} value={view} onChange={(v) => setView(v as View)} />
           {loading && data && <span className="vc-updating">Actualizando…</span>}
         </div>
 
@@ -167,8 +167,8 @@ export function ValidatorCountsModal({ show, onClose }: { show: boolean; onClose
                       <div className="vc-nums">
                         {view === 'all' ? (
                           <>
-                            <span className="vc-num vc-num-ok" title="Validados">✅ {r.validated}</span>
-                            <span className="vc-num vc-num-np" title="Falta información (no validados)">📷 {r.needsPhotos} <small>({np}%)</small></span>
+                            <span className="vc-num vc-num-ok" title="Validados">{r.validated}</span>
+                            <span className="vc-num vc-num-np" title="Falta información (no validados)">{r.needsPhotos} <small>({np}%)</small></span>
                             <span className="vc-num vc-num-total" title="Total revisados = validados + falta información">= {r.reviewed}</span>
                           </>
                         ) : view === 'validated' ? (
@@ -186,7 +186,7 @@ export function ValidatorCountsModal({ show, onClose }: { show: boolean; onClose
                 {agents && (
                   <li className="vc-row vc-agents" title='Marcas de "Falta información" que dejaron los agentes del Agentic Validator al pedir fotos. Cuentan las que siguen esperando fotos y que ninguna persona marcó ni validó.'>
                     <span className="vc-pos">—</span>
-                    <span className="vc-avatar" aria-hidden>🤖</span>
+                    <span className="vc-avatar" aria-hidden>IA</span>
                     <button type="button" className="vc-who vc-who-btn" title="Ver los productos que marcaron los agentes" onClick={() => setPerson(agents)}>
                       <strong>Agentes</strong>
                       <span className="vc-sub">Agentic Validator · último: {fmtDate(agents.lastAt)}</span>
@@ -195,7 +195,7 @@ export function ValidatorCountsModal({ show, onClose }: { show: boolean; onClose
                     <div className="vc-nums">
                       {view === 'all' ? (
                         <>
-                          <span className="vc-num vc-num-np" title="Falta información (marcado por los agentes)">📷 {agents.needsPhotos}</span>
+                          <span className="vc-num vc-num-np" title="Falta información (marcado por los agentes)">{agents.needsPhotos}</span>
                           <span className="vc-num vc-num-total" title="Los agentes no validan">= {agents.needsPhotos}</span>
                         </>
                       ) : (
@@ -214,7 +214,7 @@ export function ValidatorCountsModal({ show, onClose }: { show: boolean; onClose
                     </div>
                     <div className="vc-bar" aria-hidden><span className="vc-seg-unknown" style={{ width: `${(t.unknown / max) * 100}%` }} /></div>
                     <div className="vc-nums">
-                      {view === 'all' ? <span className="vc-num">✅ {t.unknown}</span> : <span className="vc-count">{t.unknown}</span>}
+                      {view === 'all' ? <span className="vc-num">{t.unknown}</span> : <span className="vc-count">{t.unknown}</span>}
                     </div>
                   </li>
                 )}

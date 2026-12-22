@@ -1,11 +1,10 @@
 /**
  * Componente de tabla para valores nutricionales
  */
+import { IoPencilOutline, IoTrashOutline } from 'react-icons/io5';
 import type { Nutrition_Fact } from '../types';
 import { DataTable } from '../../../components/ui';
 import type { DataTableColumn } from '../../../components/ui';
-import editIcon from '../../../../assets/icons/brownPencil.png';
-import deleteIcon from '../../../../assets/icons/trashcan.png';
 import { AdminOnly } from '../../../components/routing/AdminOnly';
 
 const BENEFIT_LABELS: Record<Nutrition_Fact['benefit'], string> = {
@@ -81,7 +80,7 @@ export function NutritionFactTable({
           title={nf.inspected ? 'Click para marcar como sin validar' : 'Click para validar'}
         >
           {validatingId === nf.id ? (
-            <span className="badge-loading">⏳</span>
+            <span className="badge-loading">…</span>
           ) : (
             nf.inspected ? 'Validado' : 'Sin validar'
           )}
@@ -96,7 +95,6 @@ export function NutritionFactTable({
       data={nutritionFacts}
       loading={loading}
       loadingMessage="Cargando valores nutricionales..."
-      emptyIcon="📊"
       emptyMessage="No se encontraron valores nutricionales"
       keyExtractor={(nf) => nf.id}
       renderActions={(nf) => (
@@ -106,7 +104,7 @@ export function NutritionFactTable({
             onClick={() => onEdit(nf)}
             title="Editar"
           >
-            <img src={editIcon} alt="Editar" className="icon-img" />
+            <IoPencilOutline aria-hidden />
           </button>
           <AdminOnly>
             <button
@@ -114,7 +112,7 @@ export function NutritionFactTable({
               onClick={() => onDelete(nf.id)}
               title="Eliminar"
             >
-              <img src={deleteIcon} alt="Eliminar" className="icon-img" />
+              <IoTrashOutline aria-hidden />
             </button>
           </AdminOnly>
         </div>

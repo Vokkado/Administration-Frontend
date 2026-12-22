@@ -9,7 +9,7 @@
  *   en su perfil. Acá se vinculan / desvinculan sus atributos.
  */
 import { useCallback, useMemo, useState } from 'react';
-import { Button, ConfirmDialog, NotificationBanner, PageHeader, SearchInput } from '../../components/ui';
+import { Button, ConfirmDialog, NotificationBanner, PageHeader, SearchInput, PageTabs } from '../../components/ui';
 import type { ColumnFilterOption } from '../../components/ui';
 import { AdminLayout } from '../../components/layout/AdminLayout';
 import { useCRUDActions } from '../../hooks/useCRUDActions';
@@ -108,8 +108,8 @@ export function GoalsPage() {
       await Promise.all([reload(), reloadOptions()]);
       crud.showSuccess(
         linked
-          ? attributeIds.length === 1 ? '✅ Atributo vinculado al embarazo' : '✅ Atributos vinculados al embarazo'
-          : '✅ Atributo desvinculado del embarazo',
+          ? attributeIds.length === 1 ? 'Atributo vinculado al embarazo' : 'Atributos vinculados al embarazo'
+          : 'Atributo desvinculado del embarazo',
       );
       return true;
     } catch (err: unknown) {
@@ -140,7 +140,7 @@ export function GoalsPage() {
       await GoalsService.updateGoal(code, input);
       await reload();
       closeModals();
-      crud.showSuccess('✅ Meta actualizada. La app la toma en unos minutos.');
+      crud.showSuccess('Meta actualizada. La app la toma en unos minutos.');
     } catch (err: unknown) {
       setModalError(getApiMessage(err, 'No se pudo guardar la meta'));
     } finally {
@@ -159,7 +159,7 @@ export function GoalsPage() {
       for (const g of changed) await GoalsService.updateGroup(g.code, { name: g.name, sortOrder: g.sortOrder });
       await reload();
       closeModals();
-      crud.showSuccess('✅ Grupos actualizados');
+      crud.showSuccess('Grupos actualizados');
     } catch (err: unknown) {
       setModalError(getApiMessage(err, 'No se pudieron guardar los grupos'));
     } finally {
@@ -176,7 +176,7 @@ export function GoalsPage() {
       await reload();
       // Si se activó / desactivó desde el modal, se cierra: los datos cambiaron.
       closeModals();
-      crud.showSuccess(toggling.isActive ? '✅ Meta desactivada' : '✅ Meta activada');
+      crud.showSuccess(toggling.isActive ? 'Meta desactivada' : 'Meta activada');
     } catch (err: unknown) {
       setPageError(getApiMessage(err, 'No se pudo cambiar el estado de la meta'));
     } finally {
@@ -193,29 +193,11 @@ export function GoalsPage() {
   const countLabel = total === 1 ? counts[activeTab].one : counts[activeTab].many;
 
   const tabs = (
-    <div className="goal-page-tabs" role="tablist">
-      {TABS.map((t) => (
-        <button
-          key={t.id}
-          type="button"
-          role="tab"
-          aria-selected={activeTab === t.id}
-          className={`goal-page-tab ${activeTab === t.id ? 'active' : ''}`}
-          onClick={() => setActiveTab(t.id)}
-        >
-          {t.label}
-        </button>
-      ))}
-    </div>
+    <PageTabs tabs={TABS.map((t) => ({ key: t.id, label: t.label }))} active={activeTab} onChange={setActiveTab} label="Secciones" />
   );
 
   const headerActions = (
     <div className="header-actions">
-      {/* Mismas clases que usa PageHeader para su contador. */}
-      <div className="header-count">
-        <span className="count-number">{total}</span>
-        <span className="count-label">{countLabel}</span>
-      </div>
       <div className="header-search">
         <SearchInput
           value={searchTerm}
@@ -238,13 +220,10 @@ export function GoalsPage() {
     <AdminLayout className="page-goals">
       {/* El título es el de la pestaña; la página (Metas y Embarazo) queda en la miga de pan. */}
       <PageHeader
-        breadcrumb={[
-          { label: 'Dashboard', to: '/dashboard' },
-          { label: 'Metas y Embarazo', onClick: () => setActiveTab('goals') },
-          { label: TABS.find((t) => t.id === activeTab)!.label },
-        ]}
         title={TABS.find((t) => t.id === activeTab)!.label}
-        aboveTitle={tabs}
+        tabs={tabs}
+        count={loading && !total ? undefined : total}
+        countLabel={countLabel}
         actions={headerActions}
       />
 

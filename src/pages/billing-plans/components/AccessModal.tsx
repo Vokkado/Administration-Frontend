@@ -274,7 +274,7 @@ export function AccessModal({ row, plans, onClose, onGrant, onExtend, onRevoke, 
         </div>
 
         <div className="modal-actions plan-modal-actions">
-          <Button type="button" variant="secondary" onClick={onClose} disabled={saving}>
+          <Button type="button" variant="outline" onClick={onClose} disabled={saving}>
             Cancelar
           </Button>
           <Button type="submit" variant={action === 'revoke' ? 'danger' : 'primary'} disabled={saving || dateInvalid || noteMissing || (action === 'grant' && !chosen)}>

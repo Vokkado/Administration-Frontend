@@ -1,6 +1,6 @@
+import { IoPencilOutline } from 'react-icons/io5';
 import { DataTable, StatusBadge } from '../../../components/ui';
 import type { DataTableColumn } from '../../../components/ui';
-import editIcon from '../../../../assets/icons/brownPencil.png';
 import { FREE_PLAN_CODE, type BillingPlan } from '../types';
 
 interface PlanTableProps {
@@ -96,7 +96,7 @@ export function PlanTable({ plans, loading, onEdit, onHistory }: PlanTableProps)
       renderActions={(plan) => (
         <>
           <button className="action-btn edit-btn" onClick={() => onEdit(plan)} title="Editar">
-            <img src={editIcon} alt="Editar" className="icon-img" />
+            <IoPencilOutline aria-hidden />
           </button>
           <button className="action-btn history-btn" onClick={() => onHistory(plan)} title="Historial de cambios">
             Historial

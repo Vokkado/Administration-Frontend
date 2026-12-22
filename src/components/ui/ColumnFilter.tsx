@@ -159,7 +159,7 @@ export function ColumnFilter({
               className="dt-column-filter-clear"
               onClick={() => { onChange(neutralValue); setPosition(null); }}
             >
-              ✕ Limpiar filtro
+              Limpiar filtro
             </button>
           )}
         </div>,

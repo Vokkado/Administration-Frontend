@@ -2,7 +2,7 @@
  * Página de Gestión de Ingredientes y Variantes
  */
 import { useState } from 'react';
-import { Button, ConfirmDialog, Pagination, PageHeader, NotificationBanner, useToast } from '../../components/ui';
+import { Button, ConfirmDialog, Pagination, PageHeader, NotificationBanner, useToast, PageTabs } from '../../components/ui';
 import { AdminLayout } from '../../components/layout/AdminLayout';
 import { SearchInput } from '../../components/ui';
 import { IngredientTable } from './components/IngredientTable';
@@ -406,22 +406,7 @@ export function IngredientsPage() {
   // Pestañas arriba del título, dentro del header, para que título + contador +
   // buscador + botones compartan una sola línea debajo.
   const tabs = (
-    <div className="ingredient-page-tabs">
-      <button
-        type="button"
-        className={`ingredient-page-tab ${activeTab === 'ingredients' ? 'active' : ''}`}
-        onClick={() => setActiveTab('ingredients')}
-      >
-        🧪 Ingredientes
-      </button>
-      <button
-        type="button"
-        className={`ingredient-page-tab ${activeTab === 'variants' ? 'active' : ''}`}
-        onClick={() => setActiveTab('variants')}
-      >
-        🔀 Variantes de Ingrediente
-      </button>
-    </div>
+    <PageTabs tabs={[{ key: 'ingredients', label: 'Ingredientes' }, { key: 'variants', label: 'Variantes' }]} active={activeTab} onChange={setActiveTab} label="Secciones" />
   );
 
   // El buscador apunta a la pestaña activa.
@@ -437,18 +422,13 @@ export function IngredientsPage() {
 
   const headerActions = (
     <div className="header-actions">
-      {/* Mismas clases que usa PageHeader para su contador. */}
-      <div className="header-count">
-        <span className="count-number">{activeTotal}</span>
-        <span className="count-label">{countLabel}</span>
-      </div>
       {searchBox}
       {/* Sin repetir la entidad: ya está en el título de la página. */}
       <Button
-        variant="primary"
+        variant="outline"
         onClick={activeTab === 'ingredients' ? openMergeModal : openVariantMergeModal}
       >
-        🔗 Unificar
+        Unificar
       </Button>
       <Button
         variant="primary"
@@ -462,21 +442,7 @@ export function IngredientsPage() {
   return (
     <AdminLayout className="page-ingredients">
         {/* Pestañas arriba del título; título, contador, buscador y botones en una línea. */}
-        {activeTab === 'ingredients' ? (
-          <PageHeader title="Ingredientes" aboveTitle={tabs} actions={headerActions} />
-        ) : (
-          <PageHeader
-            breadcrumb={[
-              { label: 'Dashboard', to: '/dashboard' },
-              // Misma ruta que la pestaña de ingredientes: se vuelve cambiando de tab.
-              { label: 'Ingredientes', onClick: () => setActiveTab('ingredients') },
-              { label: 'Variantes' },
-            ]}
-            title="Variantes de Ingrediente"
-            aboveTitle={tabs}
-            actions={headerActions}
-          />
-        )}
+        <PageHeader title="Ingredientes" count={activeTotal} countLabel={countLabel} tabs={tabs} actions={headerActions} />
 
         {/* ===== INGREDIENTS TAB ===== */}
         {activeTab === 'ingredients' && (

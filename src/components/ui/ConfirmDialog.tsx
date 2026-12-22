@@ -1,9 +1,7 @@
-/**
- * Modal de Confirmación - Componente Reutilizable
- */
-import { Button } from './Button';
-import { useBodyScrollLock } from './useBodyScrollLock';
-import './ConfirmDialog.css';
+/** Cartel de confirmación de las pantallas de gestión: mismo aspecto que Confirm (components/panel). */
+import { useEffect, useRef } from 'react';
+import { IoAlertCircleOutline, IoHelpCircleOutline } from 'react-icons/io5';
+import '../panel/panel.css';
 
 interface ConfirmDialogProps {
   show: boolean;
@@ -17,39 +15,27 @@ interface ConfirmDialogProps {
   onCancel: () => void;
 }
 
-export function ConfirmDialog({
-  show,
-  title,
-  message,
-  confirmText = 'Confirmar',
-  cancelText = 'Cancelar',
-  variant = 'danger',
-  loading = false,
-  onConfirm,
-  onCancel
-}: ConfirmDialogProps) {
-  useBodyScrollLock(show);
+export function ConfirmDialog({ show, ...props }: ConfirmDialogProps) {
+  return show ? <Dialog {...props} /> : null;
+}
 
-  if (!show) return null;
-
+function Dialog({ title, message, confirmText = 'Confirmar', cancelText = 'Cancelar', variant = 'danger', loading = false, onConfirm, onCancel }: Omit<ConfirmDialogProps, 'show'>) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => ref.current?.showModal(), []);
+  const danger = variant === 'danger';
+  const cancel = () => { if (!loading) onCancel(); };
   return (
-    <div className="modal-overlay" onClick={onCancel}>
-      <div className="confirm-dialog" onClick={(e) => e.stopPropagation()}>
-        <div className="confirm-header">
-          <h3>{title}</h3>
-        </div>
-        <div className="confirm-body">
-          <p>{message}</p>
-        </div>
-        <div className="confirm-actions">
-          <Button type="button" variant="outline" onClick={onCancel} disabled={loading}>
-            {cancelText}
-          </Button>
-          <Button type="button" variant={variant} onClick={onConfirm} loading={loading}>
-            {confirmText}
-          </Button>
+    <dialog ref={ref} className="vk-confirm" aria-labelledby="confirm-title" onCancel={(e) => { e.preventDefault(); cancel(); }}
+      onClick={(e) => { if (e.target === ref.current) cancel(); }}>
+      <div className="vk-confirm-body">
+        <div className={danger ? 'vk-confirm-icon' : 'vk-confirm-icon calm'}>{danger ? <IoAlertCircleOutline aria-hidden /> : <IoHelpCircleOutline aria-hidden />}</div>
+        <h2 id="confirm-title">{title}</h2>
+        <p>{message}</p>
+        <div className="vk-confirm-buttons">
+          <button type="button" onClick={cancel} disabled={loading}>{cancelText}</button>
+          <button type="button" className={danger ? 'danger' : 'main'} onClick={onConfirm} disabled={loading}>{loading ? 'Un momento…' : confirmText}</button>
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }

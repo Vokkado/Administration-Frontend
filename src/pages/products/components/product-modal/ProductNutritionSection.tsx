@@ -1,6 +1,7 @@
 /**
  * Sub-component for the "Información Nutricional" tab in ProductModal
  */
+import { IoClose } from 'react-icons/io5';
 import { Button, Input, OctagonPicker, type MspOctagon } from '../../../../components/ui';
 import type { ProductFormData, NutritionFactOption } from './types';
 import { SERVING_SIZE_UNITS, NUTRITION_UNITS } from './types';
@@ -79,7 +80,6 @@ export function ProductNutritionSection({
           </div>
         ) : (formData.nutritionFactData || []).length === 0 ? (
           <div className="nutrition-facts-empty">
-            <span>📊</span>
             <p>No hay valores nutricionales asignados</p>
             <small>Haz clic en "+ Agregar" para añadir un valor nutricional</small>
           </div>
@@ -143,7 +143,7 @@ export function ProductNutritionSection({
                     onClick={() => onRemoveNutritionFact(index)}
                     title="Eliminar valor nutricional"
                   >
-                    ✕
+                    <IoClose aria-hidden />
                   </button>
                 </div>
               );

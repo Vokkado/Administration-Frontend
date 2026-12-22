@@ -1,6 +1,8 @@
 /**
  * Modal para mostrar productos que contienen un ingrediente específico
  */
+import { IoClose, IoCubeOutline } from 'react-icons/io5';
+import { LoadingSpinner } from '../../../components/ui';
 import { useState, useEffect } from 'react';
 import { apiService } from '../../../services/api.service';
 import { useBodyScrollLock } from '../../../components/ui/useBodyScrollLock';
@@ -93,15 +95,12 @@ export function ProductsByIngredientModal({
       <div className="modal-content products-modal">
         <div className="modal-header">
           <h3>Productos con {isVariant ? 'variante' : 'ingrediente'}: {ingredientName}</h3>
-          <button className="close-btn" onClick={onClose}>✕</button>
+          <button type="button" className="modal-close" onClick={onClose} aria-label="Cerrar"><IoClose aria-hidden /></button>
         </div>
 
         <div className="modal-body">
           {loading ? (
-            <div className="loading-container">
-              <div className="spinner"></div>
-              <p>Cargando productos...</p>
-            </div>
+            <LoadingSpinner message="Cargando productos..." />
           ) : error ? (
             <div className="error-message">
               <p>{error}</p>
@@ -119,7 +118,7 @@ export function ProductsByIngredientModal({
                       <img src={product.image} alt={product.name} />
                     ) : (
                       <div className="no-image">
-                        <span>📦</span>
+                        <IoCubeOutline aria-hidden />
                       </div>
                     )}
                   </div>

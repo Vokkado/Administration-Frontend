@@ -131,7 +131,7 @@ export function NutritionistsTab({ plans }: { plans: BillingPlan[] }) {
 
   return (
     <>
-      <div className="access-filters">
+      <div className="filter-bar">
         <SearchInput value={searchText} onChange={setSearchText} placeholder="Buscar por nombre o email" maxLength={120} />
         <FilterButtonGroup
           label="Rige"
@@ -159,7 +159,7 @@ export function NutritionistsTab({ plans }: { plans: BillingPlan[] }) {
           <label className="filter-group-label" htmlFor="access-plan-filter">
             Plan
           </label>
-          <select id="access-plan-filter" className="access-filter-select" value={filters.planCode} onChange={(e) => setFilter({ planCode: e.target.value })}>
+          <select id="access-plan-filter" className="filter-select" value={filters.planCode} onChange={(e) => setFilter({ planCode: e.target.value })}>
             <option value="">Todos</option>
             {plans.map((p) => (
               <option key={p.code} value={p.code}>

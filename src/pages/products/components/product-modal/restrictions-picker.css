@@ -8,7 +8,7 @@
  * ya funciona bien en la página de Alérgenos.
  */
 .pm-editor .restrictions-list-container {
-  border: 2px solid var(--color-border);
+  border: 1px solid var(--color-border);
   border-radius: 8px;
   background: white;
   flex: 1;
@@ -38,7 +38,7 @@
 }
 
 .pm-editor .restriction-item:hover {
-  background: #F1F8E9;
+  background: var(--vk-idle);
 }
 
 .pm-editor .restriction-item.selected {
@@ -47,11 +47,11 @@
 
 .pm-editor .restriction-item.inactive {
   opacity: 0.5;
-  background: #F5F5F5;
+  background: var(--vk-hover);
 }
 
 .pm-editor .restriction-item.inactive:hover {
-  background: #EFEFEF;
+  background: var(--vk-idle);
 }
 
 .pm-editor .restriction-item.inactive .restriction-name {
@@ -97,12 +97,11 @@
   border-radius: 12px;
   font-size: 11px;
   font-weight: 600;
-  text-transform: uppercase;
 }
 
 .pm-editor .restriction-badge.allergy {
   background: var(--color-error-light);
-  color: #C62828;
+  color: var(--vk-red);
 }
 
 .pm-editor .restriction-badge.illness {
@@ -112,12 +111,12 @@
 
 .pm-editor .restriction-badge.voluntary {
   background: var(--color-info-light);
-  color: #1565C0;
+  color: var(--color-primary-dark);
 }
 
 .pm-editor .restriction-badge.involuntary {
-  background: #F3E5F5;
-  color: #6A1B9A;
+  background: var(--vk-idle);
+  color: var(--color-primary-dark);
 }
 
 .pm-editor .restrictions-pagination {

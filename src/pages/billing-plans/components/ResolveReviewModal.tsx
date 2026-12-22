@@ -72,7 +72,7 @@ export function ResolveReviewModal({ review, onClose, onResolved }: ResolveRevie
           </div>
         </div>
         <div className="modal-actions plan-modal-actions">
-          <Button type="button" variant="secondary" onClick={onClose} disabled={saving}>
+          <Button type="button" variant="outline" onClick={onClose} disabled={saving}>
             Cancelar
           </Button>
           <Button type="submit" variant="primary" disabled={saving || !note.trim()}>

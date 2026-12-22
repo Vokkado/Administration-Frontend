@@ -2,6 +2,7 @@
  * Tabla de Categorías
  * Usa el componente genérico DataTable.
  */
+import { IoPencilOutline, IoTrashOutline } from 'react-icons/io5';
 import { DataTable } from '../../../components/ui';
 import type { DataTableColumn } from '../../../components/ui';
 import type { Category } from '../types';
@@ -31,7 +32,7 @@ export function CategoryTable({
           <strong>{category.name}</strong>
           {!category.isAssignable && (
             <span className="badge badge-secondary" style={{ marginLeft: '8px' }}>
-              📦 Solo agrupa
+              Solo agrupa
             </span>
           )}
         </>
@@ -72,7 +73,7 @@ export function CategoryTable({
             onClick={() => onEdit(category)}
             title="Editar categoría"
           >
-            <img src="../../../../assets/icons/brownPencil.png" alt="Editar" className="icon-img" />
+            <IoPencilOutline aria-hidden />
           </button>
           <AdminOnly>
             <button
@@ -80,7 +81,7 @@ export function CategoryTable({
               onClick={() => onDelete(category)}
               title="Eliminar categoría"
             >
-              <img src="../../../../assets/icons/trashcan.png" alt="Eliminar" className="icon-img" />
+              <IoTrashOutline aria-hidden />
             </button>
           </AdminOnly>
         </>

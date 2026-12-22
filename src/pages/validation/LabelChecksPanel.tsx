@@ -15,7 +15,7 @@ export const LIST_CHECKS = new Set([
   'list_not_spanish', 'ingredients_missing', 'no_sugar_claim_with_sugar', 'name_food_missing', 'sugars_zero_with_sugar',
 ]);
 
-const ICON: Record<LabelCheck['severity'], string> = { error: '⛔', warning: '⚠️', info: 'ℹ️' };
+const ICON: Record<LabelCheck['severity'], string> = { error: 'Error:', warning: 'Atención:', info: 'Dato:' };
 
 export function LabelChecksPanel({ checks, only, okText }: { checks: LabelCheck[] | undefined; only?: Set<string>; okText?: string }) {
   const list = (checks ?? []).filter((c) => !only || only.has(c.code));
@@ -27,7 +27,7 @@ export function LabelChecksPanel({ checks, only, okText }: { checks: LabelCheck[
     <div className={`nova-panel nova-${worst}`} role="note" style={{ display: 'block' }}>
       <strong>Coherencia de la etiqueta</strong> <span className="form-hint">(solo avisa; se actualiza al guardar)</span>
       <ul style={{ margin: '6px 0 0', paddingLeft: 18 }}>
-        {list.map((c) => <li key={c.code + c.message}>{ICON[c.severity]} {c.message}</li>)}
+        {list.map((c) => <li key={c.code + c.message}><b>{ICON[c.severity]}</b> {c.message}</li>)}
       </ul>
     </div>
   );

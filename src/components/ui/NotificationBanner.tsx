@@ -15,7 +15,7 @@ export function NotificationBanner({ type, message }: NotificationBannerProps) {
 
   return (
     <div className={`notification-banner notification-banner-${type}`}>
-      {type === 'error' && '⚠️ '}{message}
+      {message}
     </div>
   );
 }

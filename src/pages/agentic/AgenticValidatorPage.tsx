@@ -4,7 +4,9 @@
  * docs-for-claude/diseno-agentes-claude-enriquecer-2026-11-29.md. Pestaña en la URL (?tab=).
  */
 import { useCallback, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
+import { IoChevronBack } from 'react-icons/io5';
+import { usePanelBack } from '../../hooks/usePanelNavigation';
 import { AdminLayout } from '../../components/layout/AdminLayout';
 import { LiveTab, useVisiblePolling } from './LiveTab';
 import { AgenticService } from '../../services/agentic.service';
@@ -38,11 +40,13 @@ export function AgenticValidatorPage() {
   useVisiblePolling(refresh, 20000);
   // ¿Están trabajando? En vivo lo sabe al instante (consulta cada 3 s); en las otras pestañas, los contadores (20 s).
   const [liveStatus, setLiveStatus] = useState<boolean | null>(null);
+  const back = usePanelBack();
   const working = liveStatus ?? (summary?.counts.running ?? 0) > 0;
 
   return (
-    <AdminLayout className="page-agentic" breadcrumb>
+    <AdminLayout className="page-agentic">
       <div className="av-page">
+        <Link className="vk-back" to={back}><IoChevronBack aria-hidden />Volver</Link>
         {/* Encabezado mínimo (02/12, pedido del usuario): solo el nombre y las secciones como texto subrayado. Los
             contadores y el gasto están en Control; la pantalla la ocupa lo que está pasando. */}
         <header className={`av-top${working ? ' av-top-live' : ''}`}>

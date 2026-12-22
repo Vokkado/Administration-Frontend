@@ -151,9 +151,8 @@ export function RestrictionPage() {
     <AdminLayout className="page-restrictions">
         {/* Header */}
         <PageHeader
-          title="Gestión de Restricciones"
-          description="Administra las restricciones alimentarias del sistema"
-          count={total}
+          title="Restricciones"
+          count={loading && !total ? undefined : total}
           countLabel="restricciones"
           countLabelSingular="restricción"
           actions={

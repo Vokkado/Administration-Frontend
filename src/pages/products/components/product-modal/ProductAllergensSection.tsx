@@ -10,6 +10,7 @@
  * FUERA del <label> del checkbox; adentro, clickearlo desmarcaba el alérgeno que se
  * estaba editando.
  */
+import { IoClose } from 'react-icons/io5';
 import { useState } from 'react';
 import type { Allergen } from './types';
 import type { ProductAllergen, AllergenPresence } from '../../types';
@@ -108,7 +109,7 @@ export function ProductAllergensSection({
                       aria-label={`Quitar ${name}`}
                       onClick={() => onAllergenToggle(item.allergenId, name)}
                     >
-                      ✕
+                      <IoClose aria-hidden />
                     </button>
                   </li>
                 );

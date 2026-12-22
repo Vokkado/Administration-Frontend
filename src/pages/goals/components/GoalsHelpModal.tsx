@@ -81,7 +81,7 @@ export function GoalsHelpModal({ show, onClose }: GoalsHelpModalProps) {
             <li>
               Las metas <strong>nunca</strong> cambian si un producto es apto: Precaución y No apto los dan solo las
               restricciones de salud (y el embarazo). En la app, las metas se ven aparte: en la sección "Tus metas" y en el
-              ícono 🚩 Metas del encabezado del análisis.
+              ícono Metas del encabezado del análisis.
             </li>
             <li>
               <strong>Evitar ultraprocesados</strong> usa el criterio NOVA 4: ingredientes industriales o aditivos como

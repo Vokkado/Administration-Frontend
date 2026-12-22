@@ -1,3 +1,4 @@
+import { IoPencilOutline } from 'react-icons/io5';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Button, DataTable, Modal, NotificationBanner, SearchInput } from '../../components/ui';
 import type { DataTableColumn } from '../../components/ui';
@@ -5,7 +6,6 @@ import { ScoreFamiliesService, REASON_MAX, REASON_MIN } from '../../services/sco
 import type { ScoreFamily } from '../../services/score-families.service';
 import { getApiMessage } from '../../services/apiError';
 import { matchesSearch } from '../../utils/search';
-import editIcon from '../../../assets/icons/brownPencil.png';
 import './ScoreFamiliesPanel.css';
 
 /**
@@ -109,7 +109,7 @@ export function ScoreFamiliesPanel() {
         actionsHeader="Editar"
         renderActions={(f) => (
           <button className="action-btn edit-btn" onClick={() => openEdit(f)} title="Editar justificación">
-            <img src={editIcon} alt="Editar" className="icon-img" />
+            <IoPencilOutline aria-hidden />
           </button>
         )}
       />
@@ -140,7 +140,7 @@ export function ScoreFamiliesPanel() {
               <span className="sf-preview-detail">{clean || '(sin texto)'}</span>
             </div>
             <div className="modal-actions">
-              <Button type="button" variant="secondary" onClick={closeEdit} disabled={saving}>Cancelar</Button>
+              <Button type="button" variant="outline" onClick={closeEdit} disabled={saving}>Cancelar</Button>
               <Button type="submit" variant="primary" disabled={invalid || saving || clean === editing.reason}>
                 {saving ? 'Guardando…' : 'Guardar'}
               </Button>

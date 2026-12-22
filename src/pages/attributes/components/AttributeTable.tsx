@@ -1,15 +1,14 @@
 /**
  * Componente de Tabla de Atributos
  */
+import { IoPencilOutline, IoTrashOutline } from 'react-icons/io5';
 import { useMemo } from 'react';
 import { DataTable, AttributeBadge } from '../../../components/ui';
 import type { DataTableColumn } from '../../../components/ui';
 import type { Attribute, AttributeType } from '../types';
-import { getScoreColor } from '../types';
+import { scoreTone } from '../../../utils/scoreTone';
 import { useGoalsAdminView } from '../../../hooks/useGoalsAdminView';
 import { getAttributeDisplayName } from '../../ingredients/types';
-import editIcon from '../../../../assets/icons/brownPencil.png';
-import deleteIcon from '../../../../assets/icons/trashcan.png';
 import { AdminOnly } from '../../../components/routing/AdminOnly';
 
 interface AttributeTableProps {
@@ -67,14 +66,7 @@ export function AttributeTable({
               {auto && <span className="attr-auto-tag" title="Se asigna solo (criterio para la IA o palabras clave)">Auto</span>}
             </span>
           ) : (
-            <span
-              className="score-badge"
-              style={{
-                backgroundColor: '#F5F5F5',
-                color: '#9E9E9E',
-                borderColor: '#BDBDBD',
-              }}
-            >
+            <span className="badge tone-none">
               —
             </span>
           );
@@ -88,27 +80,13 @@ export function AttributeTable({
           const score = attribute.score;
           if (!score) {
             return (
-              <span
-                className="score-badge"
-                style={{
-                  backgroundColor: '#F5F5F5',
-                  color: '#9E9E9E',
-                  borderColor: '#BDBDBD',
-                }}
-              >
+              <span className="badge tone-none">
                 No corresponde
               </span>
             );
           }
           return (
-            <span
-              className="score-badge"
-              style={{
-                backgroundColor: `${getScoreColor(score)}20`,
-                color: getScoreColor(score),
-                borderColor: getScoreColor(score),
-              }}
-            >
+            <span className={`badge ${scoreTone(score)}`}>
               {score}/10
             </span>
           );
@@ -120,29 +98,11 @@ export function AttributeTable({
         hideOnMobile: true,
         render: (attribute) =>
           attribute.reason ? (
-            <span
-              className="score-badge"
-              title={attribute.reason}
-              style={{
-                backgroundColor: '#C8E6C9',
-                color: '#388E3C',
-                borderColor: '#388E3C',
-                cursor: 'help',
-              }}
-            >
-              📝 Sí
+            <span className="badge" title={attribute.reason}>
+              Sí
             </span>
           ) : (
-            <span
-              className="score-badge"
-              title="Sin justificación"
-              style={{
-                backgroundColor: '#F5F5F5',
-                color: '#9E9E9E',
-                borderColor: '#BDBDBD',
-                cursor: 'default',
-              }}
-            >
+            <span className="badge tone-none" title="Sin justificación">
               —
             </span>
           ),
@@ -164,7 +124,7 @@ export function AttributeTable({
               }
             >
               {validatingId === attribute.id ? (
-                <span className="badge-loading">⏳</span>
+                <span className="badge-loading">…</span>
               ) : isValidated ? (
                 'Validado'
               ) : (
@@ -186,7 +146,7 @@ export function AttributeTable({
           onClick={() => onEdit(attribute)}
           title="Editar"
         >
-          <img src={editIcon} alt="Editar" className="icon-img" />
+          <IoPencilOutline aria-hidden />
         </button>
         <AdminOnly>
           <button
@@ -194,7 +154,7 @@ export function AttributeTable({
             onClick={() => onDelete(attribute.id)}
             title="Eliminar"
           >
-            <img src={deleteIcon} alt="Eliminar" className="icon-img" />
+            <IoTrashOutline aria-hidden />
           </button>
         </AdminOnly>
       </>

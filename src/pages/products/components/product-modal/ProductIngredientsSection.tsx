@@ -13,6 +13,7 @@
  *    moverse, la fila queda resaltada y visible en su nuevo lugar.
  * En ambos casos la lista se renumera 1..N.
  */
+import { IoClose } from 'react-icons/io5';
 import { useEffect, useRef, useState } from 'react';
 import type { ProductFormData, IngredientVariant } from './types';
 import { Input, Pagination, PositionInput } from '../../../../components/ui';
@@ -305,7 +306,7 @@ export function ProductIngredientsSection({
                       aria-label={`Quitar ${variant.name}`}
                       onClick={() => onIngredientToggle(variant.id)}
                     >
-                      ✕
+                      <IoClose aria-hidden />
                     </button>
                   </li>
                   );

@@ -1,17 +1,17 @@
 /**
  * Componente de Tabla de Ingredientes
  */
+import { IoPencilOutline, IoTrashOutline } from 'react-icons/io5';
+import { scoreTone } from '../../../utils/scoreTone';
 import { useMemo } from 'react';
 import { DataTable, ColumnFilter } from '../../../components/ui';
 import { ProductCountCell } from './ProductCountCell';
 import { ValidationStatus, ValidatedBy } from './ValidationStatus';
 import type { DataTableColumn, DataTableSort, ColumnFilterOption } from '../../../components/ui';
 import type { Ingredient } from '../types';
-import editIcon from '../../../../assets/icons/brownPencil.png';
-import deleteIcon from '../../../../assets/icons/trashcan.png';
 import { 
   RISK_LABELS, 
-  RISK_COLORS,
+  RISK_TONES,
 } from '../types';
 import { AdminOnly } from '../../../components/routing/AdminOnly';
 
@@ -75,14 +75,6 @@ export function IngredientTable({
   onFilterReasonChange,
   onViewProducts,
 }: IngredientTableProps) {
-  const getScoreColor = (score: number | null | undefined): string => {
-    if (score == null) return '#9E9E9E';
-    if (score >= 8) return '#388E3C';
-    if (score >= 5) return '#FBC02D';
-    if (score >= 3) return '#F57C00';
-    return '#D32F2F';
-  };
-
   const columns = useMemo<DataTableColumn<Ingredient>[]>(() => [
     {
       key: 'name',
@@ -116,17 +108,10 @@ export function IngredientTable({
       ),
       render: (ingredient) => {
         // Sin nivel cargado no es "Ninguno": se muestra aparte para que se note que falta.
-        if (!ingredient.toxicityLevel) return <span className="badge badge-risk" style={{ color: '#9E9E9E', borderColor: '#9E9E9E' }}>Sin cargar</span>;
+        if (!ingredient.toxicityLevel) return <span className="badge tone-none">Sin cargar</span>;
         const riskKey = ingredient.toxicityLevel as keyof typeof RISK_LABELS;
         return (
-          <span 
-            className={`badge badge-risk badge-risk-${riskKey}`}
-            style={{ 
-              backgroundColor: `${RISK_COLORS[riskKey] || '#999'}20`,
-              color: RISK_COLORS[riskKey] || '#999',
-              borderColor: RISK_COLORS[riskKey] || '#999'
-            }}
-          >
+          <span className={`badge ${RISK_TONES[riskKey] ?? ''}`}>
             {RISK_LABELS[riskKey] || ingredient.toxicityLevel || 'N/A'}
           </span>
         );
@@ -139,14 +124,7 @@ export function IngredientTable({
       align: 'center',
       width: '140px',
       render: (ingredient) => (
-        <span 
-          className="score-badge"
-          style={{ 
-            backgroundColor: `${getScoreColor(ingredient.score)}20`,
-            color: getScoreColor(ingredient.score),
-            borderColor: getScoreColor(ingredient.score)
-          }}
-        >
+        <span className={`badge ${scoreTone(ingredient.score)}`}>
           {ingredient.score == null ? 'Sin cargar' : ingredient.score === 0 ? 'No se evalúa' : `${ingredient.score}/10`}
         </span>
       ),
@@ -158,8 +136,8 @@ export function IngredientTable({
       align: 'center',
       width: '125px',
       render: (ingredient) => (
-        <span className={`badge ${ingredient.isNutritive ? 'validated-yes' : 'validated-no'}`}>
-          {ingredient.isNutritive ? '✓ Sí' : '✗ No'}
+        <span className={`badge ${ingredient.isNutritive ? '' : 'tone-none'}`}>
+          {ingredient.isNutritive ? 'Sí' : 'No'}
         </span>
       ),
     },
@@ -178,29 +156,11 @@ export function IngredientTable({
         />
       ),
       render: (ingredient) => ingredient.reason ? (
-        <span 
-          className="score-badge" 
-          title={ingredient.reason}
-          style={{ 
-            backgroundColor: '#C8E6C9',
-            color: '#388E3C',
-            borderColor: '#388E3C',
-            cursor: 'help'
-          }}
-        >
-          📝 Sí
+        <span className="badge" title={ingredient.reason}>
+          Sí
         </span>
       ) : (
-        <span 
-          className="score-badge"
-          title="Sin justificación"
-          style={{ 
-            backgroundColor: '#F5F5F5',
-            color: '#9E9E9E',
-            borderColor: '#BDBDBD',
-            cursor: 'default'
-          }}
-        >
+        <span className="badge tone-none" title="Sin justificación">
           —
         </span>
       ),
@@ -309,7 +269,7 @@ export function IngredientTable({
             onClick={() => onEdit(ingredient)}
             title="Editar"
           >
-            <img src={editIcon} alt="Editar" className="icon-img" />
+            <IoPencilOutline aria-hidden />
           </button>
           <AdminOnly>
             <button 
@@ -317,7 +277,7 @@ export function IngredientTable({
               onClick={() => onDelete(ingredient.id)}
               title="Eliminar"
             >
-              <img src={deleteIcon} alt="Eliminar" className="icon-img" />
+              <IoTrashOutline aria-hidden />
             </button>
           </AdminOnly>
         </>

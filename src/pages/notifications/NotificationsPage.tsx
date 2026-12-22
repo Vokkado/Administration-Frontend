@@ -66,7 +66,7 @@ export function NotificationsPage() {
     <AdminLayout className="page-notifications">
         <PageHeader
           title="Notificaciones"
-          description="Envía notificaciones push a los usuarios de la app"
+          description="Mensajes que les llegan al celular a los usuarios de la app."
         />
 
         {/* ── Send Card ── */}
@@ -140,7 +140,7 @@ export function NotificationsPage() {
 
             <div className="notif-send-actions">
               <Button type="submit" variant="primary" disabled={sending || (!formData.title.trim() || !formData.body.trim())}>
-                {sending ? 'Enviando...' : '📢 Enviar a todos los usuarios'}
+                {sending ? 'Enviando...' : 'Enviar a todos los usuarios'}
               </Button>
             </div>
           </form>

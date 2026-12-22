@@ -1,304 +1,75 @@
-/**
- * Estilos para DataTable genérico
- * Tabla compartida por todas las páginas CRUD del admin.
- */
+/* Tabla de las pantallas de gestión. */
+.dt-wrapper { position: relative; border: 1px solid var(--vk-line); border-radius: var(--vk-radius); background: var(--color-surface); overflow-x: auto; }
+.dt-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.dt-table th { height: 48px; padding: 6px 16px; text-align: left; font-size: 13px; font-weight: 500; line-height: 1.3; color: var(--vk-soft); white-space: nowrap; }
+.dt-table td { padding: 11px 16px; border-top: 1px solid var(--vk-line); }
+.dt-table tr > :first-child { padding-left: 22px; }
+.dt-table tr > :last-child { padding-right: 22px; }
+.dt-table tbody tr:hover td { background: var(--vk-hover); }
+.dt-table td strong { font-weight: 600; }
+.dt-table tbody tr.row-inactive td > * { opacity: 0.6; }
 
-/* Container */
-.dt-wrapper {
-  background: var(--color-white);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-md);
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-  margin-bottom: var(--spacing-lg);
-}
+/* Al cambiar de página, ordenar o buscar, las filas anteriores quedan atenuadas hasta que llegan las nuevas. */
+.dt-wrapper.is-loading tbody tr:not(.dt-skeleton-row) { opacity: 0.5; pointer-events: none; }
+.dt-skeleton-row td { height: 57px; }
+.dt-skeleton-bar { display: block; max-width: 180px; height: 12px; border-radius: 6px; background: var(--vk-bone); }
 
-/* ── Recarga ─────────────────────────────────────────────────────────────
-   Al paginar, ordenar, filtrar o buscar, la tabla NO se reemplaza por un
-   spinner: los encabezados quedan fijos y las filas previas se atenúan, así la
-   página no salta ni pierde el contexto. (La primera carga sí usa spinner: sin
-   filas no hay anchos de columna estables.) */
-.dt-wrapper.is-loading {
-  position: relative;
-}
-
-/* Barra de progreso arriba. Se anima el background-position y no el transform,
-   para no generar scroll horizontal dentro del wrapper (que tiene overflow-x). */
-.dt-wrapper.is-loading::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background-image: linear-gradient(90deg, transparent, var(--color-primary), transparent);
-  background-size: 40% 100%;
-  background-repeat: no-repeat;
-  animation: dtSweep 1.2s ease-in-out infinite;
-  pointer-events: none;
-}
-
-@keyframes dtSweep {
-  from { background-position: -40% 0; }
-  to { background-position: 140% 0; }
-}
-
-/* Las filas viejas siguen visibles pero se ven "en espera" y no se pueden tocar. */
-.dt-wrapper.is-loading tbody tr:not(.dt-skeleton-row) {
-  opacity: 0.45;
-  pointer-events: none;
-}
-
-.dt-skeleton-row td {
-  padding: var(--spacing-md) var(--spacing-lg);
-}
-
-/* `pulse` es una animación global (components/ui/shared.css). */
-.dt-skeleton-bar {
-  display: block;
-  height: 12px;
-  border-radius: 6px;
-  background: var(--color-grey-200);
-  animation: pulse 1.2s ease-in-out infinite;
-}
-
-/* ── Anchos fijos (opt-in con `fixedLayout`) ─────────────────────────────
-   Los anchos dejan de depender del contenido, así las columnas no se mueven al
-   paginar ni al cargar. Las columnas sin `width` se reparten el sobrante. */
-.dt-table.dt-fixed {
-  table-layout: fixed;
-  min-width: var(--dt-min-width, 0);
-}
-
-@media (max-width: 767px) {
-  .dt-table.dt-fixed {
-    min-width: var(--dt-min-width-mobile, 0);
-  }
-}
-
-/* Un título de varias palabras pasa a dos renglones; si una sola palabra no entra en su
-   ancho, se recorta en vez de pisar a la columna vecina. */
-.dt-table.dt-fixed th {
-  white-space: normal;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* Un nombre largo pasa a varias líneas en vez de desbordar la celda. */
-.dt-table.dt-fixed td {
-  overflow-wrap: break-word;
-}
-
-/* Con anchos fijos cada píxel de relleno se le resta al contenido: relleno lateral más
-   chico para que las columnas entren en una notebook sin scroll horizontal. */
+/* Anchos fijos (`fixedLayout`): un título largo pasa a dos renglones y un nombre largo, a varios. */
+.dt-table.dt-fixed { table-layout: fixed; min-width: var(--dt-min-width, 0); }
+.dt-table.dt-fixed th { white-space: normal; overflow: hidden; text-overflow: ellipsis; }
+.dt-table.dt-fixed td { overflow-wrap: break-word; }
 .dt-table.dt-fixed th,
-.dt-table.dt-fixed td,
-.dt-table.dt-fixed .dt-sort-btn {
-  padding-left: var(--spacing-md);
-  padding-right: var(--spacing-md);
-}
+.dt-table.dt-fixed td { padding-right: 10px; padding-left: 10px; }
+.dt-table.dt-fixed tr > :first-child { padding-left: 20px; }
+.dt-table.dt-fixed tr > :last-child { padding-right: 20px; }
 
-.dt-table.dt-fixed th.dt-sortable {
-  padding: 0;
-}
+.dt-th-content { display: flex; align-items: center; gap: 6px; }
+.dt-sort-btn { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: inherit; cursor: pointer; }
+.dt-sort-btn:hover,
+.dt-table th[aria-sort] .dt-sort-btn { color: var(--color-primary-dark); }
+.dt-table th[aria-sort] .dt-sort-btn { font-weight: 600; }
+.dt-sort-btn svg { flex-shrink: 0; width: 14px; height: 14px; }
+.dt-sort-btn svg.idle { opacity: 0.45; }
 
-/* Table base */
-.dt-table {
-  width: 100%;
-  border-collapse: collapse;
-}
+.dt-table .dt-align-center { text-align: center; }
+.dt-table th.dt-align-center .dt-th-content,
+.dt-table td.dt-align-center .dt-actions { justify-content: center; }
+.dt-table .dt-align-right { text-align: right; }
+.dt-table th.dt-align-right .dt-th-content,
+.dt-table td.dt-align-right .dt-actions { justify-content: flex-end; }
 
-/* Header */
-.dt-table thead {
-  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
-}
-
-.dt-table th {
-  padding: var(--spacing-md) var(--spacing-lg);
-  text-align: left;
-  font-weight: 600;
-  font-size: var(--font-size-sm);
-  color: var(--color-white);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  white-space: nowrap;
-}
-
-/* Body rows */
-.dt-table tbody tr {
-  border-bottom: 1px solid var(--color-border);
-  transition: background-color var(--transition-fast);
-}
-
-.dt-table tbody tr:hover {
-  background-color: var(--color-grey-50);
-}
-
-.dt-table tbody tr:last-child {
-  border-bottom: none;
-}
-
-/* Body cells */
-.dt-table td {
-  padding: var(--spacing-md) var(--spacing-lg);
-  color: var(--color-primary-dark);
-  font-size: var(--font-size-sm);
-}
-
-/* Envoltorio del encabezado: alinea el título con los controles extra (filtro). */
-.dt-th-content {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.dt-table th.dt-align-center .dt-th-content { justify-content: center; }
-.dt-table th.dt-align-right .dt-th-content { justify-content: flex-end; }
-
-/* Encabezado ordenable: el th mantiene su padding y el botón ocupa todo el alto. */
-.dt-table th.dt-sortable {
-  padding: 0;
-}
-
-.dt-sort-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  width: 100%;
-  padding: var(--spacing-md) var(--spacing-lg);
-  border: none;
-  background: none;
-  color: inherit;
-  font: inherit;
-  letter-spacing: inherit;
-  text-transform: inherit;
-  text-align: inherit;
-  cursor: pointer;
-}
-
-.dt-sort-btn:hover { background: rgba(255, 255, 255, 0.12); }
-
-/* Centrado/derecha: el botón es flex, no le aplica el text-align de la celda. */
-.dt-table th.dt-align-center .dt-sort-btn { justify-content: center; }
-.dt-table th.dt-align-right .dt-sort-btn { justify-content: flex-end; }
-
-.dt-sort-arrow {
-  font-size: 10px;
-  opacity: 0.45;
-}
-.dt-sort-arrow.is-active { opacity: 1; }
-
-@media (max-width: 767px) {
-  .dt-sort-btn { padding: var(--spacing-sm) var(--spacing-md); }
-}
-
-/* Alineación por columna (opt-in desde `align` / `actionsAlign`) */
-.dt-table th.dt-align-center,
-.dt-table td.dt-align-center { text-align: center; }
-
-.dt-table th.dt-align-right,
-.dt-table td.dt-align-right { text-align: right; }
-
-/* ── Columnas con ancho ajustable (opt-in con `resizable`) ──────────────── */
-.dt-table th.dt-resizable {
-  position: relative;
-}
-
-/* Zona de agarre sobre el borde derecho del encabezado; la línea aparece al pasar el mouse. */
-.dt-resize-handle {
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: 10px;
-  cursor: col-resize;
-  touch-action: none;
-  z-index: 1;
-}
-
-.dt-resize-handle::after {
-  content: '';
-  position: absolute;
-  top: 20%;
-  bottom: 20%;
-  right: 3px;
-  width: 2px;
-  border-radius: 1px;
-  background: rgba(255, 255, 255, 0.35);
-  transition: background-color var(--transition-fast);
-}
-
+/* Columnas de ancho ajustable: la línea aparece al pasar el mouse por el encabezado. */
+.dt-table th.dt-resizable { position: relative; }
+.dt-resize-handle { position: absolute; z-index: 1; top: 0; right: 0; bottom: 0; width: 10px; cursor: col-resize; touch-action: none; }
+.dt-resize-handle::after { content: ''; position: absolute; top: 25%; right: 3px; bottom: 25%; width: 2px; border-radius: 1px; background: var(--vk-line); }
 .dt-resize-handle:hover::after,
 .dt-resize-handle:focus-visible::after,
-.dt-resizing .dt-resize-handle::after {
-  background: var(--color-white);
-}
+.dt-resizing .dt-resize-handle::after { background: var(--color-primary-dark); }
+.dt-resize-handle:focus-visible { outline: none; }
+body.dt-resizing { cursor: col-resize; user-select: none; }
 
-.dt-resize-handle:focus-visible {
-  outline: none;
-}
-
-/* Mientras se arrastra: el cursor no cambia al pasar por otros elementos ni se selecciona texto. */
-body.dt-resizing {
-  cursor: col-resize;
-  user-select: none;
-}
-
-/* Actions cell: el <td> sigue siendo table-cell para centrarse vertical con la fila; el flex
-   con los botones vive en el div interno. */
-.dt-table td.dt-actions-cell {
-  vertical-align: middle;
-}
-
-.dt-actions {
-  display: flex;
-  gap: var(--spacing-sm);
-  align-items: center;
-}
-
-/* Acciones fijas a la derecha: si la tabla es más ancha que la pantalla (Ingredientes en una
-   notebook), el lápiz de editar no queda escondido al final del scroll horizontal. */
+/* Las acciones quedan a la vista aunque la tabla sea más ancha que la pantalla. */
+.dt-actions { display: flex; align-items: center; gap: 2px; }
 .dt-table th.dt-actions-th,
-.dt-table td.dt-actions-cell {
-  position: sticky;
-  right: 0;
-  z-index: 1;
-}
-.dt-table th.dt-actions-th {
-  background: var(--color-primary-dark);
-}
-.dt-table td.dt-actions-cell {
-  background: var(--color-white);
-  box-shadow: -6px 0 8px -6px rgba(0, 0, 0, 0.18);
-}
-.dt-table tbody tr:hover td.dt-actions-cell,
-.dt-table tbody tr.row-inactive td.dt-actions-cell {
-  background: var(--color-grey-50);
-}
+.dt-table td.dt-actions-cell { position: sticky; z-index: 1; right: 0; background: var(--color-surface); }
 
-/* Al ser flex, se alinea con justify-content: el text-align de la celda no le aplica. */
-.dt-table td.dt-actions-cell.dt-align-center .dt-actions { justify-content: center; }
-.dt-table td.dt-actions-cell.dt-align-right .dt-actions { justify-content: flex-end; }
+.dt-table tfoot td { font-weight: 600; }
 
-/* Inactive row variant (used by RestrictionTable, etc.) */
-.dt-table tbody tr.row-inactive {
-  opacity: 0.6;
-  background-color: var(--color-grey-50);
-}
-
-.dt-table tbody tr.row-inactive:hover {
-  opacity: 0.8;
-}
-
-/* Responsive: hide columns marked as mobile-hidden */
 @media (max-width: 767px) {
-  .dt-hide-mobile {
-    display: none;
-  }
-
+  .dt-wrapper { border-radius: 18px; }
+  .dt-hide-mobile { display: none; }
+  .dt-table.dt-fixed { min-width: var(--dt-min-width-mobile, 0); }
   .dt-table th,
-  .dt-table td {
-    padding: var(--spacing-sm) var(--spacing-md);
-    font-size: var(--font-size-xs);
-  }
+  .dt-table td { padding-right: 10px; padding-left: 10px; }
+  .dt-table tr > :first-child { padding-left: 16px; }
+  .dt-table tr > :last-child { padding-right: 16px; }
 }
+
+/* La tabla se desliza de costado: la sombra marca que sigue debajo de las acciones. */
+@media (max-width: 1100px) {
+  .dt-table .dt-actions-th,
+  .dt-table .dt-actions-cell { box-shadow: -10px 0 10px -10px rgb(0 0 0 / 22%); }
+}
+
+/* Texto largo en una celda: no baja de este ancho (la tabla se desliza). */
+.dt-table .td-long { display: block; min-width: 220px; color: var(--vk-soft); }

@@ -4,9 +4,9 @@
   align-items: center;
   gap: 5px;
   border-radius: 999px;
-  border: 1px solid var(--color-warning-darker);
-  background: var(--color-warning-light);
-  color: var(--color-warning-darker);
+  border: 1px solid transparent;
+  background: var(--vk-idle);
+  color: var(--color-primary-dark);
   font-weight: 600;
   line-height: 1.2;
   white-space: nowrap;
@@ -33,7 +33,7 @@
 
 /* Puesto por la IA, sin validar: mismo color, borde punteado */
 .attr-badge-pending {
-  border-style: dashed;
+  border: 1px dashed var(--vk-dim);
   background: var(--color-white);
 }
 
@@ -68,12 +68,11 @@
   display: inline-flex;
   align-items: center;
   padding: 1px 7px;
-  border-radius: 6px;
+  border-radius: 12px;
   background: var(--color-info-light);
-  color: #1565c0;
+  color: var(--color-primary-dark);
   font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.3px;
+  font-weight: 600;
   cursor: default;
 }
 
@@ -81,7 +80,7 @@
 .attr-used-by {
   margin: 0 0 10px;
   padding: 8px 12px;
-  border-radius: 8px;
+  border-radius: 12px;
   background: var(--color-warning-light);
   color: var(--color-primary-dark);
   font-size: 13px;

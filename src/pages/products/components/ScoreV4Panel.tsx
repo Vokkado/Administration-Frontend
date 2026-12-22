@@ -71,10 +71,10 @@ function Breakdown({ e, score }: { e: ScoreExplanation; score: number }) {
   return (
     <div style={{ marginTop: 10, fontSize: 13 }}>
       {undeclared.map((n, i) => (
-        <div key={`u${i}`} role="alert" style={{ background: '#FFF3E0', border: '1px solid #FB8C00', color: '#5D4037', borderRadius: 6, padding: '6px 8px', marginBottom: 6 }}>⚠️ {n.text}</div>
+        <div key={`u${i}`} role="alert" style={{ background: '#fff1d6', border: '1px solid #ecd3a4', color: '#8a5300', borderRadius: 12, padding: '6px 8px', marginBottom: 6 }}>{n.text}</div>
       ))}
       <p style={{ margin: '0 0 8px', fontStyle: 'italic' }}>{e.headline}</p>
-      <div style={{ borderTop: '1px solid #ddd', paddingTop: 6 }}>
+      <div style={{ borderTop: '1px solid #e3e3e3', paddingTop: 6 }}>
         <div style={{ ...row, fontWeight: 600 }}>
           <span>Arranca en{e.startDetail ? <span style={{ fontWeight: 400, opacity: 0.7 }}> — {e.startDetail}</span> : null}</span>
           <span>{e.start ?? 100}</span>
@@ -105,7 +105,7 @@ function Breakdown({ e, score }: { e: ScoreExplanation; score: number }) {
             ))}
           </div>
         ))}
-        <div style={{ ...row, fontWeight: 700, borderTop: '1px solid #ddd', marginTop: 4, paddingTop: 6 }}><span>Puntaje final</span><span>{score}</span></div>
+        <div style={{ ...row, fontWeight: 700, borderTop: '1px solid #e3e3e3', marginTop: 4, paddingTop: 6 }}><span>Puntaje final</span><span>{score}</span></div>
       </div>
       {!!good.length && <div style={{ marginTop: 6 }}>A favor: {good.join(' · ')}</div>}
       {notices.filter((n) => n.kind !== 'undeclared').map((n, i) => <div key={`n${i}`} style={{ marginTop: 4, fontSize: 12, opacity: 0.85 }}>{n.kind === 'approximate' ? '≈' : 'ⓘ'} {n.text}</div>)}
@@ -156,7 +156,7 @@ function RegenerateHeadline({ productId }: { productId: string }) {
 function Approximate({ reasons, photoNeeded }: { reasons?: string[] | null; photoNeeded?: 'nutrition' | null }) {
   const list = Array.isArray(reasons) ? reasons.filter((r) => typeof r === 'string' && r.trim()) : [];
   return (
-    <div style={{ marginTop: 8, fontSize: 13, background: '#FFF8E1', border: '1px solid #F9A825', borderRadius: 6, padding: '6px 8px' }}>
+    <div style={{ marginTop: 8, fontSize: 13, background: '#fff1d6', border: '1px solid #F9A825', borderRadius: 12, padding: '6px 8px' }}>
       <span style={{ display: 'inline-block', background: '#F9A825', color: '#3E2723', borderRadius: 12, padding: '1px 8px', fontWeight: 600, fontSize: 12 }}>
         ≈ Aproximado
       </span>
@@ -176,7 +176,7 @@ const LEVEL_TEXT: Record<NonNullable<ScoreV4Result['novaLevel']>, string> = { na
 
 export function ScoreV4Panel({ result, productId }: { result: ScoreV4Result | null | undefined; productId?: string }) {
   if (result === undefined) return null; // backend viejo: no manda el campo
-  const box: React.CSSProperties = { border: '1px dashed #9E9E9E', borderRadius: 8, padding: 12, marginTop: 16, background: 'rgba(0,0,0,0.02)' };
+  const box: React.CSSProperties = { border: '1px dashed #8a8a8a', borderRadius: 12, padding: 12, marginTop: 16, background: 'rgba(0,0,0,0.02)' };
   const title = (
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
       <h4 style={{ margin: 0 }}>Puntaje <span style={{ fontWeight: 400, fontSize: 12 }}>(el que ve la app)</span></h4>
@@ -211,7 +211,7 @@ export function ScoreV4Panel({ result, productId }: { result: ScoreV4Result | nu
       {approximate && <Approximate reasons={result.approxReasons} photoNeeded={result.photoNeeded} />}
       {result.explanation && <Breakdown e={result.explanation} score={result.score} />}
       {result.explanation && productId && <RegenerateHeadline productId={productId} />}
-      {!result.explanation && !!result.dataIssues?.length && <div style={{ fontSize: 12, marginTop: 6 }}>⚠️ Datos a revisar: {result.dataIssues.map(human).join(' · ')}</div>}
+      {!result.explanation && !!result.dataIssues?.length && <div style={{ fontSize: 12, marginTop: 6 }}>Datos a revisar: {result.dataIssues.map(human).join(' · ')}</div>}
       {!result.explanation && !!result.estimates?.length && <div style={{ fontSize: 12, marginTop: 4, opacity: 0.8 }}>Estimado: {result.estimates.map(human).join(' · ')}</div>}
     </div>
   );

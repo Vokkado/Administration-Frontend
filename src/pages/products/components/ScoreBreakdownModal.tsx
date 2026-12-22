@@ -2,6 +2,7 @@
  * Modal "Calcular puntaje" de Productos: muestra SOLO el puntaje v4 (el que guarda y ve la app) con su desglose.
  * El puntaje viejo (v2/v3: tabla "Paso 1…8" y el detalle del cálculo) se sacó el 2026-11-29: ya no se usa.
  */
+import { IoClose } from 'react-icons/io5';
 import { GiWineBottle } from 'react-icons/gi';
 import { useBodyScrollLock } from '../../../components/ui/useBodyScrollLock';
 import { ScoreV4Panel, type ScoreV4Result } from './ScoreV4Panel';
@@ -81,7 +82,7 @@ export function ScoreBreakdownModal({ show, productName, result, alcoholGraduati
         {/* Header */}
         <div className="modal-header">
           <h3>Cálculo de Puntaje</h3>
-          <button className="modal-close" onClick={onClose}>&times;</button>
+          <button type="button" className="modal-close" onClick={onClose} aria-label="Cerrar"><IoClose aria-hidden /></button>
         </div>
 
         {/* Body */}

@@ -4,12 +4,12 @@
  * sello nuevo implica lógica en la IA y logo en la app, así que se agrega por migración (backend seals.routes).
  * Misma estructura que Alérgenos: DataTable, lápiz para editar en un modal y la pastilla de estado clickeable.
  */
+import { IoPencilOutline } from 'react-icons/io5';
 import { useEffect, useMemo, useState } from 'react';
 import { AdminLayout } from '../../components/layout/AdminLayout';
 import { Button, DataTable, Input, Modal, NotificationBanner, PageHeader } from '../../components/ui';
 import type { DataTableColumn } from '../../components/ui';
 import { apiService } from '../../services/api.service';
-import editIcon from '../../../assets/icons/brownPencil.png';
 
 interface Seal {
   id: string;
@@ -98,7 +98,7 @@ export function SealsPage() {
       render: (s) => (
         <div>
           <span className="td-name">{s.name}</span>
-          <div style={{ fontSize: 12, color: '#6b7280' }}>{s.code}</div>
+          <div style={{ fontSize: 12, color: '#5a5a5a' }}>{s.code}</div>
         </div>
       ),
     },
@@ -106,7 +106,7 @@ export function SealsPage() {
       key: 'description',
       header: 'Descripción',
       hideOnMobile: true,
-      render: (s) => <span style={{ color: '#4b5563' }}>{s.description || '—'}</span>,
+      render: (s) => <span className="td-long">{s.description || '—'}</span>,
     },
     {
       key: 'country',
@@ -129,7 +129,7 @@ export function SealsPage() {
           disabled={togglingId !== null}
           title={s.isActive ? 'Click para desactivar (la app deja de ofrecerlo)' : 'Click para activar'}
         >
-          {togglingId === s.id ? <span className="badge-loading">⏳</span> : s.isActive ? 'Activo' : 'Inactivo'}
+          {togglingId === s.id ? <span className="badge-loading">…</span> : s.isActive ? 'Activo' : 'Inactivo'}
         </button>
       ),
     },
@@ -153,7 +153,7 @@ export function SealsPage() {
         keyExtractor={(s) => s.id}
         renderActions={(s) => (
           <button className="action-btn edit-btn" onClick={() => openEdit(s)} title="Editar">
-            <img src={editIcon} alt="Editar" className="icon-img" />
+            <IoPencilOutline aria-hidden />
           </button>
         )}
         actionsAlign="center"

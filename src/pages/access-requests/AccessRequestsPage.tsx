@@ -158,7 +158,7 @@ export function AccessRequestsPage() {
       <PageHeader
         title="Solicitudes de Acceso"
         description="Personas que pidieron acceso a las webs de Vokkado. Al aprobar, el usuario recibe el rol y puede ingresar con su cuenta; al rechazar, puede volver a solicitarlo."
-        count={total}
+        count={loading && !total ? undefined : total}
         countLabel="solicitudes"
         countLabelSingular="solicitud"
       />
@@ -167,7 +167,7 @@ export function AccessRequestsPage() {
       {success && <NotificationBanner type="success" message={success} />}
       {actionError && !toReject && !toApprove && <NotificationBanner type="error" message={actionError} />}
 
-      <div className="filters-section ar-filters">
+      <div className="filter-bar">
         <FilterButtonGroup
           label="Estado"
           options={STATUS_OPTIONS}
@@ -190,7 +190,6 @@ export function AccessRequestsPage() {
         data={items}
         loading={loading}
         loadingMessage="Cargando solicitudes..."
-        emptyIcon=""
         emptyMessage={filters.status === 'pending' ? 'No hay solicitudes pendientes' : 'No se encontraron solicitudes'}
         keyExtractor={(item) => item.id}
         renderActions={(item) =>

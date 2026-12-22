@@ -126,10 +126,10 @@ export function NutritionFactPage() {
 
       if (editingNutritionFact) {
         await updateNutritionFact(editingNutritionFact.id, payload);
-        crud.showSuccess('✅ Valor nutricional actualizado exitosamente');
+        crud.showSuccess('Valor nutricional actualizado exitosamente');
       } else {
         await createNutritionFact(payload);
-        crud.showSuccess('✅ Valor nutricional creado exitosamente');
+        crud.showSuccess('Valor nutricional creado exitosamente');
       }
 
       closeModal();
@@ -151,7 +151,7 @@ export function NutritionFactPage() {
     try {
       await deleteNutritionFact(crud.deletingId);
       crud.completeDelete();
-      crud.showSuccess('✅ Valor nutricional eliminado exitosamente');
+      crud.showSuccess('Valor nutricional eliminado exitosamente');
     } catch (err: any) {
       if (import.meta.env.DEV) console.error('Error al eliminar valor nutricional:', err);
       setError(err.response?.data?.message || 'Error al eliminar valor nutricional');
@@ -166,8 +166,8 @@ export function NutritionFactPage() {
       const newState = !crud.validatingItem.currentState;
       await updateNutritionFact(crud.validatingItem.id, { isInspected: newState });
       crud.showSuccess(newState
-        ? '✅ Valor nutricional validado exitosamente'
-        : '✅ Valor nutricional marcado como sin validar');
+        ? 'Valor nutricional validado exitosamente'
+        : 'Valor nutricional marcado como sin validar');
     } catch (err: any) {
       if (import.meta.env.DEV) console.error('Error al cambiar estado de validación:', err);
       setError(err.response?.data?.message || 'Error al cambiar estado de validación');
@@ -180,8 +180,7 @@ export function NutritionFactPage() {
     <AdminLayout className="page-nutrition-facts">
         <PageHeader
           title="Valores Nutricionales"
-          description="Gestión de información nutricional del sistema"
-          count={total}
+          count={loading && !total ? undefined : total}
           countLabel="valores nutricionales"
           countLabelSingular="valor nutricional"
           actions={

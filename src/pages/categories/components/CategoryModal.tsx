@@ -1,6 +1,7 @@
 /**
  * Modal para Crear/Editar Categorías
  */
+import { IoClose } from 'react-icons/io5';
 import { Button, Input } from '../../../components/ui';
 import type { Category, CategoryFormData } from '../types';
 import { useBodyScrollLock } from '../../../components/ui/useBodyScrollLock';
@@ -40,17 +41,17 @@ export function CategoryModal({
 
   return (
     <div className="modal-overlay">
-      <div className="modal-content">
+      <div className="modal-content" style={{ maxWidth: 560 }}>
         <div className="modal-header">
           <h3>{editingCategory ? 'Editar categoría' : 'Agregar categoría'}</h3>
-          <button className="modal-close" onClick={onClose}>×</button>
+          <button type="button" className="modal-close" onClick={onClose} aria-label="Cerrar"><IoClose aria-hidden /></button>
         </div>
         
         <form className="modal-form" onSubmit={onSubmit}>
           <div className="modal-body">
             {error && (
               <div className="modal-error">
-                <span>⚠️ {error}</span>
+                <span>{error}</span>
               </div>
             )}
 
@@ -88,8 +89,8 @@ export function CategoryModal({
               </select>
               <small className="form-hint">
                 {formData.parentCategoryId 
-                  ? '🔗 Esta será una subcategoría' 
-                  : '📁 Esta será una categoría principal'}
+                  ? 'Esta será una subcategoría' 
+                  : 'Esta será una categoría principal'}
               </small>
             </div>
 
@@ -101,11 +102,11 @@ export function CategoryModal({
                 display: 'flex', 
                 alignItems: 'center', 
                 padding: '12px', 
-                border: '1px solid #E0E0E0', 
+                border: '1px solid #e3e3e3', 
                 borderRadius: '8px',
                 cursor: 'pointer',
                 transition: 'all 0.2s',
-                backgroundColor: formData.isAssignable ? '#F0F9F0' : '#FFF'
+                backgroundColor: formData.isAssignable ? '#ededed' : '#FFF'
               }}>
                 <input
                   type="checkbox"
@@ -115,9 +116,9 @@ export function CategoryModal({
                 />
                 <div>
                   <div style={{ fontWeight: '500', marginBottom: '4px' }}>
-                    {formData.isAssignable ? 'Permite productos' : '📦 Solo agrupa categorías'}
+                    {formData.isAssignable ? 'Permite productos' : 'Solo agrupa categorías'}
                   </div>
-                  <small style={{ color: '#666', fontSize: '12px' }}>
+                  <small style={{ color: '#5a5a5a', fontSize: '12px' }}>
                     {formData.isAssignable 
                       ? 'Los productos podrán usar esta categoría directamente' 
                       : 'Esta categoría solo sirve para organizar otras categorías'}

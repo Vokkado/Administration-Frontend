@@ -88,15 +88,15 @@ export function ValidationListPage() {
       <CountBadge n={p.counts.green} color="green" />
       <CountBadge n={p.counts.yellow} color="yellow" />
       <CountBadge n={p.counts.red} color="red" />
-      {!p.counts.green && !p.counts.yellow && !p.counts.red && <span style={{ color: '#9ca3af', fontSize: 13 }}>—</span>}
+      {!p.counts.green && !p.counts.yellow && !p.counts.red && <span style={{ color: '#8a8a8a', fontSize: 13 }}>—</span>}
     </span>
   );
 
   const columns: DataTableColumn<ValidationQueueItem>[] = [
     {
       key: 'image', header: '', width: '56px', hideOnMobile: true, render: (p) => p.image
-        ? <img src={p.image} alt="" style={{ width: 40, height: 40, borderRadius: 6, objectFit: 'contain', background: '#f3f4f6' }} />
-        : <div style={{ width: 40, height: 40, borderRadius: 6, background: '#f3f4f6' }} />,
+        ? <img src={p.image} alt="" style={{ width: 40, height: 40, borderRadius: 6, objectFit: 'contain', background: '#ededed' }} />
+        : <div style={{ width: 40, height: 40, borderRadius: 6, background: '#ededed' }} />,
     },
     {
       key: 'name', header: 'Producto', render: (p) => (
@@ -105,34 +105,34 @@ export function ValidationListPage() {
           {p.uploaderEmail && (
             <button type="button" className="vq-uploader" title="Ver solo los que cargó esta persona"
               onClick={(e) => { e.stopPropagation(); pickUploader(p.uploaderEmail as string, true); }}>
-              👤 {p.uploaderEmail}
+              {p.uploaderEmail}
             </button>
           )}
           {p.isRejected && (
             <Tooltip content={`Rechazado${p.rejectedAt ? ` el ${new Date(p.rejectedAt).toLocaleDateString('es-UY')}` : ''}.${p.rejectedReason ? ` Motivo: ${p.rejectedReason}` : ''} Entrá para volverlo a la cola.`}>
-              <span className="vq-needs-photos vq-rejected">🚫 Rechazado{p.rejectedByEmail ? ` por ${p.rejectedByEmail.split('@')[0]}` : ''}</span>
+              <span className="vq-needs-photos vq-rejected">Rechazado{p.rejectedByEmail ? ` por ${p.rejectedByEmail.split('@')[0]}` : ''}</span>
             </Tooltip>
           )}
           {needsFilter === 'validated' && (
             <Tooltip content={validatedByText(p.validatedByEmail, p.validatedAt)}>
-              <span className="vq-needs-photos vq-validated">✅ {p.validatedByEmail ? p.validatedByEmail.split('@')[0] : 'sin registro'}{p.validatedAt ? ` · ${new Date(p.validatedAt).toLocaleDateString('es-UY')}` : ''}</span>
+              <span className="vq-needs-photos vq-validated">{p.validatedByEmail ? p.validatedByEmail.split('@')[0] : 'sin registro'}{p.validatedAt ? ` · ${new Date(p.validatedAt).toLocaleDateString('es-UY')}` : ''}</span>
             </Tooltip>
           )}
           {!!p.skippedLabelPhotos?.length && (
             <Tooltip content={`Quien lo cargó avisó que el envase no tiene ${skippedPhotosText(p.skippedLabelPhotos)} (salteó esa foto en la app).`}>
-              <span className="vq-needs-photos vq-skipped">🚫 Sin {p.skippedLabelPhotos.map((s) => (s === 'nutritionFacts' ? 'tabla' : 'lista')).join(' ni ')} en el envase</span>
+              <span className="vq-needs-photos vq-skipped">Sin {p.skippedLabelPhotos.map((s) => (s === 'nutritionFacts' ? 'tabla' : 'lista')).join(' ni ')} en el envase</span>
             </Tooltip>
           )}
           {!!p.pendingScorePhotos && (
             <Tooltip content={p.validatedAt
               ? 'Un usuario mandó fotos nuevas (las de "Falta información" o la de la tabla por puntaje aproximado). Sigue validado: entrá, comparalas con lo cargado y corregí lo que no coincida.'
               : 'Un usuario mandó la foto de la tabla porque el puntaje quedó aproximado. Entrá, cargá los datos y validá.'}>
-              <span className="vq-needs-photos vq-score-photo">📷 {p.pendingScorePhotos > 1 ? 'Fotos nuevas' : 'Foto nueva'}</span>
+              <span className="vq-needs-photos vq-score-photo">{p.pendingScorePhotos > 1 ? 'Fotos nuevas' : 'Foto nueva'}</span>
             </Tooltip>
           )}
           {p.needsPhotos && (
             <Tooltip content={`Esperando foto de ${needsPhotosText(p.needsPhotosParts)}.${p.needsPhotosNote ? ` Nota: ${p.needsPhotosNote}` : ''}`}>
-              <span className="vq-needs-photos">📷 Info insuficiente · {needsPhotosShort(p.needsPhotosParts)}</span>
+              <span className="vq-needs-photos">Info insuficiente · {needsPhotosShort(p.needsPhotosParts)}</span>
             </Tooltip>
           )}
           {/* En celular no entran las columnas Vínculos y acciones: van debajo del nombre. */}
@@ -184,28 +184,25 @@ export function ValidationListPage() {
     <AdminLayout className="page-validation">
       <PageHeader
         title="Validar productos"
+        count={loading && !total ? undefined : total}
+        countLabel="productos"
         description="Productos cargados por IA pendientes de validación."
         actions={
           <div className="header-actions">
-            {/* Mismas clases que usa PageHeader para su contador. */}
-            <div className="header-count">
-              <span className="count-number">{total}</span>
-              <span className="count-label">{total === 1 ? 'producto' : 'productos'}</span>
-            </div>
 
             <select className="vq-filter" value={needsFilter} aria-label="Filtrar por información"
               onChange={(e) => { setNeedsFilter(e.target.value as 'all' | 'yes' | 'no' | 'rejected' | 'validated' | 'scorePhotos'); setCurrentPage(1); }}>
               <option value="all">Todos</option>
-              <option value="yes">📷 Info insuficiente</option>
+              <option value="yes">Info insuficiente</option>
               <option value="no">Con información</option>
-              <option value="rejected">🚫 Rechazados</option>
-              <option value="validated">✅ Validados</option>
-              <option value="scorePhotos">📷 Fotos nuevas</option>
+              <option value="rejected">Rechazados</option>
+              <option value="validated">Validados</option>
+              <option value="scorePhotos">Fotos nuevas</option>
             </select>
             {needsFilter === 'validated' && (
               <button type="button" className="vq-filter vq-counts-btn" onClick={() => setShowCounts(true)}
                 title="Cuántos productos validó cada persona">
-                📊 Cuántos
+                Cuántos
               </button>
             )}
             <UploaderFilter value={uploader} exact={uploaderExact} onChange={pickUploader} />
@@ -213,7 +210,7 @@ export function ValidationListPage() {
               <SearchInput
                 value={searchTerm}
                 onChange={setSearchTerm}
-                placeholder="🔍 Buscar por nombre o código…"
+                placeholder="Buscar por nombre o código…"
               />
             </div>
           </div>
@@ -223,7 +220,6 @@ export function ValidationListPage() {
         columns={columns}
         data={items}
         loading={loading}
-        emptyIcon="✅"
         emptyMessage="No hay productos pendientes de validación."
         actionsHeader=""
         actionsWidth="150px"

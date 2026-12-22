@@ -81,6 +81,7 @@ export const PANEL_SECTIONS: PanelSectionConfig[] = [
           { title: 'Categorías', description: 'Gestiona las categorías de productos', path: '/categories', icon: IoGridOutline, iconActive: IoGrid },
           { title: 'Tags', description: 'Validá y corregí los tags de los productos (los usan las alternativas)', path: '/tags', icon: IoPricetagOutline, iconActive: IoPricetag },
           { title: 'Empresas', description: 'Gestiona las empresas productoras', path: '/companies', icon: IoBriefcaseOutline, iconActive: IoBriefcase },
+          { title: 'Metas y Embarazo', description: 'Textos y umbrales de las metas que eligen los usuarios, qué se le avisa a una embarazada y qué señales de ingredientes usan', path: '/goals', icon: IoFlagOutline, iconActive: IoFlag },
         ],
       },
       {
@@ -111,11 +112,11 @@ export const PANEL_SECTIONS: PanelSectionConfig[] = [
     groups: [
       {
         name: 'Contenido de la app',
-        roles: CATALOG_ROLES,
+        roles: ADMIN_ONLY_ROLES,
         cards: [
-          { title: 'Metas y Embarazo', description: 'Textos y umbrales de las metas que eligen los usuarios, qué se le avisa a una embarazada y qué señales de ingredientes usan', path: '/goals', icon: IoFlagOutline, iconActive: IoFlag },
-          { title: 'Preguntas frecuentes', description: 'Gestiona las FAQs visibles en la app', path: '/faqs', icon: IoHelpCircleOutline, iconActive: IoHelpCircle, roles: ADMIN_ONLY_ROLES },
-          { title: 'Términos y Privacidad', description: 'Edita y publica nuevas versiones de los Términos y la Política de Privacidad', path: '/legal', icon: IoDocumentTextOutline, iconActive: IoDocumentText, roles: ADMIN_ONLY_ROLES },
+          { title: 'Insignias', description: 'Editar nombre, umbral (cantidad) y foto de cada insignia', path: '/statistics/badges', icon: IoMedalOutline, iconActive: IoMedal },
+          { title: 'Preguntas frecuentes', description: 'Gestiona las FAQs visibles en la app', path: '/faqs', icon: IoHelpCircleOutline, iconActive: IoHelpCircle },
+          { title: 'Términos y Privacidad', description: 'Edita y publica nuevas versiones de los Términos y la Política de Privacidad', path: '/legal', icon: IoDocumentTextOutline, iconActive: IoDocumentText },
         ],
       },
       {
@@ -134,7 +135,6 @@ export const PANEL_SECTIONS: PanelSectionConfig[] = [
           { title: 'Actividad', description: 'Cuánta gente usa la app, cuánta la deja y qué errores hay, con o sin los socios', path: '/statistics/activity', icon: IoPulseOutline, iconActive: IoPulse },
           { title: 'Usuarios', description: 'Ranking de contribuidores: puntos, escaneos, cargas, aprobados y carritos', path: '/statistics/users', icon: IoPeopleOutline, iconActive: IoPeople },
           { title: 'Productos', description: 'Cantidad de escaneos por producto y detalle demográfico', path: '/statistics/products', icon: IoBarcodeOutline, iconActive: IoBarcode },
-          { title: 'Insignias', description: 'Editar nombre, umbral (cantidad) y foto de cada insignia', path: '/statistics/badges', icon: IoMedalOutline, iconActive: IoMedal },
         ],
       },
     ],

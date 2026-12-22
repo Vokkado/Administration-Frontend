@@ -321,12 +321,13 @@ export const SCORE_HINT =
   'puede perjudicar. 1 = muy malo, 10 = excelente. Ej.: tomate 10, harina de trigo 6, azúcar 4, ' +
   'grasa hidrogenada 3. 0 = no se evalúa (trazas, como "Minerales del agua").';
 
-export const RISK_COLORS: Record<RiskLevel, string> = {
-  'HIGH': '#D32F2F',
-  'MEDIUM_HIGH': '#f54500',
-  'MEDIUM': '#F57C00',
-  'LOW': '#FBC02D',
-  'NONE': '#388E3C'
+/** Tono de la etiqueta (.badge) según el riesgo. */
+export const RISK_TONES: Record<RiskLevel, string> = {
+  'HIGH': 'tone-red',
+  'MEDIUM_HIGH': 'tone-red',
+  'MEDIUM': 'tone-amber',
+  'LOW': 'tone-amber',
+  'NONE': '',
 };
 
 export const ORIGIN_LABELS: Record<IngredientOrigin, string> = {
