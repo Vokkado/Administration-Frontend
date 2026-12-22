@@ -1,0 +1,4 @@
+.theme-toggle.theme-toggle { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--vk-line); border-radius: 50%; background: var(--color-surface); color: var(--color-primary-dark); cursor: pointer; transition: border-color 0.15s ease; }
+.theme-toggle svg { width: 20px; height: 20px; }
+.theme-toggle:hover { border-color: var(--vk-dim); }
+.theme-toggle:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }

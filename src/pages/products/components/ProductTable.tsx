@@ -135,12 +135,12 @@ export function ProductTable({
                 alt=""
                 loading="lazy"
                 className="product-thumb"
-                style={{ borderRadius: 8, objectFit: 'contain', background: '#f3f3f3', flexShrink: 0 }}
+                style={{ borderRadius: 8, objectFit: 'contain', background: 'var(--vk-mist)', flexShrink: 0 }}
               />
             ) : (
               <span
                 className="product-thumb"
-                style={{ borderRadius: 12, background: '#f0f0f0', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, fontSize: 22 }}
+                style={{ borderRadius: 12, background: 'var(--vk-mist)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, fontSize: 22 }}
               >
                 <IoCubeOutline aria-hidden />
               </span>
@@ -370,7 +370,7 @@ export function ProductTable({
           className="action-btn price-btn"
           onClick={() => onShowPrices(product)}
           title="Consultar precios en los súper"
-          style={{ fontWeight: 700, fontSize: 16, color: '#22521D' }}
+          style={{ fontWeight: 700, fontSize: 16, color: 'var(--color-primary-dark)' }}
         >
           $
         </button>

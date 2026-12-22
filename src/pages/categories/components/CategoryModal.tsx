@@ -102,11 +102,11 @@ export function CategoryModal({
                 display: 'flex', 
                 alignItems: 'center', 
                 padding: '12px', 
-                border: '1px solid #e3e3e3', 
+                border: '1px solid var(--vk-line)', 
                 borderRadius: '8px',
                 cursor: 'pointer',
                 transition: 'all 0.2s',
-                backgroundColor: formData.isAssignable ? '#ededed' : '#FFF'
+                backgroundColor: formData.isAssignable ? 'var(--vk-idle)' : 'var(--color-surface)'
               }}>
                 <input
                   type="checkbox"
@@ -118,7 +118,7 @@ export function CategoryModal({
                   <div style={{ fontWeight: '500', marginBottom: '4px' }}>
                     {formData.isAssignable ? 'Permite productos' : 'Solo agrupa categorías'}
                   </div>
-                  <small style={{ color: '#5a5a5a', fontSize: '12px' }}>
+                  <small style={{ color: 'var(--vk-soft)', fontSize: '12px' }}>
                     {formData.isAssignable 
                       ? 'Los productos podrán usar esta categoría directamente' 
                       : 'Esta categoría solo sirve para organizar otras categorías'}

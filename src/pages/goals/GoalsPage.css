@@ -2,7 +2,7 @@
 
   /* ===== Tabla (mismo estilo que Atributos) ===== */
   .goal-table-container {
-    background: var(--color-white);
+    background: var(--color-surface);
     border-radius: 16px;
     overflow-x: auto;
     margin-bottom: 24px;
@@ -128,7 +128,7 @@
     max-width: 100%;
     padding: 4px 4px 4px 10px;
     border-radius: 14px;
-    border: 1px solid var(--color-primary);
+    border: 1px solid var(--color-accent);
     background: var(--color-success-light);
     color: var(--color-primary-dark);
     font-size: 13px;
@@ -171,13 +171,13 @@
     border-radius: 12px;
     font-family: inherit;
     font-size: 14px;
-    background: var(--color-white);
+    background: var(--color-surface);
     color: var(--color-primary-dark);
   }
 
   .attr-picker-search input:focus {
     outline: none;
-    border-color: var(--color-primary);
+    border-color: var(--color-accent);
   }
 
   /* En el flujo (no flotante): dentro de un modal, una lista flotante queda tapada por el pie. */
@@ -188,7 +188,7 @@
     max-height: 260px;
     overflow-y: auto;
     border-radius: 12px;
-    background: var(--color-white);
+    background: var(--color-surface);
     border: 1px solid var(--color-border-light);
   }
 
@@ -297,7 +297,7 @@
     padding: 10px 12px;
     border: 1px solid var(--color-border-light);
     border-radius: 12px;
-    background: var(--color-white);
+    background: var(--color-surface);
   }
 
   .goal-help-result p {
@@ -319,9 +319,9 @@
   }
 
   .goal-help-dot--red { background: var(--vk-red); }
-  .goal-help-dot--orange { background: #c98a1b; }
-  .goal-help-dot--green { background: var(--color-primary-dark); }
-  .goal-help-dot--grey { background: #9e9e9e; }
+  .goal-help-dot--orange { background: var(--color-warning); }
+  .goal-help-dot--green { background: var(--color-accent); }
+  .goal-help-dot--grey { background: var(--vk-dim); }
 
   /* ===== Avisos ===== */
   .goal-warning {
@@ -401,7 +401,7 @@
     padding: 24px 48px;
     border-top: 1px solid var(--color-border-light);
     flex-shrink: 0;
-    background: var(--color-white);
+    background: var(--color-surface);
   }
 
   .goal-modal-footer {
@@ -432,7 +432,7 @@
 
   .textarea:focus {
     outline: none;
-    border-color: var(--color-primary);
+    border-color: var(--color-accent);
   }
 
   /* Resumen arriba del formulario */
@@ -518,25 +518,25 @@
     height: 42px;
     border-radius: 8px;
     border: 1px solid var(--color-border-light);
-    background: var(--color-white);
+    background: var(--color-surface);
     color: var(--color-primary-dark);
     cursor: pointer;
     transition: all 0.2s ease;
   }
 
   .goal-icon-option:hover {
-    border-color: var(--color-primary);
+    border-color: var(--color-accent);
     background: var(--vk-idle);
   }
 
   .goal-icon-option.is-active {
-    border-color: var(--color-primary);
-    background: var(--color-primary);
-    color: var(--color-white);
+    border-color: var(--color-accent);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
   }
 
   .goal-icon-option:focus-visible {
-    outline: 2px solid var(--color-primary);
+    outline: 2px solid var(--color-accent);
     outline-offset: 2px;
   }
 
@@ -558,7 +558,7 @@
     border-radius: 12px;
     padding: 16px 18px;
     margin: 0;
-    background: var(--color-white);
+    background: var(--color-surface);
   }
 
   .goal-param legend {
@@ -599,13 +599,13 @@
     align-items: stretch;
     border: 1px solid var(--color-border);
     border-radius: 8px;
-    background: var(--color-white);
+    background: var(--color-surface);
     overflow: hidden;
     transition: all 0.2s ease;
   }
 
   .goal-param-control:focus-within {
-    border-color: var(--color-primary);
+    border-color: var(--color-accent);
   }
 
   .goal-param-control input {
@@ -688,7 +688,7 @@
     border: 1px solid var(--color-border-light);
     border-radius: 12px;
     padding: 12px 16px;
-    background: var(--color-white);
+    background: var(--color-surface);
   }
 
   .goal-history-head {
@@ -743,13 +743,13 @@
     font-size: 14px;
     font-family: inherit;
     color: var(--color-primary-dark);
-    background: var(--color-white);
+    background: var(--color-surface);
     transition: all 0.2s ease;
   }
 
   .goal-groups-row input:focus {
     outline: none;
-    border-color: var(--color-primary);
+    border-color: var(--color-accent);
   }
 
   /* ===== Responsive ===== */

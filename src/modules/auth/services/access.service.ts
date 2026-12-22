@@ -16,6 +16,18 @@ export class AccessService {
     return { ...user, roles: Array.isArray(user.roles) ? user.roles : [] };
   }
 
+  /** Id público con el que Google muestra su botón (null si el servidor no lo tiene configurado). */
+  static async getGoogleClientId(): Promise<string | null> {
+    const response = await apiService.get<ApiResponse<{ clientId: string | null }>>('/auth/google/config', { skipAuth: true });
+    return response.data.clientId;
+  }
+
+  /** Cambia la credencial de Google por la sesión de Vokkado de ese email (si no tiene cuenta, la crea sin acceso al panel). */
+  static async signInWithGoogle(credential: string): Promise<void> {
+    const response = await apiService.post<{ token: string }>('/auth/google/native', { idToken: credential }, { skipAuth: true });
+    await AuthService.startGoogleSession(response.token);
+  }
+
   /** ¿El email ya tiene cuenta? ¿Es de Google/Apple? (público, con rate limit). */
   static async getEmailStatus(email: string): Promise<EmailAccessStatus> {
     const response = await apiService.post<ApiResponse<EmailAccessStatus>>(

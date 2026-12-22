@@ -28,7 +28,7 @@
 
   .textarea:focus {
     outline: none;
-    border-color: var(--color-primary);
+    border-color: var(--color-accent);
   }
 
   /* Override monospace para el contenido legal (encima de la base `.textarea`). */

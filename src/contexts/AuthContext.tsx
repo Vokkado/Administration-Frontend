@@ -19,9 +19,10 @@ interface AuthContextType {
   loading: boolean;
   /** Tiene sesión Y rol para usar el panel. */
   isAuthenticated: boolean;
-  /** Tiene sesión de Cognito resuelta (con o sin rol). */
+  /** Tiene sesión resuelta (con o sin rol). */
   hasSession: boolean;
   signIn: (email: string, password: string) => Promise<AuthResult & { status?: AuthStatus }>;
+  signInWithGoogle: (credential: string) => Promise<AuthStatus>;
   signOut: () => Promise<void>;
   checkAuth: () => Promise<AuthStatus>;
 }

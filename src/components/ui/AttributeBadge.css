@@ -34,13 +34,13 @@
 /* Puesto por la IA, sin validar: mismo color, borde punteado */
 .attr-badge-pending {
   border: 1px dashed var(--vk-dim);
-  background: var(--color-white);
+  background: var(--color-surface);
 }
 
 /* Sugerido (todavía no guardado) */
 .attr-badge-suggested {
   border-style: dashed;
-  border-color: var(--color-primary);
+  border-color: var(--color-accent);
   background: var(--color-success-light);
   color: var(--color-primary-dark);
 }
@@ -51,7 +51,7 @@
 }
 
 .attr-badge:focus-visible {
-  outline: 2px solid var(--color-primary);
+  outline: 2px solid var(--color-accent);
   outline-offset: 1px;
 }
 

@@ -80,7 +80,7 @@ export function AccessPage() {
 
   if (status === 'loading') {
     return (
-      <AuthLayout subtitle="Acceso al panel">
+      <AuthLayout title="Acceso al panel">
         <LoadingSpinner message="Verificando tu acceso..." />
       </AuthLayout>
     );
@@ -91,7 +91,7 @@ export function AccessPage() {
   }
 
   const accountFooter = (
-    <p className="auth-account">
+    <p>
       {user?.email && <>Sesión iniciada como <strong>{user.email}</strong> · </>}
       <button type="button" className="auth-link" onClick={handleSignOut}>
         Cerrar sesión
@@ -101,7 +101,7 @@ export function AccessPage() {
 
   if (status === 'authorized') {
     return (
-      <AuthLayout subtitle="Acceso al panel" footer={accountFooter}>
+      <AuthLayout title="Acceso al panel" footer={accountFooter}>
         <div className="auth-status-card">
           <AuthMessage type="success">Tenés acceso al panel de administración.</AuthMessage>
           <Button variant="primary" size="large" fullWidth onClick={() => navigate('/dashboard', { replace: true })}>
@@ -114,7 +114,7 @@ export function AccessPage() {
 
   if (status === 'deactivated') {
     return (
-      <AuthLayout subtitle="Acceso al panel" footer={accountFooter}>
+      <AuthLayout title="Acceso al panel" footer={accountFooter}>
         <div className="auth-status-card">
           <AuthMessage type="warning">
             Tu cuenta está desactivada. Para volver a usarla, reactivala desde la app de Vokkado.
@@ -126,7 +126,7 @@ export function AccessPage() {
 
   if (status === 'error') {
     return (
-      <AuthLayout subtitle="Acceso al panel" footer={accountFooter}>
+      <AuthLayout title="Acceso al panel" footer={accountFooter}>
         <div className="auth-status-card">
           <AuthMessage type="error">{statusError || 'No se pudo verificar tu acceso.'}</AuthMessage>
           <Button variant="primary" size="large" fullWidth loading={checking} onClick={handleRecheck}>
@@ -142,7 +142,7 @@ export function AccessPage() {
   const wasRejected = request?.status === 'rejected';
   // Tiene un rol del panel que todavía no habilita ninguna sección (p.ej. Editor de catálogo).
   return (
-    <AuthLayout subtitle="Acceso al panel" footer={accountFooter} wide>
+    <AuthLayout title="Acceso al panel" footer={accountFooter} wide>
       <div className="auth-status-card">
         {notice && <AuthMessage type="warning">{notice}</AuthMessage>}
 
@@ -180,7 +180,7 @@ export function AccessPage() {
               </AuthMessage>
             )}
 
-            <form className="login-form" onSubmit={handleRequest}>
+            <form className="auth-form" onSubmit={handleRequest}>
               <div className="auth-field">
                 <label className="auth-field-label" htmlFor="access-request-message">
                   ¿Para qué necesitás acceso? <span className="auth-field-hint">(opcional)</span>

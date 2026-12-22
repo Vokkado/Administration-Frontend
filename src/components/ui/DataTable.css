@@ -44,7 +44,7 @@
 .dt-resize-handle::after { content: ''; position: absolute; top: 25%; right: 3px; bottom: 25%; width: 2px; border-radius: 1px; background: var(--vk-line); }
 .dt-resize-handle:hover::after,
 .dt-resize-handle:focus-visible::after,
-.dt-resizing .dt-resize-handle::after { background: var(--color-primary-dark); }
+.dt-resizing .dt-resize-handle::after { background: var(--color-accent); }
 .dt-resize-handle:focus-visible { outline: none; }
 body.dt-resizing { cursor: col-resize; user-select: none; }
 

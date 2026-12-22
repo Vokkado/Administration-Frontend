@@ -35,6 +35,9 @@ function refreshAuthTokenOnce() {
   return refreshInFlight;
 }
 
+/** Avisa que el backend negó un permiso: puede que le hayan sacado un rol con el panel abierto (lo escucha useAuth). */
+export const FORBIDDEN_EVENT = 'panel:forbidden';
+
 async function endSession() {
   await AuthService.signOut();
   window.location.href = '/login';
@@ -88,6 +91,8 @@ class ApiService {
           await endSession();
           return Promise.reject(error);
         }
+
+        if (error.response?.status === 403 && !original?.skipAuth) window.dispatchEvent(new Event(FORBIDDEN_EVENT));
 
         if (error.response?.status === 401 && original && !original.skipAuth) {
           // Solo cerrar sesión si es un endpoint protegido (no GET /restrictions)

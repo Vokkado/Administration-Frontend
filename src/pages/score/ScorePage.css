@@ -12,6 +12,6 @@
   .ap-muted { font-size: 13px; color: var(--color-grey-500, var(--vk-soft)); }
   .vq-needs-photos.vq-score-photo {
     display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600;
-    background: var(--vk-amber-bg); color: var(--vk-amber); border: 1px solid #ecd3a4; white-space: nowrap;
+    background: var(--vk-amber-bg); color: var(--vk-amber); border: 1px solid var(--vk-amber-line); white-space: nowrap;
   }
 }

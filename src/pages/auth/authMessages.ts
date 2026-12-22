@@ -1,11 +1,8 @@
 /** Textos compartidos de las pantallas de autenticación. */
 
-/**
- * El login con Google (y Apple) no está disponible en el panel todavía: esas cuentas no tienen
- * contraseña en Cognito. Ver docs/ROLES.md del backend.
- */
+/** Las cuentas de Google o Apple no tienen contraseña. Google entra a la cuenta que tenga el mismo email. */
 export const FEDERATED_ACCOUNT_MESSAGE =
-  'Este email está registrado en Vokkado con Google (o Apple). Por ahora el panel solo admite cuentas con email y contraseña, así que no es posible ingresar ni solicitar acceso con esta cuenta.';
+  'Esta cuenta se creó con Google o Apple y no tiene contraseña. Entrá desde el inicio de sesión con "Continuar con Google", usando este mismo email.';
 
 /** La identidad existe en Cognito (registro anterior) con otra contraseña. */
 export const EXISTING_COGNITO_ACCOUNT_MESSAGE =

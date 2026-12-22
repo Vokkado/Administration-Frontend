@@ -4,14 +4,14 @@
 
 .filter-button-group { min-width: 0; max-width: 100%; }
 .filter-group-label { display: block; margin: 0 0 5px 2px; font-size: 13px; font-weight: 500; color: var(--vk-soft); }
-.filter-buttons { display: inline-flex; max-width: 100%; padding: 4px; border-radius: 12px; background: #e6e6e6; overflow-x: auto; scrollbar-width: none; vertical-align: top; }
+.filter-buttons { display: inline-flex; max-width: 100%; padding: 4px; border-radius: 12px; background: var(--vk-seg); overflow-x: auto; scrollbar-width: none; vertical-align: top; }
 .filter-btn { min-height: 36px; padding: 0 14px; border: 0; border-radius: 9px; background: none; color: var(--vk-soft); font: inherit; font-size: 14px; font-weight: 500; white-space: nowrap; cursor: pointer; }
 .filter-btn:hover { color: var(--color-primary-dark); }
-.filter-btn.active { background: var(--color-surface); color: var(--color-primary-dark); font-weight: 600; box-shadow: 0 1px 3px #22521d26; }
-.filter-btn:focus-visible { outline: 2px solid var(--color-primary-dark); outline-offset: -2px; }
-.filter-select { display: block; max-width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid var(--vk-line); border-radius: 12px; background: #fff; color: inherit; font: inherit; font-size: 14px; cursor: pointer; }
+.filter-btn.active { background: var(--vk-seg-on); color: var(--color-primary-dark); font-weight: 600; box-shadow: 0 1px 3px color-mix(in srgb, var(--vk-shadow) 15%, transparent); }
+.filter-btn:focus-visible { outline: 2px solid var(--color-accent); outline-offset: -2px; }
+.filter-select { display: block; max-width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid var(--vk-line); border-radius: 12px; background: var(--color-surface); color: inherit; font: inherit; font-size: 14px; cursor: pointer; }
 .filter-select:hover { border-color: var(--vk-dim); }
-.filter-select:focus-visible { outline: 2px solid var(--color-primary-dark); outline-offset: -1px; }
+.filter-select:focus-visible { outline: 2px solid var(--color-accent); outline-offset: -1px; }
 .filter-hint { font-size: 13px; color: var(--vk-soft); }
 .results-info { margin-bottom: 10px; font-size: 13px; color: var(--vk-soft); }
 

@@ -15,14 +15,14 @@
   padding: 10px 8px 8px;
   border: 2px solid var(--color-grey-200);
   border-radius: 12px;
-  background: #fff;
+  background: var(--color-surface);
   font-family: inherit;
   cursor: pointer;
   transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
 }
 .octagon-toggle:hover { border-color: var(--color-grey-300); background: var(--color-grey-50); }
 .octagon-toggle:focus-visible { outline: none; }
-.octagon-toggle.is-on { border-color: var(--color-primary); background: var(--vk-mist); }
+.octagon-toggle.is-on { border-color: var(--color-accent); background: var(--vk-mist); }
 
 .octagon-toggle-img { position: relative; display: block; width: 72px; height: 72px; }
 .octagon-toggle-img img {
@@ -45,10 +45,10 @@
   justify-content: center;
   width: 22px;
   height: 22px;
-  border: 2px solid #fff;
+  border: 2px solid var(--color-surface);
   border-radius: 50%;
-  background: var(--color-primary);
-  color: #fff;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
   font-size: 12px;
   font-weight: 600;
 }
@@ -62,7 +62,7 @@
 .octagon-toggle.is-on .octagon-toggle-label { color: var(--color-primary-dark); font-weight: 600; }
 
 /* Sugerido por el cálculo y todavía sin marcar. */
-.octagon-toggle.is-suggested { border-style: dashed; border-color: var(--color-primary); }
+.octagon-toggle.is-suggested { border-style: dashed; border-color: var(--color-accent); }
 .octagon-toggle-sugg {
   position: absolute;
   top: -10px;
@@ -70,8 +70,8 @@
   transform: translateX(-50%);
   padding: 1px 8px;
   border-radius: 999px;
-  background: var(--color-primary);
-  color: #fff;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
   font-size: 11px;
   font-weight: 600;
   white-space: nowrap;

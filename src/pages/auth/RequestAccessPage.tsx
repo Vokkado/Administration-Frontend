@@ -6,7 +6,7 @@
  * hasta que un administrador apruebe la solicitud (la cuenta sí sirve para la app móvil).
  *
  * Quien ya tiene cuenta (de la app) inicia sesión y pide acceso desde /access.
- * Las cuentas de Google/Apple quedan fuera de alcance por ahora: se muestra un aviso.
+ * Las cuentas de Google entran desde el login con su botón.
  */
 
 import { useState } from 'react';
@@ -84,7 +84,7 @@ export function RequestAccessPage() {
       if (emailStatus.exists) {
         setWarning(
           emailStatus.federated
-            ? { text: FEDERATED_ACCOUNT_MESSAGE, showLogin: false }
+            ? { text: FEDERATED_ACCOUNT_MESSAGE, showLogin: true }
             : { text: EXISTING_ACCOUNT_MESSAGE, showLogin: true }
         );
         return;
@@ -211,7 +211,7 @@ export function RequestAccessPage() {
 
   if (step === 'verify') {
     return (
-      <AuthLayout subtitle="Solicitar acceso al panel" wide>
+      <AuthLayout title="Solicitar acceso al panel" wide>
         {stepsIndicator}
         <EmailVerificationStep
           email={normalizedEmail}
@@ -225,7 +225,7 @@ export function RequestAccessPage() {
 
   if (step === 'finishing') {
     return (
-      <AuthLayout subtitle="Solicitar acceso al panel" wide>
+      <AuthLayout title="Solicitar acceso al panel" wide>
         {stepsIndicator}
         <LoadingSpinner message={finishingText || 'Procesando...'} />
       </AuthLayout>
@@ -234,7 +234,7 @@ export function RequestAccessPage() {
 
   return (
     <AuthLayout
-      subtitle="Solicitar acceso al panel"
+      title="Solicitar acceso al panel"
       wide
       footer={
         <p>
@@ -246,7 +246,7 @@ export function RequestAccessPage() {
       }
     >
       {stepsIndicator}
-      <form className="login-form" onSubmit={handleSubmit} noValidate>
+      <form className="auth-form" onSubmit={handleSubmit} noValidate>
         <AuthMessage type="info">
           Completá tus datos para crear tu cuenta y pedir acceso. Un administrador va a revisar la
           solicitud; hasta que la apruebe no vas a poder usar el panel.

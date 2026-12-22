@@ -84,15 +84,15 @@ export function ForgotPasswordPage() {
 
   return (
     <AuthLayout
-      subtitle="Recuperar contraseña"
+      title="Recuperar contraseña"
       footer={
         <button type="button" className="auth-link" onClick={() => navigate('/login')}>
-          Volver al login
+          ← Volver
         </button>
       }
     >
       {step === 'email' ? (
-        <form className="login-form" onSubmit={sendCode}>
+        <form className="auth-form" onSubmit={sendCode}>
           <AuthMessage type="info">
             Ingresá el email de tu cuenta y te enviamos un código para elegir una contraseña nueva.
           </AuthMessage>
@@ -117,7 +117,7 @@ export function ForgotPasswordPage() {
           </Button>
         </form>
       ) : (
-        <form className="login-form" onSubmit={confirmReset}>
+        <form className="auth-form" onSubmit={confirmReset}>
           <AuthMessage type="info">
             Enviamos un código a <strong>{normalizedEmail}</strong>.
           </AuthMessage>

@@ -77,7 +77,7 @@ export function EmailVerificationStep({
   };
 
   return (
-    <form className="login-form" onSubmit={handleSubmit}>
+    <form className="auth-form" onSubmit={handleSubmit}>
       <AuthMessage type="info">
         Enviamos un código de verificación a <strong>{email}</strong>. Revisá tu bandeja de entrada
         (y la carpeta de spam).

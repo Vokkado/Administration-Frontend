@@ -48,14 +48,14 @@
   padding: 9px 12px;
   border: 1px solid var(--vk-line);
   border-radius: 12px;
-  background: #fff;
+  background: var(--color-surface);
   color: inherit;
   font: inherit;
   font-size: 14px;
 }
 
 .input:focus {
-  outline: 2px solid var(--color-primary-dark);
+  outline: 2px solid var(--color-accent);
   outline-offset: -1px;
 }
 

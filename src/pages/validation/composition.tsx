@@ -31,15 +31,15 @@ import './composition.css';
 /** `hint` sigue la regla de color de `ProductValidationService` (backend). */
 export const COLORS: Record<LinkColor, { bg: string; border: string; dot: string; label: string; hint: string }> = {
   green: {
-    bg: '#ededed', border: '#e3e3e3', dot: '#22521D', label: 'Ya existía',
+    bg: 'var(--vk-idle)', border: 'var(--vk-line)', dot: 'var(--color-primary-dark)', label: 'Ya existía',
     hint: 'Ya existía en la base y el vínculo es confiable: coincidió exacto o ya lo confirmó un admin. No hace falta tocarlo.',
   },
   yellow: {
-    bg: '#fff1d6', border: '#ecd3a4', dot: '#c98a1b', label: 'Revisar',
+    bg: 'var(--vk-amber-bg)', border: 'var(--vk-amber-line)', dot: 'var(--color-warning)', label: 'Revisar',
     hint: 'Se vinculó con algo que ya existía, pero por aproximación o sinónimo (puede estar mal), o el ingrediente ya existía pero nadie lo validó todavía. Revisá que corresponda.',
   },
   red: {
-    bg: '#fbeae7', border: '#efc9c3', dot: '#b3261e', label: 'Creado por IA',
+    bg: 'var(--vk-red-bg)', border: 'var(--vk-red-line)', dot: 'var(--vk-red)', label: 'Creado por IA',
     hint: 'No había nada parecido en la base y la IA creó la ficha. Hay que revisarla y validarla.',
   },
 };
@@ -117,7 +117,7 @@ export function Dot({ color, hint = false }: { color: LinkColor; hint?: boolean 
 }
 export function Legend() {
   return (
-    <div style={{ display: 'flex', gap: 14, fontSize: 12, color: '#5a5a5a' }}>
+    <div style={{ display: 'flex', gap: 14, fontSize: 12, color: 'var(--vk-soft)' }}>
       {(['green', 'yellow', 'red'] as LinkColor[]).map((c) => (
         <Tooltip key={c} content={COLORS[c].hint} className="vp-legend-item">
           <Dot color={c} /> {COLORS[c].label}
@@ -515,7 +515,7 @@ function ReadOnlyComposition({ part, detail, nutritionTop }: {
           {ingredients.length === 0 && <Muted>Sin ingredientes: cargalos en cada parte.</Muted>}
           {ingredients.map((ing, idx) => (
             <div key={ing.variantId} style={rowBox(ing.color)}>
-              <span style={{ minWidth: 22, textAlign: 'right', color: '#5a5a5a' }}>{idx + 1}</span>
+              <span style={{ minWidth: 22, textAlign: 'right', color: 'var(--vk-soft)' }}>{idx + 1}</span>
               <Dot color={ing.color} hint />
               <span>{ing.variantName}</span>
             </div>
@@ -1375,7 +1375,7 @@ export function AiSuggestPanel({ productId, categoryId, linkedTagIds, busy, setB
     <div className="vp-sugg">
       <div className="vp-sugg-head">
         <p className="vp-sugg-note">La IA propone categoría y tags mirando la foto de portada y los datos actuales (nombre, marca e ingredientes ya corregidos). Revisalos antes de usarlos.</p>
-        <Button variant="outline" onClick={suggest} loading={loading} disabled={busy || loading}><IoSparkles aria-hidden style={{ color: '#22521D', verticalAlign: '-2px' }} /> Sugerir con IA</Button>
+        <Button variant="outline" onClick={suggest} loading={loading} disabled={busy || loading}><IoSparkles aria-hidden style={{ color: 'var(--color-primary-dark)', verticalAlign: '-2px' }} /> Sugerir con IA</Button>
       </div>
       {error && <div className="vp-sugg-note" role="alert" style={{ color: 'var(--color-error)' }}>{error}</div>}
       {result && (
@@ -1427,19 +1427,19 @@ export function AiSuggestPanel({ productId, categoryId, linkedTagIds, busy, setB
 }
 
 // ── helpers de estilo ────────────────────────────────────────────────────────────
-const tierBadge: React.CSSProperties = { marginLeft: 8, fontSize: 11, padding: '1px 6px', borderRadius: 6, background: '#ededed', color: '#5a5a5a', cursor: 'help' };
-const xStyle: React.CSSProperties = { cursor: 'pointer', color: '#8a8a8a', fontSize: 13, marginLeft: 2, userSelect: 'none' };
+const tierBadge: React.CSSProperties = { marginLeft: 8, fontSize: 11, padding: '1px 6px', borderRadius: 6, background: 'var(--vk-idle)', color: 'var(--vk-soft)', cursor: 'help' };
+const xStyle: React.CSSProperties = { cursor: 'pointer', color: 'var(--vk-dim)', fontSize: 13, marginLeft: 2, userSelect: 'none' };
 /**
  * El color solo marca lo que hay que mirar: lo que ya está bien (verde) va neutro y el punto
  * de color lo sigue indicando; ámbar y rojo conservan el fondo para que salten a la vista.
  */
-const NEUTRAL = { bg: '#fff', border: '#e3e3e3' };
+const NEUTRAL = { bg: 'var(--color-surface)', border: 'var(--vk-line)' };
 function rowBox(color: LinkColor): React.CSSProperties {
   const c = color === 'green' ? NEUTRAL : COLORS[color];
   return { display: 'flex', alignItems: 'center', gap: 12, background: c.bg, border: `1px solid ${c.border}`, borderRadius: 10, padding: '10px 12px' };
 }
 function chip(color: LinkColor): React.CSSProperties {
-  const c = color === 'green' ? { bg: '#ededed', border: '#e3e3e3' } : COLORS[color];
+  const c = color === 'green' ? { bg: 'var(--vk-idle)', border: 'var(--vk-line)' } : COLORS[color];
   return { display: 'inline-flex', alignItems: 'center', gap: 6, background: c.bg, border: `1px solid ${c.border}`, borderRadius: 999, padding: '4px 12px', fontSize: 14 };
 }
 /**
@@ -1466,4 +1466,4 @@ function Section({ title, help, adder, children }: {
     </section>
   );
 }
-function Muted({ children }: { children: React.ReactNode }) { return <div style={{ color: '#8a8a8a', fontSize: 14 }}>{children}</div>; }
+function Muted({ children }: { children: React.ReactNode }) { return <div style={{ color: 'var(--vk-dim)', fontSize: 14 }}>{children}</div>; }

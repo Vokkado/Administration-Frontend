@@ -28,7 +28,7 @@ export function ProtectedRoute({ children, roles = ['admin'] }: ProtectedRoutePr
         alignItems: 'center',
         height: '100vh',
         fontSize: '18px',
-        color: '#757575'
+        color: 'var(--vk-soft)'
       }}>
         Verificando autenticación...
       </div>
