@@ -20,7 +20,7 @@ import { PersonPanel } from './components/PersonPanel';
 import { ReachPanel } from './components/ReachPanel';
 import { SummaryPanel } from './components/SummaryPanel';
 import { TeamAccountsModal } from './components/TeamAccountsModal';
-import { presets } from './components/period';
+import { lastYear } from './components/period';
 import { useMetric } from './components/useMetric';
 import './Activity.css';
 
@@ -36,7 +36,7 @@ export function ActivityPage() {
   const asked = params.get('ver');
   // "permisos" era una pestaña aparte: los enlaces guardados siguen andando.
   const tab: ActivityTab = asked === 'permisos' ? 'avisos' : TABS.find((t) => t === asked) ?? 'resumen';
-  const [filters, setFilters] = useState<PeopleFilters>(() => ({ period: presets()[3].period, includeTeam: false, platform: '', gender: '', ageBucket: '' }));
+  const [filters, setFilters] = useState<PeopleFilters>(() => ({ period: lastYear(), includeTeam: false, platform: '', gender: '', ageBucket: '' }));
   const [choosing, setChoosing] = useState(false);
   /** Cambia al marcar o desmarcar socios: vuelve a pedir todo. */
   const [version, setVersion] = useState(0);
