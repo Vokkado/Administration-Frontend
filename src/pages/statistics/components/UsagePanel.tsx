@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { LoadingSpinner, NotificationBanner } from '../../../components/ui';
 import { AppMetricsService, type ActivityFilters, type ActivityReport, type SeriesGroup, type SeriesPoint } from '../../../services/appMetrics.service';
-import { MetricBars } from './MetricBars';
+import { MetricLine } from './MetricLine';
 import { MetricSelect, Segmented, Tile, Steps } from './MetricControls';
 import { TeamAccountsModal } from './TeamAccountsModal';
 
@@ -41,24 +41,33 @@ const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : 
 
 const members = (n: number) => count(n, 'socio', 'socios');
 
-function toBar(p: SeriesPoint, group: SeriesGroup, metric: Metric) {
+/** "15 al 21/12"; si la semana cruza de mes, "29/11 al 5/12". */
+function weekLabel(start: string) {
+  const end = sunday(start);
+  const day = (iso: string) => Number(iso.slice(8, 10));
+  const from = start.slice(5, 7) === end.slice(5, 7) ? `${day(start)}` : `${day(start)}/${Number(start.slice(5, 7))}`;
+  return `${from} al ${day(end)}/${Number(end.slice(5, 7))}`;
+}
+
+function toPoint(p: SeriesPoint, group: SeriesGroup, metric: Metric) {
   let when = dayMonth(p.start);
   if (group === 'week') when = `Del ${when} al ${dayMonth(sunday(p.start))}`;
   if (group === 'month') when = `${monthName(p.start)} ${p.start.slice(0, 4)}`;
-  const bar = { key: p.start, label: group === 'month' ? monthName(p.start).slice(0, 3) : dayMonth(p.start), value: p[metric] ?? 0 };
-  if (metric === 'adminScans') return { ...bar, team: bar.value, detail: `${when}: ${count(bar.value, 'escaneo', 'escaneos')} con el escáner admin` };
-  if (metric === 'uploads' && !p.team) return { ...bar, detail: `${when}: ${count(bar.value, 'producto cargado', 'productos cargados')}` };
+  const label = group === 'month' ? monthName(p.start).slice(0, 3) : group === 'week' ? weekLabel(p.start) : dayMonth(p.start);
+  const point = { key: p.start, label, value: p[metric] ?? 0 };
+  if (metric === 'adminScans') return { ...point, detail: `${when}: ${count(point.value, 'escaneo', 'escaneos')} con el escáner admin` };
+  if (metric === 'uploads' && !p.team) return { ...point, detail: `${when}: ${count(point.value, 'producto cargado', 'productos cargados')}` };
   if (p.team) {
     const team = p.team[metric] ?? 0;
-    const users = bar.value - team;
-    const things = metric === 'scans' ? count(bar.value, 'escaneo', 'escaneos') : metric === 'uploads' ? count(bar.value, 'producto', 'productos') : null;
+    const users = point.value - team;
+    const things = metric === 'scans' ? count(point.value, 'escaneo', 'escaneos') : metric === 'uploads' ? count(point.value, 'producto', 'productos') : null;
     const split = things
       ? `${things}: ${users} de usuarios · ${team} de socios`
       : `${count(users, 'usuario', 'usuarios')} · ${members(team)}`;
-    return { ...bar, team, detail: `${when}: ${split}` };
+    return { ...point, team, detail: `${when}: ${split}` };
   }
   return {
-    ...bar,
+    ...point,
     detail: `${when}: ${metric === 'opened' ? `${count(p.opened, 'abrió la app', 'abrieron la app')} · ` : ''} ${count(p.active, 'activo', 'activos')} · ${count(p.scans, 'escaneo', 'escaneos')} · ${count(p.signups, 'cuenta nueva', 'cuentas nuevas')}`,
   };
 }
@@ -156,8 +165,8 @@ export function UsagePanel() {
                   <span><i className="team" />Socios</span>
                 </p>
               )}
-              <MetricBars bars={data.series.map((p) => toBar(p, data.group, shown))} ongoing
-                hint={`${data.group === 'week' ? 'Cada barra va de lunes a domingo. ' : ''}La última está en curso. Tocá una para ver el detalle.`} />
+              <MetricLine points={data.series.map((p) => toPoint(p, data.group, shown))} ongoing onlyTeam={shown === 'adminScans'}
+                hint={`${data.group === 'week' ? 'Cada punto es una semana, de lunes a domingo. ' : ''}${data.group === 'day' ? 'El último está' : data.group === 'month' ? 'El último mes está' : 'La última está'} en curso. Tocá un punto para ver el detalle.`} />
               {shown === 'opened' && data.opens.since && (
                 <p className="activity-muted">Se cuenta desde el {dayMonth(data.opens.since)}. Puede faltar gente: no se guarda la apertura de quien no aceptó la política de privacidad nueva.</p>
               )}
