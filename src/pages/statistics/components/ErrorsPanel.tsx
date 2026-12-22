@@ -1,8 +1,8 @@
 import { useState, type ReactNode } from 'react';
 import { IoChevronDown, IoPhonePortraitOutline, IoWarningOutline } from 'react-icons/io5';
 import {
-  agoText, Card, Chip, count, dayMonth, duration, Empty, hourText, LineChart, Loaded, longDay, type Metric, number, Paged,
-  rangeText, times, today, useMetric,
+  agoText, Bone, Card, ChartBones, Chip, count, dayMonth, duration, Empty, hourText, LineChart, Loaded, longDay, type Metric, number, Paged,
+  rangeText, RowBones, times, today, useMetric,
 } from '../../../components/panel';
 import { AppMetricsService, type ErrorsReport, type Period } from '../../../services/appMetrics.service';
 
@@ -15,6 +15,7 @@ const PROBLEMS: [RegExp, string][] = [
   [/operator does not exist|syntax error at/i, 'Una consulta a la base estaba mal escrita'],
   [/timeout|timed out/i, 'Tardó demasiado y se cortó'],
 ];
+const SLOW = { title: 'Lo que más demora', note: '1 de cada 20 veces tarda más que esto. Solo lo que se usó 10 veces o más.' };
 const REQUESTS: [RegExp, string][] = [
   [/analyze-images$/, 'Leer las fotos de un producto'],
   [/analyze-enriched$/, 'Analizar un producto con más datos'],
@@ -42,7 +43,28 @@ const lastTime = (at: string | null) => (at ? ` · último: ${agoText(at)}, ${ho
 export function ErrorsPanel({ server, period }: { server: Metric<ErrorsReport>; period: Period }) {
   return (
     <>
-      <Loaded metric={server}>{(data) => <Server data={data} period={period} />}</Loaded>
+      <Loaded metric={server} skeleton={(
+        <>
+          <div className="vk-grid two">
+            <Card title="El servidor respondió bien">
+              <p className="vk-big"><Bone width="4.4ch" /></p>
+              <p className="vk-sub"><Bone width="72%" /></p>
+              <p className="vk-sub vk-speed"><Bone width="64%" /></p>
+            </Card>
+            <Card title="Errores por día"><ChartBones small /></Card>
+          </div>
+          <div className="vk-grid two top vk-below">
+            <Card title="Qué falló en el servidor"><RowBones rows={6} shape="icon" pager /></Card>
+            <Card {...SLOW}>
+              {[88, 80, 72, 66, 52, 44, 36, 30].map((w) => (
+                <div key={w} className="vk-slow"><span><Bone width={`${w / 2 + 30}%`} /></span><div className="vk-track"><i className="vk-block" style={{ width: `${w}%` }} /></div><b><Bone width="40px" /></b></div>
+              ))}
+            </Card>
+          </div>
+        </>
+      )}>
+        {(data) => <Server data={data} period={period} />}
+      </Loaded>
       <Phones period={period} />
     </>
   );
@@ -84,7 +106,7 @@ function Server({ data, period }: { data: ErrorsReport; period: Period }) {
             </Paged>
           )}
         </Card>
-        <Card title="Lo que más demora" note="1 de cada 20 veces tarda más que esto. Solo lo que se usó 10 veces o más.">
+        <Card {...SLOW}>
           {data.slow.length === 0 ? <Empty title="Nada se usó tanto en estas fechas" /> : data.slow.slice(0, 8).map((s) => (
             <div key={`${s.method}-${s.route}`} className="vk-slow" title={`${s.method} ${shortPath(s.route)} · ${times(s.count)}`}>
               <span>{inWords(REQUESTS, s.route) ?? shortPath(s.route)}</span>
@@ -125,7 +147,7 @@ function Phones({ period }: { period: Period }) {
         {versions.map((v) => <option key={v.version} value={v.version}>{v.version} ({v.times})</option>)}
       </select>
     )}>
-      <Loaded metric={report}>
+      <Loaded metric={report} skeleton={<div className="vk-shine"><RowBones rows={3} shape="icon" /></div>}>
         {({ groups }) => (groups.length === 0 ? <Empty title="Ningún error en estas fechas" /> : (
           <Paged key={version} items={groups} size={6}>
             {(page) => (

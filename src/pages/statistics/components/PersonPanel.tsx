@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  agoText, Chip, count, Empty, fullDay, hourText, initials, Loaded, localDay, longDay, nameOf, Paged, times, today,
+  agoText, Bone, Chip, count, Empty, fullDay, hourText, initials, LineBones, Loaded, localDay, longDay, nameOf, Paged, PagerBones, Skeleton, times, today,
   useMetric,
 } from '../../../components/panel';
 import { AppMetricsService, type PeopleFilters, type Person, type UserActivity } from '../../../services/appMetrics.service';
@@ -22,6 +22,15 @@ function describe(e: Event): { what: string; text?: string | null } {
 
 interface Step { event: Event; times: number }
 const same = (a: Event, b: Event) => a.kind === b.kind && a.text === b.text && a.detail === b.detail && localDay(a.at) === localDay(b.at);
+
+/** La última vez que entró se sabe siempre, aunque no haya hecho nada: sin esto la lista decía "Ayer" y acá no había nada. */
+function withLastOpen(events: Event[], last: string | null, period: PeopleFilters['period']): Event[] {
+  if (!last) return events;
+  const day = localDay(last);
+  if (day < period.from || day > period.to || events.some((e) => localDay(e.at) === day)) return events;
+  const open: Event = { kind: 'open', at: last, text: null, detail: 'last', found: null };
+  return [...events, open].sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+}
 
 /** Lo mismo varias veces seguidas (los avisos de una tanda de validaciones, por ejemplo) va en una sola línea. */
 function joinRepeated(events: Event[]) {
@@ -77,7 +86,7 @@ export function PersonPanel({ filters, version, asked }: { filters: PeopleFilter
       <section className="vk-card">
         <input className="vk-input" type="search" placeholder="Nombre o email" aria-label="Buscar persona" value={text} onChange={(e) => setText(e.target.value)} />
         <p className="vk-sub vk-list-title">{search ? 'Todas las cuentas' : filters.period.to === today() ? 'Últimos que usaron la app' : 'Usaron la app en estas fechas'}</p>
-        <Loaded metric={people}>
+        <Loaded metric={people} skeleton={<div className="vk-shine">{[0, 1, 2, 3, 4, 5, 6, 7].map((i) => <PersonBones key={i} i={i} />)}<PagerBones /></div>}>
           {(list) => (list.length === 0 ? <Empty title={search ? 'No hay nadie con ese nombre o email' : 'Nadie usó la app en estas fechas'} /> : (
             <Paged key={search} items={list}>
               {(page) => page.map((p) => <PersonRow key={p.id} person={p} selected={p.id === selected?.id} onClick={() => choose(p.id)} />)}
@@ -86,9 +95,36 @@ export function PersonPanel({ filters, version, asked }: { filters: PeopleFilter
         </Loaded>
       </section>
       <section className="vk-card vk-person" ref={detail}>
-        {selected ? <Detail key={selected.id} person={selected} filters={filters} /> : chosen ? <Loaded metric={outside}>{() => null}</Loaded> : <Empty title="Elegí a una persona">Vas a ver qué hizo en la app, por fecha.</Empty>}
+        {selected ? <Detail key={selected.id} person={selected} filters={filters} /> : chosen ? <Loaded metric={outside} skeleton={<DetailBones />}>{() => null}</Loaded>
+          : people.loading ? <Skeleton><DetailBones /></Skeleton> : <Empty title="Elegí a una persona">Vas a ver qué hizo en la app, por fecha.</Empty>}
       </section>
     </div>
+  );
+}
+
+function PersonBones({ i }: { i: number }) {
+  return <div className="vk-person-row"><span className="vk-avatar vk-block" /><LineBones i={i} /><span className="vk-sub"><Bone width="40px" /></span></div>;
+}
+
+function DetailBones() {
+  return (
+    <div className="vk-shine">
+      <div className="vk-person-head"><span className="vk-avatar big vk-block" /><div className="vk-grow"><h2><Bone width="170px" /></h2><p className="vk-sub"><Bone width="210px" /></p></div></div>
+      <ActivityBones />
+    </div>
+  );
+}
+
+/** Qué hizo la persona. El nombre ya se sabe por la lista. */
+function ActivityBones() {
+  return (
+    <>
+      <div className="vk-facts"><span><Bone width="70px" /></span><span><Bone width="170px" /></span></div>
+      <h3><Bone width="130px" /></h3>
+      <ul className="vk-timeline">
+        {[0, 1, 2, 3, 4].map((i) => <li key={i}><span className="vk-sub"><Bone width="34px" /></span><i className="vk-block" /><LineBones i={i} /></li>)}
+      </ul>
+    </>
   );
 }
 
@@ -112,8 +148,10 @@ function Detail({ person, filters }: { person: Person; filters: PeopleFilters })
         <div><h2>{nameOf(person)}</h2><p className="vk-sub">{person.email}</p></div>
         {person.isTeam && <Chip tone="warn">Socio</Chip>}
       </div>
-      <Loaded metric={activity}>
-        {({ user, phones, events, linked }) => (
+      <Loaded metric={activity} skeleton={<div className="vk-shine"><ActivityBones /></div>}>
+        {({ user, phones, events: saved, linked }) => {
+          const events = withLastOpen(saved, user.lastAccess, period);
+          return (
           <>
             <div className="vk-facts">
               <span>{count(person.scans, 'escaneo', 'escaneos')}</span>
@@ -124,7 +162,7 @@ function Detail({ person, filters }: { person: Person; filters: PeopleFilters })
                 </span>
               ))}
             </div>
-            {!linked && <p className="vk-notice">Todavía no aceptó la Política de Privacidad nueva: por ahora solo se ven los escaneos.</p>}
+            {!linked && <p className="vk-notice">Todavía no aceptó la Política de Privacidad nueva. La app no deja usarla sin aceptar: si entró, no pasó de ese cartel.</p>}
             {events.length === 0 ? <Empty title="No hizo nada en estas fechas" /> : (
               <Paged items={joinRepeated(events)} size={15}>
                 {(page) => byDay(page).map(([day, list]) => (
@@ -133,10 +171,10 @@ function Detail({ person, filters }: { person: Person; filters: PeopleFilters })
                     <ul className="vk-timeline">
                       {list.map(({ event: e, times: n }, i) => {
                         const { what, text } = describe(e);
-                        // De la apertura se guarda solo el día.
+                        // De las aperturas se guarda solo el día, salvo la última.
                         return (
                           <li key={i} className={e.kind === 'miss' ? 'bad' : e.kind === 'adminScan' ? 'team' : undefined}>
-                            <span className="vk-sub">{e.kind === 'open' ? '' : hourText(e.at)}</span><i /><span><b>{what}{n > 1 && ` ${times(n)}`}</b>{text && <span className="vk-sub">{text}</span>}</span>
+                            <span className="vk-sub">{e.kind === 'open' && !e.detail ? '' : hourText(e.at)}</span><i /><span><b>{what}{n > 1 && ` ${times(n)}`}</b>{text && <span className="vk-sub">{text}</span>}</span>
                           </li>
                         );
                       })}
@@ -145,9 +183,10 @@ function Detail({ person, filters }: { person: Person; filters: PeopleFilters })
                 ))}
               </Paged>
             )}
-            {events.length >= 500 && <p className="vk-sub">Se muestran los últimos 500 movimientos.</p>}
+            {saved.length >= 500 && <p className="vk-sub">Se muestran los últimos 500 movimientos.</p>}
           </>
-        )}
+          );
+        }}
       </Loaded>
     </>
   );

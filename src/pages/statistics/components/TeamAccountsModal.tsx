@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { LoadingSpinner, Modal, SearchInput } from '../../../components/ui';
+import { Bone, LineBones, Skeleton } from '../../../components/panel';
+import { Modal, SearchInput } from '../../../components/ui';
 import { AppMetricsService, type TeamAccount } from '../../../services/appMetrics.service';
 
 /** Marca qué cuentas son de socios o de prueba. Solo cambia las métricas: no toca permisos ni la cuenta. */
@@ -39,7 +40,11 @@ export function TeamAccountsModal({ onClose }: { onClose: (changed: boolean) => 
       <div className="vk-accounts">
         <p className="vk-sub">Las marcadas no se cuentan en “Sin socios”. No cambia nada más de la cuenta.</p>
         <SearchInput value={search} onChange={setSearch} placeholder="Buscar por nombre o email para agregar..." />
-        {!accounts && !error && <LoadingSpinner />}
+        {!accounts && !error && (
+          <Skeleton>
+            <div className="vk-shine">{[0, 1, 2, 3, 4].map((i) => <div key={i} className="vk-account"><LineBones i={i} /><small><Bone width="70px" /></small></div>)}</div>
+          </Skeleton>
+        )}
         {accounts?.length === 0 && (
           <p className="vk-sub">{search ? 'No hay cuentas con ese nombre o email.' : 'Todavía no marcaste ninguna. Buscá una para agregarla.'}</p>
         )}

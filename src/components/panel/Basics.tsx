@@ -3,6 +3,7 @@ import { useState, type ReactNode } from 'react';
 import { IoChevronBack, IoChevronForward } from 'react-icons/io5';
 import { LoadingSpinner, NotificationBanner } from '../ui';
 import type { Metric } from './useMetric';
+import { Skeleton } from './Skeleton';
 import { number, percent } from './text';
 
 interface Option<K extends string> { value: K; label: string }
@@ -89,9 +90,9 @@ export function Paged<T>({ items, size = 8, children }: { items: T[]; size?: num
   );
 }
 
-/** Espera, falla o contenido de un informe. */
-export function Loaded<T>({ metric, children }: { metric: Metric<T>; children: (data: T) => ReactNode }) {
+/** Espera, falla o contenido de un informe. skeleton: la forma de lo que va a venir, con las piezas de Skeleton. */
+export function Loaded<T>({ metric, skeleton, children }: { metric: Metric<T>; skeleton?: ReactNode; children: (data: T) => ReactNode }) {
   if (metric.error && !metric.loading) return <NotificationBanner type="error" message={metric.error} />;
-  if (!metric.data) return <LoadingSpinner />;
-  return <div className={metric.loading ? 'vk-updating' : undefined} aria-busy={metric.loading}>{children(metric.data)}</div>;
+  if (!metric.data) return skeleton ? <Skeleton>{skeleton}</Skeleton> : <LoadingSpinner />;
+  return <div className={metric.loading ? 'vk-arrived vk-updating' : 'vk-arrived'} aria-busy={metric.loading}>{children(metric.data)}</div>;
 }

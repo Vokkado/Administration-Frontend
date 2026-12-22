@@ -1,8 +1,8 @@
 import { useState, type ReactNode } from 'react';
 import { IoBarcodeOutline, IoChevronForward, IoNotificationsOutline, IoSearchOutline, IoWarningOutline } from 'react-icons/io5';
 import {
-  Card, type ChartPoint, Chip, comparable, count, dayMonth, defaultGroup, Difference, Empty, FIRST_DAY, initials,
-  LineChart, Loaded, monthName, number, percent, PlotFrame, previousOf, Steps, today, useMetric, whenText,
+  Bone, Card, ChartBones, type ChartPoint, Chip, comparable, count, dayMonth, defaultGroup, Difference, Empty, FIRST_DAY, initials,
+  LineChart, LineBones, Loaded, monthName, number, percent, PlotFrame, previousOf, StepBones, Steps, today, useMetric, whenText,
 } from '../../../components/panel';
 import {
   AppMetricsService, type ActivityReport, type NotificationsReport, type PeopleFilters, type SeriesGroup,
@@ -18,6 +18,10 @@ const MEASURES: { key: Measure; label: string; one: string; many: string }[] = [
   { key: 'signups', label: 'Cuentas nuevas', one: 'cuenta nueva', many: 'cuentas nuevas' },
   { key: 'uploads', label: 'Productos cargados', one: 'producto cargado', many: 'productos cargados' },
 ];
+const NOTHING_BEFORE = 'Sin datos anteriores';
+const FUNNEL = { title: 'Dónde se caen', note: 'De los que se registraron en estas fechas' };
+const FUNNEL_STEPS = ['Se registraron', 'Completaron el perfil', 'Escanearon algo', 'Escanearon otro día'];
+const RETURN = { title: '¿Vuelven?', note: 'Por mes de registro' };
 /** Qué no hicieron los que se quedaron en cada paso. */
 const LOST = ['', 'completaron el perfil', 'escanearon nada', 'volvieron a escanear otro día'];
 
@@ -25,19 +29,44 @@ interface Props {
   filters: PeopleFilters;
   version: number;
   pending: Pending | null;
+  /** Todavía falta alguno de los datos de "Para atender". */
+  waiting: boolean;
   reach?: NotificationsReport['reach'];
   errors?: number;
   onGo: (tab: ActivityTab) => void;
 }
 
-export function SummaryPanel({ filters, version, pending, reach, errors, onGo }: Props) {
+export function SummaryPanel({ filters, version, pending, waiting, reach, errors, onGo }: Props) {
   const [measure, setMeasure] = useState<Measure>('active');
   const [group, setGroup] = useState<SeriesGroup>(() => defaultGroup(filters.period));
   const report = useMetric(JSON.stringify([filters, group, version]), () => AppMetricsService.getActivity(filters, group),
     'No se pudieron cargar las métricas. Probá de nuevo en unos segundos.');
 
   return (
-    <Loaded metric={report}>
+    <Loaded metric={report} skeleton={(
+      <>
+        <section className="vk-card vk-hero">
+          <div className="vk-kpis">
+            {MEASURES.map((m) => (
+              <div key={m.key} className={`vk-kpi${measure === m.key ? ' on' : ''}`}><span>{m.label}</span><strong><Bone width="2.2ch" /></strong><small>{!filters.includeTeam && m.key !== 'opened' && !comparable(filters.period) ? NOTHING_BEFORE : <Bone width="96px" />}</small></div>
+            ))}
+          </div>
+          <PlotFrame period={filters.period} before={measure !== 'opened' && comparable(filters.period) ? previousOf(filters.period) : null} team={filters.includeTeam} group={group} onGroup={setGroup}>
+            <ChartBones />
+          </PlotFrame>
+        </section>
+        <div className="vk-grid three">
+          <Card title="Para atender"><TodoBones /></Card>
+          <Card {...FUNNEL}><StepBones labels={FUNNEL_STEPS} /><p className="vk-drop"><Bone width="70%" /></p></Card>
+          <Card {...RETURN}>
+            <table className="vk-heat">
+              <ReturnHead />
+              <tbody>{[0, 1, 2, 3, 4, 5].map((i) => <tr key={i}><th scope="row"><Bone width="84%" /></th><td className="vk-block" /><td className="vk-block" /><td className="vk-block" /></tr>)}</tbody>
+            </table>
+          </Card>
+        </div>
+      </>
+    )}>
       {(data) => (
         <>
           <section className="vk-card vk-hero">
@@ -47,7 +76,7 @@ export function SummaryPanel({ filters, version, pending, reach, errors, onGo }:
             <Plot data={data} filters={filters} measure={measure} group={group} onGroup={setGroup} />
           </section>
           <div className="vk-grid three">
-            <Todo pending={pending} reach={reach} errors={errors} onGo={onGo} />
+            <Todo pending={pending} waiting={waiting} reach={reach} errors={errors} onGo={onGo} />
             <Funnel data={data} />
             <Return data={data} filters={filters} />
           </div>
@@ -68,7 +97,7 @@ function Kpi({ measure, data, filters, active, onClick }: {
   else if (data.team) note = <Chip tone="warn">{number(data.team[key])} de socios</Chip>;
   else if (key === 'opened') note = `${number(data.opens.noScan)} no escanearon`;
   else if (comparable(filters.period)) note = <Difference {...data[key]} />;
-  else note = 'Sin datos anteriores';
+  else note = NOTHING_BEFORE;
   return (
     <button type="button" className="vk-kpi" aria-pressed={active} onClick={onClick}>
       <span>{label}</span><strong>{value === null ? '–' : number(value)}</strong><small>{note}</small>
@@ -113,7 +142,15 @@ function Plot({ data, filters, measure, group, onGroup }: {
   );
 }
 
-function Todo({ pending, reach, errors = 0, onGo }: Pick<Props, 'pending' | 'reach' | 'errors' | 'onGo'>) {
+function TodoBones() {
+  return (
+    <ul className="vk-todo">
+      {[0, 1, 2].map((i) => <li key={i}><button type="button" disabled><span className="vk-icon vk-block" /><LineBones i={i} /></button></li>)}
+    </ul>
+  );
+}
+
+function Todo({ pending, waiting, reach, errors = 0, onGo }: Pick<Props, 'pending' | 'waiting' | 'reach' | 'errors' | 'onGo'>) {
   const codes = pending?.missing.length ?? 0;
   const searches = pending?.noMatch.length ?? 0;
   const items: { n: number; icon: ReactNode; tone: string; title: string; note: string; tab: ActivityTab }[] = [
@@ -125,7 +162,7 @@ function Todo({ pending, reach, errors = 0, onGo }: Pick<Props, 'pending' | 'rea
   const open = items.filter((i) => i.n > 0);
   return (
     <Card title="Para atender">
-      {open.length === 0 ? <Empty title="Nada pendiente">No hay nada para atender en estas fechas.</Empty> : (
+      {waiting ? <div className="vk-shine"><TodoBones /></div> : open.length === 0 ? <Empty title="Nada pendiente">No hay nada para atender en estas fechas.</Empty> : (
         <ul className="vk-todo">
           {open.map((i) => (
             <li key={i.title}>
@@ -145,15 +182,15 @@ function Todo({ pending, reach, errors = 0, onGo }: Pick<Props, 'pending' | 'rea
 function Funnel({ data }: { data: ActivityReport }) {
   const { funnel: f, team } = data;
   const steps = [
-    { label: 'Se registraron', value: f.signups, team: team?.funnel.signups },
-    { label: 'Completaron el perfil', value: f.profiled, team: team?.funnel.profiled },
-    { label: 'Escanearon algo', value: f.scanned, team: team?.funnel.scanned },
-    { label: 'Escanearon otro día', value: f.repeated, team: team?.funnel.repeated },
+    { label: FUNNEL_STEPS[0], value: f.signups, team: team?.funnel.signups },
+    { label: FUNNEL_STEPS[1], value: f.profiled, team: team?.funnel.profiled },
+    { label: FUNNEL_STEPS[2], value: f.scanned, team: team?.funnel.scanned },
+    { label: FUNNEL_STEPS[3], value: f.repeated, team: team?.funnel.repeated },
   ];
   const drops = steps.map((s, i) => (i ? steps[i - 1].value - s.value : 0));
   const worst = drops.indexOf(Math.max(...drops));
   return (
-    <Card title="Dónde se caen" note="De los que se registraron en estas fechas">
+    <Card {...FUNNEL}>
       {f.signups === 0 ? <Empty title="Nadie se registró en estas fechas">Probá con un período más largo.</Empty> : (
         <>
           <Steps steps={steps} />
@@ -167,11 +204,11 @@ function Funnel({ data }: { data: ActivityReport }) {
 function Return({ data, filters }: { data: ActivityReport; filters: PeopleFilters }) {
   const { before, lost } = data.churn;
   return (
-    <Card title="¿Vuelven?" note="Por mes de registro" side={comparable(filters.period) && before > 0 && (
+    <Card {...RETURN} side={comparable(filters.period) && before > 0 && (
       <Chip tone={lost / before > 0.5 ? 'down' : 'flat'} title={`${lost} de los ${before} activos del período anterior no volvieron a escanear`}>{percent(lost, before)} dejó de escanear</Chip>
     )}>
       <table className="vk-heat">
-        <thead><tr><th>Mes</th><th>Escanearon</th><th>Volvieron 1.ª semana</th><th>Volvieron días 8 a 30</th></tr></thead>
+        <ReturnHead />
         <tbody>
           {data.cohorts.map((c) => (
             <tr key={c.month}>
@@ -183,6 +220,10 @@ function Return({ data, filters }: { data: ActivityReport; filters: PeopleFilter
       </table>
     </Card>
   );
+}
+
+function ReturnHead() {
+  return <thead><tr><th>Mes</th><th>Escanearon</th><th>Volvieron 1.ª semana</th><th>Volvieron días 8 a 30</th></tr></thead>;
 }
 
 function Heat({ value, of }: { value: number | null; of: number }) {

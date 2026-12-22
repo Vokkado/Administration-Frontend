@@ -49,7 +49,7 @@ export function ActivityPage() {
   const set = (patch: Partial<PeopleFilters>) => setFilters((f) => ({ ...f, ...patch }));
   const pending = missing.data ? splitMissing(missing.data) : null;
   const badges: Partial<Record<ActivityTab, number>> = {
-    faltan: pending ? pending.missing.length + pending.noMatch.length : 0,
+    faltan: pending ? pending.missing.length + pending.noMatch.length : undefined,
     errores: errors.data?.errors,
   };
 
@@ -64,12 +64,12 @@ export function ActivityPage() {
       <nav className="vk-tabs" aria-label="Secciones de actividad">
         {TABS.map((t) => (
           <button key={t} type="button" aria-current={t === tab ? 'page' : undefined} onClick={() => go(t)}>
-            {LABELS[t]}{!!badges[t] && <em className={t === 'errores' ? 'bad' : undefined}>{badges[t]}</em>}
+            {LABELS[t]}{(t === 'faltan' ? missing : t === 'errores' ? errors : null)?.loading && badges[t] === undefined && <em className="vk-block">00</em>}{!!badges[t] && <em className={t === 'errores' ? 'bad' : undefined}>{badges[t]}</em>}
           </button>
         ))}
       </nav>
 
-      {tab === 'resumen' && <SummaryPanel key={dates} filters={filters} version={version} pending={pending} reach={notices.data?.reach} errors={errors.data?.errors} onGo={go} />}
+      {tab === 'resumen' && <SummaryPanel key={dates} filters={filters} version={version} pending={pending} waiting={[missing, notices, errors].some((m) => m.loading && !m.data)} reach={notices.data?.reach} errors={errors.data?.errors} onGo={go} />}
       {tab === 'faltan' && <MissingPanel key={scope} metric={missing} />}
       {tab === 'persona' && <PersonPanel filters={filters} version={version} asked={params.get('id')} />}
       {tab === 'avisos' && <ReachPanel key={scope} notices={notices} period={period} includeTeam={includeTeam} version={version} />}
