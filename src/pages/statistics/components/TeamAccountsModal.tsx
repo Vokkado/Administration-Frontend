@@ -36,15 +36,15 @@ export function TeamAccountsModal({ onClose }: { onClose: (changed: boolean) => 
 
   return (
     <Modal show title="Socios y cuentas de prueba" onClose={() => onClose(changed.current)} error={error} maxWidth="560px">
-      <div className="activity-accounts">
-        <p className="activity-muted">Las marcadas no se cuentan en “Sin socios”. No cambia nada más de la cuenta.</p>
+      <div className="act-accounts">
+        <p className="act-sub">Las marcadas no se cuentan en “Sin socios”. No cambia nada más de la cuenta.</p>
         <SearchInput value={search} onChange={setSearch} placeholder="Buscar por nombre o email para agregar..." />
         {!accounts && !error && <LoadingSpinner />}
         {accounts?.length === 0 && (
-          <p className="activity-muted">{search ? 'No hay cuentas con ese nombre o email.' : 'Todavía no marcaste ninguna. Buscá una para agregarla.'}</p>
+          <p className="act-sub">{search ? 'No hay cuentas con ese nombre o email.' : 'Todavía no marcaste ninguna. Buscá una para agregarla.'}</p>
         )}
         {accounts?.map((a) => (
-          <label key={a.id} className="activity-account">
+          <label key={a.id} className="act-account">
             <input type="checkbox" checked={a.isTeam} disabled={saving === a.id} onChange={() => toggle(a)} />
             <span><strong>{a.name || 'Sin nombre'}</strong><small>{a.email}</small></span>
             <small>{a.scans} {a.scans === 1 ? 'escaneo' : 'escaneos'}</small>
