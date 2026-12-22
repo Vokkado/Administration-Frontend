@@ -219,7 +219,7 @@ function Heat({ value, of }: { value: number | null; of: number }) {
   const part = of ? value / of : 0;
   const strength = part ? Math.min(1, 0.06 + part / 0.6) : 0.04;
   return (
-    <td title={`${value} de ${of}`} style={{ background: `rgba(34, 82, 29, ${strength.toFixed(2)})`, color: strength > 0.74 ? '#fff' : strength > 0.38 ? '#111' : undefined }}>
+    <td title={`${value} de ${of}`} style={{ background: `color-mix(in srgb, var(--color-accent) ${Math.round(strength * 100)}%, transparent)`, color: strength > 0.74 ? 'var(--color-on-accent)' : strength > 0.38 ? '#111' : undefined }}>
       {percent(value, of)}
     </td>
   );

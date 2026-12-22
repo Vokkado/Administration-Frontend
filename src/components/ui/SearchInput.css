@@ -1,9 +1,9 @@
 .search-input-wrapper { position: relative; width: 100%; }
 .search-input-wrapper > svg { position: absolute; top: 13px; left: 13px; width: 18px; height: 18px; color: var(--vk-soft); pointer-events: none; }
-.search-input { width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid var(--vk-line); border-radius: 12px; background: #fff; color: inherit; font: inherit; font-size: 14px; text-overflow: ellipsis; }
+.search-input { width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid var(--vk-line); border-radius: 12px; background: var(--color-surface); color: inherit; font: inherit; font-size: 14px; text-overflow: ellipsis; }
 .search-input-wrapper .search-input { padding-left: 40px; }
 .search-input:hover { border-color: var(--vk-dim); }
-.search-input:focus { outline: 2px solid var(--color-primary-dark); outline-offset: -1px; }
+.search-input:focus { outline: 2px solid var(--color-accent); outline-offset: -1px; }
 .search-input::placeholder { color: var(--color-grey); }
 /* Con menos de 16 px el iPhone agranda la página al tocarlo. */
 @media (max-width: 1024px) and (pointer: coarse) { .search-input { font-size: 16px; } }

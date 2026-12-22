@@ -98,7 +98,7 @@ export function SealsPage() {
       render: (s) => (
         <div>
           <span className="td-name">{s.name}</span>
-          <div style={{ fontSize: 12, color: '#5a5a5a' }}>{s.code}</div>
+          <div style={{ fontSize: 12, color: 'var(--vk-soft)' }}>{s.code}</div>
         </div>
       ),
     },

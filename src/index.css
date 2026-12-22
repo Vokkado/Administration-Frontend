@@ -7,6 +7,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap');
 
 :root {
+  color-scheme: light;
   /* ========== Colores base ========== */
   --color-primary-dark: #22521D;
   --color-primary: #22521D;
@@ -16,6 +17,10 @@
   --color-alternative: #E3E3E3;
   --color-friendly-white: #F1F1F1;
   --color-dark: #161616;
+  --color-ink: #161616;
+  /* Lo pintado (botones, tildes, líneas de los gráficos) y lo que se escribe encima. El texto usa primary-dark. */
+  --color-accent: #22521D;
+  --color-on-accent: #FCFCFC;
   --color-white: #FCFCFC;
   --color-grey: #727272;
 
@@ -119,6 +124,71 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Modo oscuro: los colores oscuros de la app (Frontend/src/theme/colors.ts). Cambian solo las variables. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-primary-dark: #F1F1F1;
+  --color-primary: #F1F1F1;
+  --color-primary-hover: #CBD65C;
+  --color-accent: #B8C445;
+  --color-on-accent: #161616;
+  --color-ink: #F1F1F1;
+  --color-primary-light: #3D3D3D;
+  --color-secondary: #C6C6C6;
+  --color-alternative: #3D3D3D;
+  --color-friendly-white: #161616;
+  --color-white: #252525;
+  --color-grey: #A8A8A8;
+  --color-grey-50: #2D2D2D;
+  --color-grey-100: #333333;
+  --color-grey-200: #3D3D3D;
+  --color-grey-300: #525252;
+  --color-grey-400: #8F8F8F;
+  --color-grey-500: #C6C6C6;
+  --color-grey-600: #CFCFCF;
+  --color-grey-700: #DEDEDE;
+  --color-grey-800: #E8E8E8;
+  --color-grey-900: #F1F1F1;
+  --color-border-light: #3D3D3D;
+  --color-error: #EF4444;
+  --color-success: #B8C445;
+  --color-warning: #D4A574;
+  --color-info: #C6C6C6;
+  --color-error-light: #43211F;
+  --color-success-light: #333333;
+  --color-warning-light: #3B2E1E;
+  --color-info-light: #333333;
+  --color-success-dark: #F1F1F1;
+  --color-success-darker: #F1F1F1;
+  --color-error-dark: #FF8F87;
+  --color-error-darker: #FF8F87;
+  --color-warning-dark: #E8BE8F;
+  --color-warning-darker: #E8BE8F;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 2px 4px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 4px 8px rgba(0, 0, 0, 0.5);
+  --shadow-xl: 0 8px 16px rgba(0, 0, 0, 0.55);
+  --vk-line: #3D3D3D;
+  --vk-mist: #333333;
+  --vk-shadow: #000000;
+  --vk-seg: #252525;
+  --vk-seg-on: #454545;
+  --vk-idle: #363636;
+  --vk-hover: #2D2D2D;
+  --vk-bone: #3D3D3D;
+  --vk-soft: #C6C6C6;
+  --vk-dim: #9C9C9C;
+  --vk-other: #7D7D7D;
+  --vk-team-edge: #ECBF0A;
+  --vk-team-bg: #453A12;
+  --vk-red: #FF8F87;
+  --vk-red-bg: #43211F;
+  --vk-red-line: #6B3430;
+  --vk-amber: #E8BE8F;
+  --vk-amber-bg: #3B2E1E;
+  --vk-amber-line: #5E4A30;
+}
+
 * {
   margin: 0;
   padding: 0;
@@ -149,10 +219,16 @@ a:hover {
   text-decoration: underline;
 }
 
+/* Los campos sin color propio: en modo oscuro el navegador les pone un gris que no es de la paleta. */
+:where(input:not([type='checkbox'], [type='radio'], [type='range'], [type='color']), select, textarea) {
+  background-color: var(--color-surface);
+  color: inherit;
+}
+
 /* Tildes y opciones: el verde de la marca, no el azul del navegador. */
 input[type="checkbox"],
 input[type="radio"] {
-  accent-color: var(--color-primary-dark);
+  accent-color: var(--color-accent);
 }
 
 /* Elegir archivo: mismo botón que el resto. */

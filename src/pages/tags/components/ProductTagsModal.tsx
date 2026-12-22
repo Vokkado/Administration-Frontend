@@ -158,7 +158,7 @@ function ProductTagsForm({ product, onClose, onSaved }: ProductTagsModalProps & 
       </div>
       <div className="modal-footer">
         <Button type="button" variant="outline" onClick={suggest} loading={suggesting} disabled={busy || !groups}>
-          <IoSparkles aria-hidden style={{ color: '#22521D', verticalAlign: '-2px' }} /> Sugerir con IA
+          <IoSparkles aria-hidden style={{ color: 'var(--color-primary-dark)', verticalAlign: '-2px' }} /> Sugerir con IA
         </Button>
         <div style={{ flex: 1 }} />
         <Button type="button" variant="outline" onClick={onClose} disabled={saving}>Cancelar</Button>

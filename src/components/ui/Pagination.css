@@ -6,9 +6,9 @@
 .pagination-btn:hover:not(:disabled),
 .pagination-number:hover { background: var(--vk-line); }
 .pagination-btn:disabled { opacity: 0.3; cursor: default; }
-.pagination-number.active { background: var(--color-primary-dark); color: #fff; font-weight: 600; }
+.pagination-number.active { background: var(--color-accent); color: var(--color-on-accent); font-weight: 600; }
 .pagination-btn:focus-visible,
-.pagination-number:focus-visible { outline: 2px solid var(--color-primary-dark); outline-offset: 2px; }
+.pagination-number:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 .pagination-ellipsis { min-width: 24px; text-align: center; color: var(--vk-soft); }
 @media (max-width: 480px) {
   .pagination,

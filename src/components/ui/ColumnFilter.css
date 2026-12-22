@@ -1,10 +1,10 @@
 /* Filtro de una columna: el embudo del encabezado y su menú. */
 .dt-column-filter { display: grid; flex-shrink: 0; place-items: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--vk-soft); cursor: pointer; }
 .dt-column-filter:hover { background: var(--vk-mist); color: var(--color-primary-dark); }
-.dt-column-filter.is-active { background: var(--color-primary-dark); color: #fff; }
+.dt-column-filter.is-active { background: var(--color-accent); color: var(--color-on-accent); }
 
 /* Va en un portal al body. El ancho tiene que coincidir con MENU_WIDTH en ColumnFilter.tsx; el alto lo fija el componente. */
-.dt-column-filter-menu { position: fixed; z-index: 1200; width: 190px; padding: 6px; border: 1px solid var(--vk-line); border-radius: 16px; background: var(--color-surface); box-shadow: 0 24px 60px -12px #22521d47, 0 4px 14px #22521d14; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.dt-column-filter-menu { position: fixed; z-index: 1200; width: 190px; padding: 6px; border: 1px solid var(--vk-line); border-radius: 16px; background: var(--color-surface); box-shadow: 0 24px 60px -12px color-mix(in srgb, var(--vk-shadow) 28%, transparent), 0 4px 14px color-mix(in srgb, var(--vk-shadow) 8%, transparent); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
 .dt-column-filter-menu button { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 38px; padding: 6px 10px; border: 0; border-radius: 10px; background: none; color: var(--color-primary-dark); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
 .dt-column-filter-menu button:hover { background: var(--vk-mist); }
 .dt-column-filter-menu button.is-selected { font-weight: 600; }

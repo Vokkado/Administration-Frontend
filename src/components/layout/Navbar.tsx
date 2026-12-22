@@ -9,6 +9,7 @@ import { useAuthContext } from '../../contexts/AuthContext';
 import { usePanelNavigation } from '../../hooks/usePanelNavigation';
 import { sectionHref } from '../../config/panelSections';
 import { NUTRI_URL, ROLE_LABELS, ROLES } from '../../modules/auth/types';
+import { ThemeToggle } from '../ui/ThemeToggle';
 import { Confirm } from '../panel/Confirm';
 import { usePopover } from '../panel/usePopover';
 import vokkadoIcon from '../../../assets/images/icon.png';
@@ -129,7 +130,10 @@ export function Navbar() {
           </nav>
         )}
 
-        <AccountMenu />
+        <div className="navbar-actions">
+          <ThemeToggle />
+          <AccountMenu />
+        </div>
       </div>
     </header>
   );

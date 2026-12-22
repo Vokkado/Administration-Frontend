@@ -15,8 +15,8 @@
 }
 
 .toast {
-  --toast-bg: rgba(252, 252, 252, 0.94);
-  --toast-bar: var(--color-primary-dark);
+  --toast-bg: color-mix(in srgb, var(--color-surface) 94%, transparent);
+  --toast-bar: var(--color-accent);
   --toast-ink: var(--color-primary-dark);
   --toast-icon: var(--color-primary-dark);
 
@@ -37,10 +37,10 @@
   animation: toast-in 0.2s ease-out;
 }
 
-.toast--success { --toast-bg: rgba(252, 252, 252, 0.94); --toast-bar: var(--color-primary-dark); --toast-ink: var(--color-primary-dark); --toast-icon: var(--color-primary-dark); }
-.toast--error   { --toast-bg: rgba(253, 236, 236, 0.82); --toast-bar: var(--vk-red); --toast-ink: var(--vk-red); --toast-icon: var(--vk-red); }
-.toast--warning { --toast-bg: rgba(254, 244, 220, 0.82); --toast-bar: var(--vk-amber); --toast-ink: var(--vk-amber); --toast-icon: var(--vk-amber); }
-.toast--info    { --toast-bg: rgba(252, 252, 252, 0.94); --toast-bar: var(--color-primary-dark); --toast-ink: var(--color-primary-dark); --toast-icon: var(--color-primary-dark); }
+.toast--success { --toast-bg: color-mix(in srgb, var(--color-surface) 94%, transparent); --toast-bar: var(--color-accent); --toast-ink: var(--color-primary-dark); --toast-icon: var(--color-primary-dark); }
+.toast--error   { --toast-bg: color-mix(in srgb, var(--vk-red-bg) 92%, transparent); --toast-bar: var(--vk-red); --toast-ink: var(--vk-red); --toast-icon: var(--vk-red); }
+.toast--warning { --toast-bg: color-mix(in srgb, var(--vk-amber-bg) 92%, transparent); --toast-bar: var(--vk-amber); --toast-ink: var(--vk-amber); --toast-icon: var(--vk-amber); }
+.toast--info    { --toast-bg: color-mix(in srgb, var(--color-surface) 94%, transparent); --toast-bar: var(--color-accent); --toast-ink: var(--color-primary-dark); --toast-icon: var(--color-primary-dark); }
 
 .toast-icon { flex-shrink: 0; margin-top: 1px; color: var(--toast-icon); }
 .toast-body { flex: 1; min-width: 0; padding-top: 1px; overflow-wrap: anywhere; }

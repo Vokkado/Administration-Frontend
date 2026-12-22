@@ -10,7 +10,7 @@
 .pm-editor .restrictions-list-container {
   border: 1px solid var(--color-border);
   border-radius: 8px;
-  background: white;
+  background: var(--color-surface);
   flex: 1;
   min-height: 0;
   max-height: 500px;
@@ -63,7 +63,7 @@
   height: 20px;
   margin-right: 12px;
   cursor: pointer;
-  accent-color: var(--color-primary);
+  accent-color: var(--color-accent);
 }
 
 .pm-editor .restriction-info {

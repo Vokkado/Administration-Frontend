@@ -27,10 +27,10 @@
 .form-hint { display: block; margin-top: 6px; font-size: 13px; color: var(--vk-soft); }
 .form-group input:where(:not([type='checkbox'], [type='radio'], [type='range'])),
 .form-group select,
-.form-group textarea { width: 100%; min-height: 44px; padding: 9px 12px; border: 1px solid var(--vk-line); border-radius: 12px; background: #fff; color: inherit; font: inherit; font-size: 14px; }
+.form-group textarea { width: 100%; min-height: 44px; padding: 9px 12px; border: 1px solid var(--vk-line); border-radius: 12px; background: var(--color-surface); color: inherit; font: inherit; font-size: 14px; }
 .form-group input:focus,
 .form-group select:focus,
-.form-group textarea:focus { outline: 2px solid var(--color-primary-dark); outline-offset: -1px; }
+.form-group textarea:focus { outline: 2px solid var(--color-accent); outline-offset: -1px; }
 .form-group textarea { min-height: 88px; resize: vertical; }
 
 @media (max-width: 1024px) and (pointer: coarse) {

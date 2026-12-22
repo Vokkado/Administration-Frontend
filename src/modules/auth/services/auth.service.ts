@@ -1,11 +1,11 @@
 /**
- * Servicio de Autenticación (Cognito vía Amplify)
+ * Servicio de Autenticación (Cognito vía Amplify, o Google con el token propio: ver googleSession.ts)
  *
  * Solo maneja identidad: iniciar sesión, registrarse, verificar email, recuperar contraseña.
  * La autorización (quién puede entrar al panel) la decide el backend con los roles de la DB:
  * ver access.service.ts y useAuth.
  *
- * Fuera de alcance por ahora (docs/ROLES.md del backend): login con Google y con Apple.
+ * Con Apple no se puede entrar todavía.
  */
 
 import {
@@ -20,6 +20,7 @@ import {
 } from 'aws-amplify/auth';
 import { getErrorName } from '../../../services/apiError';
 import { setSessionId } from './sessionStore';
+import { getGoogleSession, setGoogleToken } from './googleSession';
 
 const isDev = import.meta.env.DEV;
 
@@ -37,7 +38,7 @@ export interface SignInParams {
   password: string;
 }
 
-export interface CognitoIdentity {
+export interface AuthIdentity {
   sub: string;
   email: string;
 }
@@ -104,9 +105,16 @@ export class AuthService {
     }
   }
 
+  /** Deja iniciada la sesión con el token que dio el backend al entrar con Google. */
+  static async startGoogleSession(token: string): Promise<void> {
+    await this.signOut();
+    setGoogleToken(token);
+  }
+
   static async signOut(): Promise<void> {
     // Olvidar la sesión de este navegador: el próximo login registra una nueva.
     setSessionId(null);
+    setGoogleToken(null);
     try {
       await signOut();
     } catch (error) {
@@ -179,8 +187,10 @@ export class AuthService {
     }
   }
 
-  /** sub + email de la sesión de Cognito actual (null si no hay sesión). */
-  static async getIdentity(): Promise<CognitoIdentity | null> {
+  /** sub + email de la sesión actual (null si no hay sesión). */
+  static async getIdentity(): Promise<AuthIdentity | null> {
+    const google = getGoogleSession();
+    if (google) return google.isExpired ? null : { sub: google.sub, email: google.email };
     try {
       const session = await fetchAuthSession({ forceRefresh: false });
       const payload = session.tokens?.idToken?.payload;
@@ -193,6 +203,8 @@ export class AuthService {
 
   /** Token para autorizar la API. El backend lee los roles de la DB, no del token. */
   static async getAuthToken(): Promise<string | null> {
+    const google = getGoogleSession();
+    if (google) return google.isExpired ? null : google.token;
     try {
       const session = await fetchAuthSession({ forceRefresh: false });
       return session.tokens?.accessToken?.toString() || session.tokens?.idToken?.toString() || null;
@@ -211,6 +223,8 @@ export class AuthService {
   static async refreshAuthToken(): Promise<
     { status: 'ok'; token: string } | { status: 'expired' } | { status: 'network' }
   > {
+    // El token de Google no se renueva: si el backend lo rechazó, hay que volver a entrar.
+    if (getGoogleSession()) return { status: 'expired' };
     try {
       const session = await fetchAuthSession({ forceRefresh: true });
       const token = session.tokens?.accessToken?.toString() || session.tokens?.idToken?.toString();

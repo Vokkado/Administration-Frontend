@@ -44,13 +44,13 @@ export interface ScoreExplanation {
 }
 /** Barrita del nivel de procesamiento (la misma que la app). */
 export interface ProcessingMeter { level: 'nada' | 'procesado' | 'leve' | 'ultra' | 'intenso'; step: number; label: string; intensity: number | null; description: string }
-const METER_COLORS = ['#1baf7a', '#8cc63f', '#eda100', '#eb6834', '#b3261e'];
+const METER_COLORS = ['#1baf7a', '#8cc63f', '#eda100', '#eb6834', 'var(--vk-red)'];
 const METER_STEPS = ['Nada', 'Procesado', 'Leve', 'Ultra', 'Intenso'];
 function MeterBar({ m }: { m: ProcessingMeter }) {
   return (
     <div style={{ margin: '4px 0 6px 12px' }} aria-label={`Nivel de procesamiento: ${m.label}`}>
       <div style={{ display: 'flex', gap: 3 }}>
-        {METER_STEPS.map((_, i) => <div key={i} style={{ flex: 1, height: 7, borderRadius: 2, background: i <= m.step ? METER_COLORS[m.step] : '#e5e5e5' }} />)}
+        {METER_STEPS.map((_, i) => <div key={i} style={{ flex: 1, height: 7, borderRadius: 2, background: i <= m.step ? METER_COLORS[m.step] : 'var(--vk-line)' }} />)}
       </div>
       <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 10, opacity: 0.6, marginTop: 2 }}>{METER_STEPS.map((x) => <span key={x}>{x}</span>)}</div>
       <div style={{ marginTop: 4 }}><strong style={{ color: METER_COLORS[m.step] }}>{m.label}</strong>{m.intensity != null && m.step >= 2 ? <span style={{ opacity: 0.7 }}> · intensidad {m.intensity}/100</span> : null}</div>
@@ -71,10 +71,10 @@ function Breakdown({ e, score }: { e: ScoreExplanation; score: number }) {
   return (
     <div style={{ marginTop: 10, fontSize: 13 }}>
       {undeclared.map((n, i) => (
-        <div key={`u${i}`} role="alert" style={{ background: '#fff1d6', border: '1px solid #ecd3a4', color: '#8a5300', borderRadius: 12, padding: '6px 8px', marginBottom: 6 }}>{n.text}</div>
+        <div key={`u${i}`} role="alert" style={{ background: 'var(--vk-amber-bg)', border: '1px solid var(--vk-amber-line)', color: 'var(--vk-amber)', borderRadius: 12, padding: '6px 8px', marginBottom: 6 }}>{n.text}</div>
       ))}
       <p style={{ margin: '0 0 8px', fontStyle: 'italic' }}>{e.headline}</p>
-      <div style={{ borderTop: '1px solid #e3e3e3', paddingTop: 6 }}>
+      <div style={{ borderTop: '1px solid var(--vk-line)', paddingTop: 6 }}>
         <div style={{ ...row, fontWeight: 600 }}>
           <span>Arranca en{e.startDetail ? <span style={{ fontWeight: 400, opacity: 0.7 }}> — {e.startDetail}</span> : null}</span>
           <span>{e.start ?? 100}</span>
@@ -105,7 +105,7 @@ function Breakdown({ e, score }: { e: ScoreExplanation; score: number }) {
             ))}
           </div>
         ))}
-        <div style={{ ...row, fontWeight: 700, borderTop: '1px solid #e3e3e3', marginTop: 4, paddingTop: 6 }}><span>Puntaje final</span><span>{score}</span></div>
+        <div style={{ ...row, fontWeight: 700, borderTop: '1px solid var(--vk-line)', marginTop: 4, paddingTop: 6 }}><span>Puntaje final</span><span>{score}</span></div>
       </div>
       {!!good.length && <div style={{ marginTop: 6 }}>A favor: {good.join(' · ')}</div>}
       {notices.filter((n) => n.kind !== 'undeclared').map((n, i) => <div key={`n${i}`} style={{ marginTop: 4, fontSize: 12, opacity: 0.85 }}>{n.kind === 'approximate' ? '≈' : 'ⓘ'} {n.text}</div>)}
@@ -125,9 +125,9 @@ function light(score: number): { color: string; label: string } {
 }
 
 const CONFIDENCE: Record<string, { color: string; text: string }> = {
-  alta: { color: '#2E7D32', text: 'Confianza alta: datos completos y coherentes' },
+  alta: { color: 'var(--color-primary-dark)', text: 'Confianza alta: datos completos y coherentes' },
   media: { color: '#F9A825', text: 'Confianza media: algún dato faltante se estimó del lado conservador' },
-  baja: { color: '#C62828', text: 'Confianza baja: la ficha tiene datos que se contradicen (revisarla)' },
+  baja: { color: 'var(--vk-red)', text: 'Confianza baja: la ficha tiene datos que se contradicen (revisarla)' },
 };
 
 const KEY_LABEL: Record<string, string> = { sugar: 'azúcares', sodium: 'sodio', sat: 'grasas saturadas', energy: 'calorías' };
@@ -147,7 +147,7 @@ function RegenerateHeadline({ productId }: { productId: string }) {
         {state === 'busy' ? 'Borrando…' : 'Regenerar frase de IA'}
       </button>
       {state === 'done' && <span>Listo: la frase se vuelve a redactar la próxima vez que alguien abra el desglose.</span>}
-      {state === 'error' && <span style={{ color: '#C62828' }}>No se pudo borrar la frase. Probá de nuevo.</span>}
+      {state === 'error' && <span style={{ color: 'var(--vk-red)' }}>No se pudo borrar la frase. Probá de nuevo.</span>}
     </div>
   );
 }
@@ -156,7 +156,7 @@ function RegenerateHeadline({ productId }: { productId: string }) {
 function Approximate({ reasons, photoNeeded }: { reasons?: string[] | null; photoNeeded?: 'nutrition' | null }) {
   const list = Array.isArray(reasons) ? reasons.filter((r) => typeof r === 'string' && r.trim()) : [];
   return (
-    <div style={{ marginTop: 8, fontSize: 13, background: '#fff1d6', border: '1px solid #F9A825', borderRadius: 12, padding: '6px 8px' }}>
+    <div style={{ marginTop: 8, fontSize: 13, background: 'var(--vk-amber-bg)', border: '1px solid #F9A825', borderRadius: 12, padding: '6px 8px' }}>
       <span style={{ display: 'inline-block', background: '#F9A825', color: '#3E2723', borderRadius: 12, padding: '1px 8px', fontWeight: 600, fontSize: 12 }}>
         ≈ Aproximado
       </span>
@@ -176,7 +176,7 @@ const LEVEL_TEXT: Record<NonNullable<ScoreV4Result['novaLevel']>, string> = { na
 
 export function ScoreV4Panel({ result, productId }: { result: ScoreV4Result | null | undefined; productId?: string }) {
   if (result === undefined) return null; // backend viejo: no manda el campo
-  const box: React.CSSProperties = { border: '1px dashed #8a8a8a', borderRadius: 12, padding: 12, marginTop: 16, background: 'rgba(0,0,0,0.02)' };
+  const box: React.CSSProperties = { border: '1px dashed var(--vk-dim)', borderRadius: 12, padding: 12, marginTop: 16, background: 'rgba(0,0,0,0.02)' };
   const title = (
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
       <h4 style={{ margin: 0 }}>Puntaje <span style={{ fontWeight: 400, fontSize: 12 }}>(el que ve la app)</span></h4>

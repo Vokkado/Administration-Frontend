@@ -4,7 +4,7 @@
   .sf-intro { margin: 0; font-size: 14px; color: var(--color-grey-600, var(--vk-soft)); max-width: 760px; }
 
   .sf-table-container {
-    background: #fff;
+    background: var(--color-surface);
     border-radius: 12px;
     overflow: hidden;
     border: 1px solid var(--vk-line);

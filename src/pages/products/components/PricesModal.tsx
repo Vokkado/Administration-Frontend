@@ -61,11 +61,11 @@ export function PricesModal({ show, productId, productName, onClose }: Props) {
         </div>
         <div className="modal-body">
           {loading ? (
-            <p style={{ textAlign: 'center', color: '#5a5a5a' }}>Consultando precios en vivo…</p>
+            <p style={{ textAlign: 'center', color: 'var(--vk-soft)' }}>Consultando precios en vivo…</p>
           ) : error ? (
-            <p style={{ textAlign: 'center', color: '#8a5300' }}>{error}</p>
+            <p style={{ textAlign: 'center', color: 'var(--vk-amber)' }}>{error}</p>
           ) : prices.length === 0 ? (
-            <p style={{ textAlign: 'center', color: '#5a5a5a' }}>Sin precios disponibles en los súper.</p>
+            <p style={{ textAlign: 'center', color: 'var(--vk-soft)' }}>Sin precios disponibles en los súper.</p>
           ) : (
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
               <tbody>
@@ -78,26 +78,26 @@ export function PricesModal({ show, productId, productName, onClose }: Props) {
                   const cheapest = p.price === minPrice;
                   const showCheapTag = cheapest && minCount === 1;
                   return (
-                    <tr key={p.store} style={{ borderTop: i ? '1px solid #e3e3e3' : 'none' }}>
+                    <tr key={p.store} style={{ borderTop: i ? '1px solid var(--vk-line)' : 'none' }}>
                       <td style={{ padding: '10px 8px' }}>
                         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-                          <span style={{ width: 8, height: 8, borderRadius: 4, background: STORE_COLORS[p.store] ?? '#9E9E9E', flexShrink: 0 }} />
+                          <span style={{ width: 8, height: 8, borderRadius: 4, background: STORE_COLORS[p.store] ?? 'var(--vk-dim)', flexShrink: 0 }} />
                           <strong>{p.storeName}</strong>
                           {showCheapTag && (
-                            <span style={{ color: '#22521D', fontSize: 12 }}>Más barato</span>
+                            <span style={{ color: 'var(--color-primary-dark)', fontSize: 12 }}>Más barato</span>
                           )}
                         </span>
                         {p.stale && (
-                          <div style={{ color: '#8a8a8a', fontSize: 11, marginLeft: 16 }}>Precio no actualizado</div>
+                          <div style={{ color: 'var(--vk-dim)', fontSize: 11, marginLeft: 16 }}>Precio no actualizado</div>
                         )}
                       </td>
                       <td style={{ padding: '10px 8px', textAlign: 'right', whiteSpace: 'nowrap' }}>
-                        {p.direction === 'down' && <span style={{ color: '#22521D', marginRight: 6 }}>↓</span>}
-                        {p.direction === 'up' && <span style={{ color: '#b3261e', marginRight: 6 }}>↑</span>}
+                        {p.direction === 'down' && <span style={{ color: 'var(--color-primary-dark)', marginRight: 6 }}>↓</span>}
+                        {p.direction === 'up' && <span style={{ color: 'var(--vk-red)', marginRight: 6 }}>↑</span>}
                         {p.isOffer && p.listPrice != null && (
-                          <span style={{ color: '#8a8a8a', textDecoration: 'line-through', marginRight: 6, fontSize: 13 }}>{fmt(p.listPrice)}</span>
+                          <span style={{ color: 'var(--vk-dim)', textDecoration: 'line-through', marginRight: 6, fontSize: 13 }}>{fmt(p.listPrice)}</span>
                         )}
-                        <strong style={{ color: cheapest ? '#22521D' : '#161616' }}>{fmt(p.price)}</strong>
+                        <strong style={{ color: cheapest ? 'var(--color-primary-dark)' : 'var(--color-ink)' }}>{fmt(p.price)}</strong>
                       </td>
                     </tr>
                   );

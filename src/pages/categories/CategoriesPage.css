@@ -24,7 +24,7 @@
   /* Tree View                  */
   /* ========================= */
   .tree-container {
-    background: var(--color-white);
+    background: var(--color-surface);
     border-radius: 16px;
     padding: 24px;
   }
@@ -142,7 +142,7 @@
     border-radius: 4px;
     font-family: inherit;
     font-size: 14px;
-    background: white;
+    background: var(--color-surface);
     cursor: pointer;
     transition: border-color 0.2s;
   }

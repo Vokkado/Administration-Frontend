@@ -400,7 +400,7 @@ export function ProductModal({
                   <span>
                     <strong>Producto de referencia</strong>
                     <br />
-                    <span style={{ fontSize: 12, color: '#5a5a5a' }}>
+                    <span style={{ fontSize: 12, color: 'var(--vk-soft)' }}>
                       Ficha liviana sin información nutricional (no se analiza). Desmarcalo para completar
                       los datos y que el producto quede validado y analizable.
                     </span>
@@ -414,7 +414,7 @@ export function ProductModal({
                   <select
                     value={formData.source ?? ''}
                     onChange={(e) => onChange({ source: e.target.value })}
-                    style={{ width: '100%', padding: 9, borderRadius: 12, border: '1px solid #e3e3e3' }}
+                    style={{ width: '100%', padding: 9, borderRadius: 12, border: '1px solid var(--vk-line)' }}
                   >
                     {SOURCE_OPTIONS.map((s) => (
                       <option key={s} value={s}>
@@ -422,7 +422,7 @@ export function ProductModal({
                       </option>
                     ))}
                   </select>
-                  <span style={{ fontSize: 12, color: '#5a5a5a' }}>
+                  <span style={{ fontSize: 12, color: 'var(--vk-soft)' }}>
                     De dónde salió la ficha (POS, El Dorado, Disco, Tienda Inglesa, o manual).
                   </span>
                 </div>

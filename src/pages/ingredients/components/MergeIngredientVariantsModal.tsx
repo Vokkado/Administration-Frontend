@@ -276,7 +276,7 @@ export function MergeIngredientVariantsModal({
                   <div className="confirmation-item parent">
                     <span className="confirmation-name">
                       {selectedParent.name}
-                      <small style={{ marginLeft: '8px', color: '#5a5a5a' }}>
+                      <small style={{ marginLeft: '8px', color: 'var(--vk-soft)' }}>
                         ({getIngredientName(selectedParent.ingredientId)})
                       </small>
                     </span>

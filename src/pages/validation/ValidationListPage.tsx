@@ -88,15 +88,15 @@ export function ValidationListPage() {
       <CountBadge n={p.counts.green} color="green" />
       <CountBadge n={p.counts.yellow} color="yellow" />
       <CountBadge n={p.counts.red} color="red" />
-      {!p.counts.green && !p.counts.yellow && !p.counts.red && <span style={{ color: '#8a8a8a', fontSize: 13 }}>—</span>}
+      {!p.counts.green && !p.counts.yellow && !p.counts.red && <span style={{ color: 'var(--vk-dim)', fontSize: 13 }}>—</span>}
     </span>
   );
 
   const columns: DataTableColumn<ValidationQueueItem>[] = [
     {
       key: 'image', header: '', width: '56px', hideOnMobile: true, render: (p) => p.image
-        ? <img src={p.image} alt="" style={{ width: 40, height: 40, borderRadius: 6, objectFit: 'contain', background: '#ededed' }} />
-        : <div style={{ width: 40, height: 40, borderRadius: 6, background: '#ededed' }} />,
+        ? <img src={p.image} alt="" style={{ width: 40, height: 40, borderRadius: 6, objectFit: 'contain', background: 'var(--vk-idle)' }} />
+        : <div style={{ width: 40, height: 40, borderRadius: 6, background: 'var(--vk-idle)' }} />,
     },
     {
       key: 'name', header: 'Producto', render: (p) => (

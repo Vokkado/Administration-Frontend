@@ -158,7 +158,7 @@ export function ProductBasicInfoSection({ formData, categories, onChange }: Prod
           <button
             type="button"
             onClick={() => window.open('/categories', '_blank')}
-            style={{ padding: '0', background: 'none', border: 'none', color: '#22521D', textDecoration: 'underline', cursor: 'pointer' }}
+            style={{ padding: '0', background: 'none', border: 'none', color: 'var(--color-primary-dark)', textDecoration: 'underline', cursor: 'pointer' }}
           >
             Crear nueva categoría
           </button>
@@ -175,7 +175,7 @@ export function ProductBasicInfoSection({ formData, categories, onChange }: Prod
               alt="Portada del producto"
               onClick={() => setLightboxSrc(formData.image)}
               title="Click para agrandar"
-              style={{ width: 96, height: 96, objectFit: 'cover', borderRadius: 12, border: '1px solid #e3e3e3', background: '#f6f6f6', cursor: 'zoom-in' }}
+              style={{ width: 96, height: 96, objectFit: 'cover', borderRadius: 12, border: '1px solid var(--vk-line)', background: 'var(--vk-hover)', cursor: 'zoom-in' }}
               onError={(e) => { (e.currentTarget as HTMLImageElement).style.opacity = '0.3'; }}
             />
           </div>
@@ -191,7 +191,7 @@ export function ProductBasicInfoSection({ formData, categories, onChange }: Prod
         />
         {uploading && <small className="form-hint">Subiendo imagen…</small>}
         {uploadError && (
-          <small className="form-hint" style={{ color: '#b3261e' }}>{uploadError}</small>
+          <small className="form-hint" style={{ color: 'var(--vk-red)' }}>{uploadError}</small>
         )}
 
         <div style={{ marginTop: 8 }}>
@@ -205,7 +205,7 @@ export function ProductBasicInfoSection({ formData, categories, onChange }: Prod
             fullWidth
           />
           {formData.image && !formData.image.match(/^https:\/\/.+/) && (
-            <small className="form-hint" style={{ color: '#b3261e' }}>
+            <small className="form-hint" style={{ color: 'var(--vk-red)' }}>
               La URL debe comenzar con https:// (no se permite http:// por seguridad)
             </small>
           )}

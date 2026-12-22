@@ -45,7 +45,7 @@
 .csf-option:hover { color: var(--color-primary-dark); }
 
 .csf-option.is-on {
-  background: var(--color-white, #fff);
+  background: var(--color-var(--color-surface), var(--color-surface));
   color: var(--color-primary-dark);
 }
 .csf-option--pending.is-on { --csf-dot: var(--vk-amber); }

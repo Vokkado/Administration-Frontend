@@ -2,7 +2,7 @@
 
   /* Table container (passed as className to DataTable) */
   .faq-table-container {
-    background: #fff;
+    background: var(--color-surface);
     border-radius: 12px;
     overflow: hidden;
     border: 1px solid var(--vk-line);
@@ -44,7 +44,7 @@
 
   .textarea:focus {
     outline: none;
-    border-color: #ecd3a4;
+    border-color: var(--vk-amber-line);
   }
 
   .modal-actions {
@@ -58,7 +58,7 @@
     margin-top: 0;
     padding-top: 12px;
     border-top: 1px solid var(--vk-line);
-    background: #fff;
+    background: var(--color-surface);
     padding-left: 24px;
     padding-right: 24px;
     padding-bottom: 16px;

@@ -403,12 +403,12 @@ export function VariantModal({
                   )}
                 </div>
                 {formData.ingredientId && (
-                  <small className="form-hint" style={{ color: '#22521D' }}>
+                  <small className="form-hint" style={{ color: 'var(--color-primary-dark)' }}>
                     ✓ Ingrediente seleccionado
                   </small>
                 )}
                 {!formData.ingredientId && ingredientSearch && (
-                  <small className="form-hint" style={{ color: '#8a5300' }}>
+                  <small className="form-hint" style={{ color: 'var(--vk-amber)' }}>
                     Selecciona un ingrediente de la lista
                   </small>
                 )}
@@ -639,7 +639,7 @@ export function VariantModal({
         </Button>
         <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
           {editingVariant?.isInspected && (
-            <span style={{ fontSize: 12, color: '#5a5a5a' }}>{validatedByText(editingVariant.validatedByEmail, editingVariant.validatedAt)}</span>
+            <span style={{ fontSize: 12, color: 'var(--vk-soft)' }}>{validatedByText(editingVariant.validatedByEmail, editingVariant.validatedAt)}</span>
           )}
           {editingVariant && onValidate && (
             <Button

@@ -431,7 +431,7 @@ export function IngredientModal({
           </Button>
           <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
             {editingIngredient?.isInspected && (
-              <span style={{ fontSize: 12, color: '#5a5a5a' }}>{validatedByText(editingIngredient.validatedByEmail, editingIngredient.validatedAt)}</span>
+              <span style={{ fontSize: 12, color: 'var(--vk-soft)' }}>{validatedByText(editingIngredient.validatedByEmail, editingIngredient.validatedAt)}</span>
             )}
             {editingIngredient && onValidate && (
               <Button

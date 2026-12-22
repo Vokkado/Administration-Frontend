@@ -9,7 +9,7 @@ import { AgenticService, type AgenticSummary } from '../../services/agentic.serv
 import './AgenticValidator.css';
 
 /** Fondo del mosaico: la palta lo usa para "recortar" la pulpa y el carozo. */
-const CARD_BACKGROUND = '#FCFCFC';
+const CARD_BACKGROUND = 'var(--color-surface)';
 
 export function AgenticCard() {
   const [s, setS] = useState<AgenticSummary | null>(null);

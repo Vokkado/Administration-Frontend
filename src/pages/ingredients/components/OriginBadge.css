@@ -12,8 +12,8 @@
   white-space: nowrap;
 }
 
-.origin-badge.is-red { color: var(--vk-red); background: var(--vk-red-bg); border-color: #efc9c3; }
-.origin-badge.is-amber { color: var(--vk-amber); background: var(--vk-amber-bg); border-color: #ecd3a4; }
+.origin-badge.is-red { color: var(--vk-red); background: var(--vk-red-bg); border-color: var(--vk-red-line); }
+.origin-badge.is-amber { color: var(--vk-amber); background: var(--vk-amber-bg); border-color: var(--vk-amber-line); }
 .origin-badge.is-green { color: var(--color-primary-dark); background: var(--vk-idle); border-color: var(--vk-line); }
 
 .origin-badge-prefix { font-weight: 500; opacity: 0.75; }

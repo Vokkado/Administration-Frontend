@@ -98,7 +98,7 @@ export function RunsTab({ onChange }: { onChange: () => void }) {
       {loading && list.length === 0 && <div className="av-empty">Cargando…</div>}
       {!loading && list.length === 0 && <div className="av-empty">Nada por acá.</div>}
       {list.map((r) => (
-        <article key={r.id} className="av-panel" style={{ marginBottom: 10, background: '#fff' }}>
+        <article key={r.id} className="av-panel" style={{ marginBottom: 10, background: 'var(--color-surface)' }}>
           <div className="av-toolbar" style={{ marginBottom: 0 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
               {r.image ? <img className="av-thumb" src={r.image} alt="" loading="lazy" /> : <span className="av-thumb" aria-hidden="true" />}

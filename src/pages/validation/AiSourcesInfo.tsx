@@ -119,7 +119,7 @@ function LabelSourcesView({ labelSources, brand, loading, error, onFetch }: {
           {trusted.map(card)}
           {nameOnly.length > 0 && (
             <details style={{ marginTop: 8 }}>
-              <summary style={{ cursor: 'pointer', fontSize: 13, color: '#8a5300' }}>
+              <summary style={{ cursor: 'pointer', fontSize: 13, color: 'var(--vk-amber)' }}>
                 {nameOnly.length === 1 ? '1 parecido' : `${nameOnly.length} parecidos`} solo por nombre (pueden ser otro producto, otra versión o tamaño)
               </summary>
               {nameOnly.map(card)}
@@ -142,7 +142,7 @@ function LabelSourcesView({ labelSources, brand, loading, error, onFetch }: {
           onClick={() => setZoom(null)}
           style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.75)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'zoom-out', padding: 16 }}
         >
-          <img src={zoom} alt="Etiqueta" style={{ maxWidth: '95vw', maxHeight: '92vh', objectFit: 'contain', background: '#fff', borderRadius: 8 }} />
+          <img src={zoom} alt="Etiqueta" style={{ maxWidth: '95vw', maxHeight: '92vh', objectFit: 'contain', background: 'var(--color-surface)', borderRadius: 8 }} />
         </div>,
         // Portal: dentro de la columna fija (sticky) quedaba debajo del encabezado del asistente.
         document.body,
@@ -160,9 +160,9 @@ function SourceCard({ title, url, images, ingredientsText, nutritionText, onZoom
     <div className="vw-ai-source-item" style={{ display: 'block', marginTop: 8 }}>
       <strong>{title}</strong>
       {url && <>{' — '}<a href={url} target="_blank" rel="noopener noreferrer">ver fuente</a></>}
-      {match === 'ean' && <span style={{ marginLeft: 6, fontSize: 11, padding: '1px 6px', borderRadius: 8, background: '#ededed', color: '#22521D' }}>mismo código de barras</span>}
-      {match === 'name' && <span style={{ marginLeft: 6, fontSize: 11, padding: '1px 6px', borderRadius: 12, background: '#fff1d6', color: '#8a5300' }} title="El súper no devolvió este código: puede ser otro producto, otra versión o tamaño">solo por nombre: puede ser otro producto</span>}
-      {productName && <div style={{ fontSize: 12, color: '#5a5a5a' }}>{productName}</div>}
+      {match === 'ean' && <span style={{ marginLeft: 6, fontSize: 11, padding: '1px 6px', borderRadius: 8, background: 'var(--vk-idle)', color: 'var(--color-primary-dark)' }}>mismo código de barras</span>}
+      {match === 'name' && <span style={{ marginLeft: 6, fontSize: 11, padding: '1px 6px', borderRadius: 12, background: 'var(--vk-amber-bg)', color: 'var(--vk-amber)' }} title="El súper no devolvió este código: puede ser otro producto, otra versión o tamaño">solo por nombre: puede ser otro producto</span>}
+      {productName && <div style={{ fontSize: 12, color: 'var(--vk-soft)' }}>{productName}</div>}
       {images.length > 0 && (
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 6 }}>
           {images.map((im) => (
@@ -171,7 +171,7 @@ function SourceCard({ title, url, images, ingredientsText, nutritionText, onZoom
               type="button"
               onClick={() => onZoom(im.url)}
               title={im.label}
-              style={{ padding: 0, border: '1px solid #e3e3e3', borderRadius: 12, background: '#fff', cursor: 'zoom-in' }}
+              style={{ padding: 0, border: '1px solid var(--vk-line)', borderRadius: 12, background: 'var(--color-surface)', cursor: 'zoom-in' }}
             >
               <img src={im.url} alt={im.label} loading="lazy" style={{ width: 64, height: 64, objectFit: 'cover', borderRadius: 6, display: 'block' }} />
             </button>
@@ -188,7 +188,7 @@ function SourceText({ label, text }: { label: string; text: string }) {
   return (
     <details style={{ marginTop: 6 }}>
       <summary style={{ cursor: 'pointer', fontSize: 13 }}>{label} (texto)</summary>
-      <p style={{ whiteSpace: 'pre-wrap', fontSize: 12, margin: '4px 0 0', color: '#22521D' }}>{text}</p>
+      <p style={{ whiteSpace: 'pre-wrap', fontSize: 12, margin: '4px 0 0', color: 'var(--color-primary-dark)' }}>{text}</p>
     </details>
   );
 }

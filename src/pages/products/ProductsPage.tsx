@@ -524,19 +524,19 @@ export function ProductsPage() {
             desaparecería en el mismo instante en que termina sin llegar a verse. */}
         {bulkScoreProgress && (
           <div style={{ marginBottom: 16 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4, fontSize: 13, color: '#5a5a5a' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4, fontSize: 13, color: 'var(--vk-soft)' }}>
               <span>{isCalculatingBulk ? 'Calculando puntajes…' : 'Último cálculo'}</span>
               <span>
                 {bulkScoreProgress.offset.toLocaleString('es-UY')} / {bulkScoreProgress.total.toLocaleString('es-UY')}
                 {' '}({Math.min(100, Math.round((bulkScoreProgress.offset / Math.max(1, bulkScoreProgress.total)) * 100))}%)
               </span>
             </div>
-            <div style={{ width: '100%', height: 8, borderRadius: 4, background: '#e3e3e3', overflow: 'hidden' }}>
+            <div style={{ width: '100%', height: 8, borderRadius: 4, background: 'var(--vk-line)', overflow: 'hidden' }}>
               <div
                 style={{
                   width: `${Math.min(100, (bulkScoreProgress.offset / Math.max(1, bulkScoreProgress.total)) * 100)}%`,
                   height: '100%',
-                  background: '#22521D',
+                  background: 'var(--color-accent)',
                   transition: 'width 0.3s ease',
                 }}
               />

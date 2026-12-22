@@ -217,8 +217,8 @@ export function EnrichmentPage() {
     },
     {
       key: 'image', header: '', width: '56px', hideOnMobile: true, render: (p) => p.image
-        ? <img src={p.image} alt="" style={{ width: 40, height: 40, borderRadius: 6, objectFit: 'contain', background: '#ededed' }} />
-        : <div style={{ width: 40, height: 40, borderRadius: 6, background: '#ededed' }} />,
+        ? <img src={p.image} alt="" style={{ width: 40, height: 40, borderRadius: 6, objectFit: 'contain', background: 'var(--vk-idle)' }} />
+        : <div style={{ width: 40, height: 40, borderRadius: 6, background: 'var(--vk-idle)' }} />,
     },
     {
       // La marca va acá y no en su propia columna: las fichas de referencia casi nunca
@@ -243,7 +243,7 @@ export function EnrichmentPage() {
       key: 'lastEnrichAttemptAt', header: 'Intento', align: 'center', hideOnMobile: true, width: '110px',
       render: (p) => (
         <span
-          style={{ fontSize: 13, color: p.lastEnrichAttemptAt ? '#5a5a5a' : '#8a8a8a' }}
+          style={{ fontSize: 13, color: p.lastEnrichAttemptAt ? 'var(--vk-soft)' : 'var(--vk-dim)' }}
           title={p.lastEnrichAttemptAt ? new Date(p.lastEnrichAttemptAt).toLocaleString('es-UY') : 'Nunca se intentó'}
         >
           {formatDate(p.lastEnrichAttemptAt)}
@@ -252,7 +252,7 @@ export function EnrichmentPage() {
     },
     {
       key: 'result', header: 'Resultado', width: '150px', align: 'center', hideOnMobile: true,
-      render: (p) => renderResult(p.id) ?? <span style={{ color: '#8a8a8a' }}>—</span>,
+      render: (p) => renderResult(p.id) ?? <span style={{ color: 'var(--vk-dim)' }}>—</span>,
     },
   ];
 
