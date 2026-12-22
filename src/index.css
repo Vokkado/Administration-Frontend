@@ -3,8 +3,21 @@
  * Adaptado del frontend móvil para mantener consistencia visual
  */
 
-/* Importar fuente Lexend desde Google Fonts */
-@import url('https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap');
+/* Las dos tipografías de Vokkado, con los mismos archivos que usa la app: Lexend para todo el texto y Alan Sans para
+   la marca. Salen del panel, sin depender de Google Fonts. */
+@font-face {
+  font-family: 'Lexend';
+  src: url('../assets/fonts/Lexend-Family.ttf') format('truetype');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Alan Sans';
+  src: url('../assets/fonts/AlanSans-ExtraBold.ttf') format('truetype');
+  font-weight: 800;
+  font-display: swap;
+}
 
 :root {
   color-scheme: light;
@@ -65,6 +78,9 @@
   --color-warning-dark: #A86400;
   --color-warning-darker: #8A5300;
 
+  --font-text: 'Lexend', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-brand: 'Alan Sans', var(--font-text);
+
   /* ========== Spacing (alineado con theme/spacing.ts) ========== */
   --spacing-xs: 0.25rem;   /* 4px */
   --spacing-sm: 0.5rem;    /* 8px */
@@ -113,7 +129,7 @@
   --transition-slow: 0.3s ease;
 
   /* ========== Tipografía base (propiedades del :root) ========== */
-  font-family: 'Lexend', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--font-text);
   line-height: 1.5;
   font-weight: 400;
   color: var(--color-text);
@@ -199,11 +215,21 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-  font-family: 'Lexend', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--font-text);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   background-color: var(--color-background);
   color: var(--color-text);
+}
+
+/* Los códigos también van en Lexend: el panel usa solo las dos tipografías de Vokkado. */
+:where(code, pre, kbd, samp) {
+  font-family: inherit;
+}
+
+/* Los campos y botones no heredan la letra solos: sin esto el navegador les pone la suya. */
+:where(button, input, select, textarea, optgroup) {
+  font-family: inherit;
 }
 
 #root {

@@ -73,7 +73,7 @@
 .av-model-code { background: var(--vk-idle); color: var(--vk-soft); }
 
 .av-grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; }
-.av-log { list-style: none; margin: 0; padding: 0; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 13px; line-height: 1.6; }
+.av-log { list-style: none; margin: 0; padding: 0; font-family: inherit; font-variant-numeric: tabular-nums; font-size: 13px; line-height: 1.6; }
 .av-log li { animation: av-in .5s ease-out both; padding: 2px 0; border-bottom: 1px dashed var(--vk-line); }
 .av-log time { color: var(--vk-soft); margin-right: 6px; }
 

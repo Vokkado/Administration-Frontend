@@ -1,7 +1,7 @@
 /* Pantallas para entrar al panel: todo blanco, sin tarjeta en el celular y con un borde fino desde tablet. */
 .auth-page { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; background: var(--color-surface); }
 .auth-top { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; }
-.auth-brand { display: inline-flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 700; color: var(--color-primary-dark); }
+.auth-brand { display: inline-flex; align-items: center; gap: 10px; font-family: var(--font-brand); font-size: 21px; font-weight: 800; color: var(--color-primary-dark); }
 .auth-brand img { width: 32px; height: 32px; }
 
 .auth-box { width: 100%; max-width: 400px; margin: auto; padding: 20px 20px 48px; }

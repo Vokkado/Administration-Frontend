@@ -236,7 +236,7 @@ export function EnrichmentPage() {
     },
     {
       key: 'barcode', header: 'Código', hideOnMobile: true, width: '145px',
-      render: (p) => <span style={{ fontFamily: 'monospace', fontSize: 13 }}>{p.barcode || '—'}</span>,
+      render: (p) => <span style={{ fontVariantNumeric: 'tabular-nums', fontSize: 13 }}>{p.barcode || '—'}</span>,
     },
     { key: 'source', header: 'Origen', hideOnMobile: true, width: '100px', render: (p) => p.source || '—' },
     {
