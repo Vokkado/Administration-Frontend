@@ -32,7 +32,7 @@ export function ProductDrawer({ product, filters, onClose }: { product: RankedPr
       <p className="vk-sub">{rangeText(filters.period)}</p>
       <Loaded metric={detail} skeleton={(
         <div className="vk-shine">
-          <FigureBones names={['Escaneos', 'Personas', 'Veces al carrito']} />
+          <FigureBones names={['Escaneos', 'Usuarios', 'Veces al carrito']} />
           <h3>Escaneos por mes</h3>
           <ChartBones small />
           <h3>Qué les dijo la app</h3>
@@ -51,7 +51,7 @@ export function ProductDrawer({ product, filters, onClose }: { product: RankedPr
 function Detail({ data: { stats, months, verdicts, people } }: { data: ProductDetail }) {
   return (
     <>
-      <Figures items={[[stats.scans, 'Escaneos'], [stats.people, stats.people === 1 ? 'Persona' : 'Personas'], [stats.toCart, 'Veces al carrito']]} />
+      <Figures items={[[stats.scans, 'Escaneos'], [stats.people, stats.people === 1 ? 'Usuario' : 'Usuarios'], [stats.toCart, 'Veces al carrito']]} />
       <h3>Escaneos por mes</h3>
       <MonthChart months={months} />
       <h3>Qué les dijo la app</h3>

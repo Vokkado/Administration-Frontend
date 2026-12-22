@@ -126,6 +126,7 @@ button.vk-square:disabled { opacity: 0.3; cursor: default; }
 .vk-kpi.on > span,
 .vk-kpi[aria-pressed='true'] > span { color: var(--color-primary-dark); font-weight: 600; }
 .vk-kpi strong { margin: 2px 0 4px; font-size: 34px; font-weight: 700; line-height: 1.2; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.vk-kpi strong .vk-chip { margin-left: 8px; letter-spacing: 0; vertical-align: middle; }
 .vk-kpi small { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-height: 24px; font-size: 13px; color: var(--vk-soft); }
 
 .vk-plot { padding: 18px 24px 20px; }

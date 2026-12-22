@@ -15,15 +15,15 @@ import './Statistics.css';
 const FILTERS = ['gender', 'ageBucket', 'provider'] as const;
 const PAGE_SIZE = 8;
 const MEASURES: Measure<UserMeasure>[] = [
-  { key: 'total', label: 'Cuentas en total', one: 'cuenta', many: 'cuentas' },
-  { key: 'signups', label: 'Cuentas nuevas', one: 'cuenta nueva', many: 'cuentas nuevas' },
-  { key: 'active', label: 'Escanearon', one: 'persona escaneó', many: 'personas escanearon', fromScans: true },
-  { key: 'uploaders', label: 'Cargaron algo', one: 'persona cargó productos', many: 'personas cargaron productos' },
-  { key: 'points', label: 'Puntos ganados', one: 'punto', many: 'puntos' },
+  { key: 'total', label: 'Cuentas en total', note: 'Desde el principio', one: 'cuenta', many: 'cuentas' },
+  { key: 'signups', label: 'Cuentas nuevas', note: 'En estas fechas', one: 'cuenta nueva', many: 'cuentas nuevas' },
+  { key: 'active', label: 'Usuarios activos', note: 'Escanearon algo', one: 'persona escaneó', many: 'personas escanearon', fromScans: true },
+  { key: 'uploaders', label: 'Cargaron productos', note: 'Usuarios distintos', one: 'persona cargó productos', many: 'personas cargaron productos' },
+  { key: 'points', label: 'Puntos ganados', note: 'Por aportes aprobados', one: 'punto', many: 'puntos' },
 ];
 const SORTS: { value: UserSort; label: string }[] = [
   { value: 'points', label: 'Puntos' }, { value: 'scans', label: 'Escaneos' }, { value: 'approved', label: 'Aprobados' },
-  { value: 'carts', label: 'Compras' }, { value: 'last', label: 'Entró' },
+  { value: 'carts', label: 'Compras' }, { value: 'last', label: 'Último ingreso' },
 ];
 
 export function UserStatisticsPage() {
@@ -41,7 +41,7 @@ export function UserStatisticsPage() {
         <>
           <HeroSkeleton measures={MEASURES} period={filters.period} includeTeam={filters.includeTeam} group={group} onGroup={setGroup} />
           <div className="vk-grid three even">
-            <Card title="Quiénes son" note={<TextBone like="Por edad, de 100 cuentas" />}><PyramidBones /><p className="vk-sub vk-after"><TextBone like="50 personas no dijeron su edad o género." /></p></Card>
+            <Card title="Quiénes son" note={<TextBone like="Por edad, de 100 cuentas" />}><PyramidBones /><p className="vk-sub vk-after"><TextBone like="Otras 50 personas no dijeron su edad o género, o eligieron otro." /></p></Card>
             <Card title="Siguen entrando">
               <p className="vk-big"><Bone width="1.6ch" /> <span><Bone width="64px" /></span></p>
               <p className="vk-sub">entraron en los últimos 30 días</p>
@@ -49,7 +49,6 @@ export function UserStatisticsPage() {
             </Card>
             <Card title="Cómo se registran" note={<TextBone like="100 cuentas nuevas en estas fechas" />}>
               <BarBones names={3} />
-              <p className="vk-drop"><TextBone like="50 de 100 no dijeron su edad o género: con ellos no podemos filtrar." /></p>
             </Card>
           </div>
         </>
@@ -82,15 +81,12 @@ function Access({ access: { week, month, quarter, older } }: { access: UsersRepo
   );
 }
 
-function Signups({ signups: { byProvider, incomplete } }: { signups: UsersReport['signups'] }) {
+function Signups({ signups: { byProvider } }: { signups: UsersReport['signups'] }) {
   const total = byProvider.reduce((n, p) => n + p.n, 0);
   return (
     <Card title="Cómo se registran" note={`${count(total, 'cuenta nueva', 'cuentas nuevas')} en estas fechas`}>
       {total === 0 ? <Empty title="Nadie se registró en estas fechas">Probá con un período más largo.</Empty> : (
-        <>
-          <Bars total={total} items={byProvider.map((p) => ({ label: optionText('provider', p.provider), value: p.n }))} />
-          {incomplete > 0 && <p className="vk-drop"><b>{number(incomplete)} de {number(total)}</b> no dijeron su edad o género: con ellos no podemos filtrar.</p>}
-        </>
+        <Bars total={total} items={byProvider.map((p) => ({ label: optionText('provider', p.provider), value: p.n }))} />
       )}
     </Card>
   );
@@ -127,7 +123,7 @@ function Ranking({ filters }: { filters: StatsFilters }) {
           { sort: 'scans', label: 'Escaneos', cell: (u) => number(u.scans), zero: (u) => !u.scans },
           { sort: 'approved', label: 'Productos aprobados', zero: (u) => !u.uploads, cell: (u) => (u.uploads ? <>{number(u.approved)} <span className="vk-sub">de {number(u.uploads)}</span></> : 0) },
           { sort: 'carts', label: 'Compras', cell: (u) => number(u.carts), zero: (u) => !u.carts },
-          { sort: 'last', label: 'Entró', cell: (u) => (u.last ? agoText(u.last) : 'Nunca'), zero: (u) => !u.last },
+          { sort: 'last', label: 'Último ingreso', cell: (u) => (u.last ? agoText(u.last) : 'Nunca'), zero: (u) => !u.last },
         ]} />
       {open && <UserDrawer user={open} period={filters.period} onClose={() => setOpen(null)} />}
     </Card>

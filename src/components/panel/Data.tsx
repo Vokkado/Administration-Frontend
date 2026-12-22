@@ -58,7 +58,7 @@ export function Pyramid({ data }: { data: WhoReport }) {
           ))}
         </tbody>
       </table>
-      {data.unknown > 0 && <p className="vk-sub vk-after">{count(data.unknown, 'persona no dijo', 'personas no dijeron')} su edad o género.</p>}
+      {data.unknown > 0 && <p className="vk-sub vk-after">{data.unknown === 1 ? 'Otra persona no dijo su edad o género, o eligió otro.' : `Otras ${number(data.unknown)} personas no dijeron su edad o género, o eligieron otro.`}</p>}
     </>
   );
 }

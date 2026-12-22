@@ -1,8 +1,8 @@
 import { useState, type ReactNode } from 'react';
 import { IoBarcodeOutline, IoChevronForward, IoNotificationsOutline, IoSearchOutline, IoWarningOutline } from 'react-icons/io5';
 import {
-  Bone, Card, type ChartPoint, Chip, comparable, count, dayMonth, defaultGroup, Difference, Empty, FIRST_DAY, HeroBones, initials,
-  LineChart, LineBones, Loaded, monthName, NOTHING_BEFORE, number, percent, PlotFrame, previousOf, StepBones, Steps, today, useMetric, whenText,
+  Bone, Card, type ChartPoint, Chip, comparable, count, dayMonth, defaultGroup, Difference, Empty, FIRST_DAY, HeroBones, initials, Kpi,
+  LineChart, LineBones, Loaded, monthName, number, percent, PlotFrame, previousOf, StepBones, Steps, today, useMetric, whenText,
 } from '../../../components/panel';
 import {
   AppMetricsService, type ActivityReport, type NotificationsReport, type PeopleFilters, type SeriesGroup,
@@ -11,14 +11,14 @@ import type { ActivityTab } from '../ActivityPage';
 import type { Pending } from './missing';
 
 type Measure = 'active' | 'scans' | 'opened' | 'signups' | 'uploads';
-const MEASURES: { key: Measure; label: string; one: string; many: string }[] = [
-  { key: 'active', label: 'Usuarios activos', one: 'persona escaneó', many: 'personas escanearon' },
-  { key: 'scans', label: 'Escaneos', one: 'escaneo', many: 'escaneos' },
+const MEASURES: { key: Measure; label: string; note?: string; one: string; many: string }[] = [
+  { key: 'active', label: 'Usuarios activos', note: 'Escanearon algo', one: 'persona escaneó', many: 'personas escanearon' },
+  { key: 'scans', label: 'Escaneos', note: 'Contando repetidos', one: 'escaneo', many: 'escaneos' },
   { key: 'opened', label: 'Abrieron la app', one: 'persona abrió la app', many: 'personas abrieron la app' },
-  { key: 'signups', label: 'Cuentas nuevas', one: 'cuenta nueva', many: 'cuentas nuevas' },
-  { key: 'uploads', label: 'Productos cargados', one: 'producto cargado', many: 'productos cargados' },
+  { key: 'signups', label: 'Cuentas nuevas', note: 'En estas fechas', one: 'cuenta nueva', many: 'cuentas nuevas' },
+  { key: 'uploads', label: 'Productos cargados', note: 'Desde la app', one: 'producto cargado', many: 'productos cargados' },
 ];
-const FUNNEL = { title: 'Dónde se caen', note: 'De los que se registraron en estas fechas' };
+const FUNNEL = { title: 'Hasta dónde llegan', note: 'De los que se registraron en estas fechas' };
 const FUNNEL_STEPS = ['Se registraron', 'Completaron el perfil', 'Escanearon algo', 'Escanearon otro día'];
 const RETURN = { title: '¿Vuelven?', note: 'Por mes de registro' };
 /** Qué no hicieron los que se quedaron en cada paso. */
@@ -46,7 +46,7 @@ export function SummaryPanel({ filters, version, pending, waiting, reach, errors
       <>
         <HeroBones chosen={MEASURES.findIndex((m) => m.key === measure)} period={filters.period} team={filters.includeTeam} group={group} onGroup={setGroup}
           before={!filters.includeTeam && measure !== 'opened' && comparable(filters.period) ? previousOf(filters.period) : null}
-          items={MEASURES.map(({ key, label }) => ({ label, note: filters.includeTeam || key === 'opened' || comparable(filters.period) ? undefined : NOTHING_BEFORE }))} />
+          items={MEASURES.map(({ label, note }) => ({ label, note: filters.includeTeam ? undefined : note }))} />
         <div className="vk-grid three">
           <Card title="Para atender"><TodoBones /></Card>
           <Card {...FUNNEL}><StepBones labels={FUNNEL_STEPS} /><p className="vk-drop"><Bone width="70%" /></p></Card>
@@ -63,7 +63,7 @@ export function SummaryPanel({ filters, version, pending, waiting, reach, errors
         <>
           <section className="vk-card vk-hero">
             <div className="vk-kpis" role="group" aria-label="Qué ver en el gráfico">
-              {MEASURES.map((m) => <Kpi key={m.key} measure={m} data={data} filters={filters} active={measure === m.key} onClick={() => setMeasure(m.key)} />)}
+              {MEASURES.map((m) => <ActivityKpi key={m.key} measure={m} data={data} filters={filters} active={measure === m.key} onClick={() => setMeasure(m.key)} />)}
             </div>
             <Plot data={data} filters={filters} measure={measure} group={group} onGroup={setGroup} />
           </section>
@@ -79,22 +79,18 @@ export function SummaryPanel({ filters, version, pending, waiting, reach, errors
   );
 }
 
-function Kpi({ measure, data, filters, active, onClick }: {
+function ActivityKpi({ measure, data, filters, active, onClick }: {
   measure: (typeof MEASURES)[number]; data: ActivityReport; filters: PeopleFilters; active: boolean; onClick: () => void;
 }) {
   const { key, label } = measure;
+  const change = !data.team && key !== 'opened' && comparable(filters.period) && <Difference {...data[key]} />;
   const value = key === 'opened' ? data.opens.value : data[key].value;
   let note: ReactNode;
   if (value === null) note = data.opens.since ? `Se mide desde el ${dayMonth(data.opens.since)}` : 'Todavía no se mide';
   else if (data.team) note = <Chip tone="warn">{number(data.team[key])} de socios</Chip>;
   else if (key === 'opened') note = `${number(data.opens.noScan)} no escanearon`;
-  else if (comparable(filters.period)) note = <Difference {...data[key]} />;
-  else note = NOTHING_BEFORE;
-  return (
-    <button type="button" className="vk-kpi" aria-pressed={active} onClick={onClick}>
-      <span>{label}</span><strong>{value === null ? '–' : number(value)}</strong><small>{note}</small>
-    </button>
-  );
+  else note = measure.note;
+  return <Kpi label={label} value={value === null ? '–' : number(value)} change={change} note={note} active={active} onClick={onClick} />;
 }
 
 function Plot({ data, filters, measure, group, onGroup }: {

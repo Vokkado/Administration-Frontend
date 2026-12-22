@@ -16,18 +16,18 @@ import './Statistics.css';
 const FILTERS = ['gender', 'ageBucket'] as const;
 const PAGE_SIZE = 8;
 const ZONES = 7;
-const SCORES = { title: 'Qué puntaje tienen', note: 'Los productos que escanean' };
+const SCORES = { title: 'Qué puntaje tiene lo que escanean', note: 'Cuántos escaneos en cada nivel' };
 const VERDICTS = { title: 'Qué les dijo la app', note: 'El veredicto personal, en cada escaneo' };
 const NOWHERE: ProductsReport['map']['points'] = [];
 const MEASURES: Measure<ProductMeasure>[] = [
-  { key: 'scans', label: 'Escaneos', one: 'escaneo', many: 'escaneos', fromScans: true },
-  { key: 'people', label: 'Personas', one: 'persona', many: 'personas', fromScans: true },
-  { key: 'products', label: 'Productos distintos', one: 'producto', many: 'productos', fromScans: true },
+  { key: 'scans', label: 'Escaneos', note: 'Contando repetidos', one: 'escaneo', many: 'escaneos', fromScans: true },
+  { key: 'people', label: 'Usuarios activos', note: 'Escanearon algo', one: 'persona escaneó', many: 'personas escanearon', fromScans: true },
+  { key: 'products', label: 'Productos distintos', note: 'Sin contar repetidos', one: 'producto distinto', many: 'productos distintos', fromScans: true },
   {
-    key: 'toCart', label: 'Al carrito', one: 'vez al carrito', many: 'veces al carrito', fromScans: true,
+    key: 'toCart', label: 'Sumados al carrito', one: 'producto sumado al carrito', many: 'productos sumados al carrito', fromScans: true,
     note: ({ toCart, scans }) => (scans ? `${((toCart / scans) * 100).toLocaleString('es-UY', { maximumFractionDigits: 1 })} % de los escaneos` : 'Sin escaneos'),
   },
-  { key: 'carts', label: 'Compras', one: 'compra completada', many: 'compras completadas' },
+  { key: 'carts', label: 'Compras', note: 'Carritos terminados', one: 'compra completada', many: 'compras completadas' },
 ];
 
 export function ProductStatisticsPage() {
@@ -45,7 +45,7 @@ export function ProductStatisticsPage() {
         <>
           <HeroSkeleton measures={MEASURES} period={filters.period} includeTeam={filters.includeTeam} group={group} onGroup={setGroup} />
           <div className="vk-grid three even">
-            <Card title="Qué tipo de producto" note={<TextBone like="38 tipos distintos, los más escaneados" />}><BarBones names={6} /></Card>
+            <Card title="Qué tipo de producto escanean" note={<TextBone like="Los 6 más escaneados, de 38 tipos" />}><BarBones names={6} /></Card>
             <Card {...SCORES}><StackBones names={SCORE_NAMES} /></Card>
             <Card {...VERDICTS}><StackBones names={VERDICT_NAMES} /></Card>
           </div>
@@ -71,7 +71,7 @@ export function ProductStatisticsPage() {
 
 function Types({ types, scans }: { types: ProductsReport['types']; scans: number }) {
   return (
-    <Card title="Qué tipo de producto" note={`${count(types.count, 'tipo distinto', 'tipos distintos')}, los más escaneados`}>
+    <Card title="Qué tipo de producto escanean" note={types.count > types.top.length ? `Los ${types.top.length} más escaneados, de ${types.count} tipos` : 'Del más al menos escaneado'}>
       {types.count === 0 ? <Empty title="Sin escaneos en estas fechas" /> : <Bars total={scans} items={types.top.map((t) => ({ label: t.name, value: t.n }))} />}
     </Card>
   );
@@ -127,7 +127,7 @@ function Ranking({ filters }: { filters: StatsFilters }) {
         columns={[
           { label: 'Puntaje', bone: <span className="vk-score vk-block" />, cell: (p) => <Score {...p} /> },
           { sort: 'scans', label: 'Escaneos', cell: (p) => number(p.scans), zero: (p) => !p.scans },
-          { sort: 'people', label: 'Personas', cell: (p) => number(p.people), zero: (p) => !p.people },
+          { sort: 'people', label: 'Usuarios', cell: (p) => number(p.people), zero: (p) => !p.people },
           { sort: 'toCart', label: 'Al carrito', cell: (p) => number(p.toCart), zero: (p) => !p.toCart },
         ]} />
       {open && <ProductDrawer product={open} filters={filters} onClose={() => setOpen(null)} />}

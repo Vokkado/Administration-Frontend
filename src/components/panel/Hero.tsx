@@ -14,8 +14,8 @@ export interface Measure<K extends string> {
   label: string;
   one: string;
   many: string;
-  /** Va debajo del número en vez de la comparación. */
-  note?: (now: Record<K, number>) => string;
+  /** Qué cuenta, en dos o tres palabras: va debajo del número. */
+  note: string | ((now: Record<K, number>) => string);
   /** Sale de los escaneos, que se guardan desde FIRST_DAY: antes no es cero, no se sabe. */
   fromScans?: boolean;
 }
@@ -39,7 +39,16 @@ export function PlotFrame({ period, before, team, group, onGroup, children }: {
   );
 }
 
-export const NOTHING_BEFORE = 'Sin datos anteriores';
+/** Un número de arriba. change: cuánto cambió contra el período anterior. */
+export function Kpi({ label, value, change, note, active, onClick }: {
+  label: string; value: string; change?: ReactNode; note: ReactNode; active: boolean; onClick: () => void;
+}) {
+  return (
+    <button type="button" className="vk-kpi" aria-pressed={active} onClick={onClick}>
+      <span>{label}</span><strong>{value}{change}</strong><small>{note}</small>
+    </button>
+  );
+}
 
 /** Los números de arriba y su gráfico, mientras cargan. note: lo que va debajo del número, si ya se sabe. */
 export function HeroBones({ items, chosen = 0, period, before, team, group, onGroup }: {
@@ -63,7 +72,7 @@ export function HeroSkeleton<K extends string>({ measures, period, includeTeam, 
 }) {
   const compare = comparable(period);
   return (
-    <HeroBones items={measures.map((m) => ({ label: m.label, note: includeTeam || m.note || compare ? undefined : NOTHING_BEFORE }))}
+    <HeroBones items={measures.map((m) => ({ label: m.label, note: includeTeam || typeof m.note !== 'string' ? undefined : m.note }))}
       period={period} before={!includeTeam && compare ? previousOf(period) : null} team={includeTeam} group={group} onGroup={onGroup} />
   );
 }
@@ -102,16 +111,9 @@ export function Hero<K extends string>({ report, measures, period, includeTeam, 
     <section className="vk-card vk-hero">
       <div className="vk-kpis" role="group" aria-label="Qué ver en el gráfico">
         {measures.map((m) => (
-          <button key={m.key} type="button" className="vk-kpi" aria-pressed={m.key === chosen} onClick={() => setChosen(m.key)}>
-            <span>{m.label}</span>
-            <strong>{number(report.now[m.key])}</strong>
-            <small>
-              {includeTeam ? <Chip tone="warn">{number(report.team[m.key])} de socios</Chip>
-                : m.note ? m.note(report.now)
-                : compare ? <Difference value={report.now[m.key]} previous={report.before[m.key]} />
-                : NOTHING_BEFORE}
-            </small>
-          </button>
+          <Kpi key={m.key} label={m.label} value={number(report.now[m.key])} active={m.key === chosen} onClick={() => setChosen(m.key)}
+            change={!includeTeam && compare && <Difference value={report.now[m.key]} previous={report.before[m.key]} />}
+            note={includeTeam ? <Chip tone="warn">{number(report.team[m.key])} de socios</Chip> : typeof m.note === 'string' ? m.note : m.note(report.now)} />
         ))}
       </div>
       <PlotFrame period={{ from: start, to: period.to }} before={compare ? previousOf(period) : null} team={includeTeam} group={group} onGroup={onGroup}>
