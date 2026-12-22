@@ -12,6 +12,7 @@ export * from './PanelPage';
 export * from './PeriodPicker';
 export * from './people';
 export * from './period';
+export * from './Skeleton';
 export * from './text';
 export * from './useMetric';
 export * from './usePopover';

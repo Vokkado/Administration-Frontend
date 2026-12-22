@@ -2,13 +2,29 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { IoBarcodeOutline, IoSearchOutline } from 'react-icons/io5';
 import {
-  Card, Chip, count, dayMonth, Empty, Loaded, localDay, type Metric, number, Paged, Segmented, times,
+  Bone, Card, Chip, count, dayMonth, Empty, Loaded, localDay, type Metric, number, Paged, RowBones, Segmented, SegmentedBones, times,
 } from '../../../components/panel';
 import type { MissingReport } from '../../../services/appMetrics.service';
 import { splitMissing } from './missing';
 
 export function MissingPanel({ metric }: { metric: Metric<MissingReport> }) {
-  return <Loaded metric={metric}>{(data) => <Content data={data} />}</Loaded>;
+  return (
+    <Loaded metric={metric} skeleton={(
+      <>
+        <section className="vk-card vk-progress">
+          <div><strong><Bone width="4.5ch" /></strong><p className="vk-sub">códigos que no teníamos ya están cargados</p></div>
+          <div className="vk-track"><i className="vk-block" style={{ width: '60%' }} /></div>
+          <b><Bone width="34px" /></b>
+        </section>
+        <div className="vk-grid two">
+          <Card title="Códigos escaneados" side={<SegmentedBones />}><RowBones shape="icon" end="button" pager /></Card>
+          <Card title="Lo que buscan" side={<SegmentedBones />}><RowBones shape="icon" end="chip" pager /></Card>
+        </div>
+      </>
+    )}>
+      {(data) => <Content data={data} />}
+    </Loaded>
+  );
 }
 
 function Content({ data }: { data: MissingReport }) {

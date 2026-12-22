@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { IoNotificationsOutline, IoWarningOutline } from 'react-icons/io5';
 import {
-  agoText, Card, Chip, count, Empty, hourText, Loaded, type Metric, number, Paged, Steps, times, useMetric,
+  agoText, Bone, Card, Chip, count, Empty, hourText, Loaded, type Metric, number, Paged, RowBones, StepBones, Steps, times, useMetric,
 } from '../../../components/panel';
 import { AppMetricsService, type DevicesReport, type NotificationsReport, type Period, type PermissionCount } from '../../../services/appMetrics.service';
 import { PERMISSION_TEXT, PUSH_STATUS, platformName } from './devices';
@@ -9,6 +9,9 @@ import { PERMISSION_TEXT, PUSH_STATUS, platformName } from './devices';
 /** Con menos teléfonos, los porcentajes engañan. */
 const MIN_PHONES = 10;
 const TYPES: Record<string, string> = { PRODUCT_APPROVED: 'Producto validado', BROADCAST: 'Mensaje a todos', FINISH_ONBOARDING: 'Terminá tu registro' };
+const REACH = { title: 'A quién le podemos avisar', note: 'De los que usaron la app desde que empiezan estas fechas' };
+const SENT = { title: 'Persona por persona', note: 'Los últimos 200. El nombre aparece si aceptó la Política de Privacidad nueva.' };
+const SIGNUP_STEPS = ['Abrieron la app', 'Vieron la bienvenida', 'Abrieron “Crear cuenta” con mail', 'Pidieron el código', 'Pusieron el código', 'Entraron con mail'];
 const STATUSES = ['opened', 'ignored', 'unknown', 'noPhone', 'failed'];
 const STEP_TEXT: Record<string, string> = {
   signup: 'Crear cuenta con mail', verify: 'Poner el código', resend: 'Reenviar el código', account: 'Crear la cuenta en Vokkado',
@@ -31,8 +34,31 @@ export function ReachPanel({ notices, period, includeTeam, version }: {
   const devices = useMetric(JSON.stringify([period, includeTeam, version]), () => AppMetricsService.getDevices(period, includeTeam), 'No se pudieron cargar los teléfonos. Probá de nuevo en unos segundos.');
   return (
     <>
-      <Loaded metric={notices}>{(data) => <Notices data={data} />}</Loaded>
-      <div className="vk-below"><Loaded metric={devices}>{(data) => <Phones data={data} />}</Loaded></div>
+      <Loaded metric={notices} skeleton={(
+        <>
+          <div className="vk-grid two">
+            <Card {...REACH}>
+              <p className="vk-big"><Bone width="1.6ch" /> <span><Bone width="130px" /></span></p>
+              <div className="vk-track"><i className="vk-block" style={{ width: '35%' }} /></div>
+              <RowBones rows={4} end="number" />
+            </Card>
+            <Card title="Avisos mandados"><RowBones rows={3} shape="icon" end="chip" /></Card>
+          </div>
+          <Card className="vk-below" {...SENT} side={<span className="vk-select vk-block" />}><RowBones end="chip" pager /></Card>
+        </>
+      )}>
+        {(data) => <Notices data={data} />}
+      </Loaded>
+      <div className="vk-below">
+        <Loaded metric={devices} skeleton={(
+          <div className="vk-grid two">
+            <Card title="Permisos del teléfono"><RowBones rows={4} end="number" /></Card>
+            <Card title="Registro paso a paso"><StepBones labels={SIGNUP_STEPS.slice(0, 4)} /></Card>
+          </div>
+        )}>
+          {(data) => <Phones data={data} />}
+        </Loaded>
+      </div>
     </>
   );
 }
@@ -42,7 +68,7 @@ function Notices({ data }: { data: NotificationsReport }) {
   return (
     <>
       <div className="vk-grid two">
-        <Card title="A quién le podemos avisar" note="De los que usaron la app desde que empiezan estas fechas">
+        <Card {...REACH}>
           <p className="vk-big">{number(reach.on)} <span>de {count(reach.people, 'persona', 'personas')}</span></p>
           <div className="vk-track"><i style={{ width: `${reach.people ? (reach.on / reach.people) * 100 : 0}%` }} /></div>
           <ul className="vk-rows">
@@ -89,7 +115,7 @@ function Sent({ people }: { people: NotificationsReport['people'] }) {
   const [status, setStatus] = useState('');
   const present = STATUSES.filter((s) => people.some((p) => p.status === s));
   return (
-    <Card className="vk-below" title="Persona por persona" note="Los últimos 200. El nombre aparece si aceptó la Política de Privacidad nueva." side={(
+    <Card className="vk-below" {...SENT} side={(
       <select className="vk-select" aria-label="Mostrar" value={status} onChange={(e) => setStatus(e.target.value)}>
         <option value="">Todos</option>
         {present.map((s) => <option key={s} value={s}>{PUSH_STATUS[s]}</option>)}
@@ -135,11 +161,7 @@ function Phones({ data }: { data: DevicesReport }) {
             <Empty title={s?.opened ? `${count(s.opened, 'instalación nueva', 'instalaciones nuevas')} en estas fechas` : 'Faltan instalaciones nuevas'}>Aparece a partir de {MIN_PHONES} teléfonos: con menos, los porcentajes engañan.</Empty>
           ) : (
             <>
-              <Steps steps={[
-                { label: 'Abrieron la app', value: s.opened }, { label: 'Vieron la bienvenida', value: s.welcome },
-                { label: 'Abrieron “Crear cuenta” con mail', value: s.emailForm }, { label: 'Pidieron el código', value: s.emailSent },
-                { label: 'Pusieron el código', value: s.emailConfirmed }, { label: 'Entraron con mail', value: s.emailSignedIn },
-              ]} />
+              <Steps steps={[s.opened, s.welcome, s.emailForm, s.emailSent, s.emailConfirmed, s.emailSignedIn].map((value, i) => ({ label: SIGNUP_STEPS[i], value }))} />
               {s.stuckOnCode > 0 && <p className="vk-drop">{number(s.stuckOnCode)} pidieron el código y no lo pusieron: no tienen cuenta todavía.</p>}
             </>
           )}

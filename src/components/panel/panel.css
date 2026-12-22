@@ -6,6 +6,8 @@
   --vk-mist: #f1f1f1;
   --vk-idle: #ededed;
   --vk-hover: #f6f6f6;
+  /* Los datos que todavía no llegaron. */
+  --vk-bone: #e4e4e4;
   --vk-soft: #5a5a5a;
   /* Grises de los gráficos: la línea de antes y las barras que no son la principal. */
   --vk-dim: #9a9a9a;
@@ -117,9 +119,11 @@ button.vk-square:disabled { opacity: 0.3; cursor: default; }
 .vk-kpi { display: flex; flex-direction: column; padding: 18px 22px 16px; border: 0; border-right: 1px solid var(--vk-line); background: var(--vk-hover); text-align: left; transition: background 0.15s ease; }
 .vk-kpi:last-child { border-right: 0; }
 .vk-kpi:hover { background: var(--color-surface); }
+.vk-kpi.on,
 .vk-kpi[aria-pressed='true'] { background: var(--color-surface); box-shadow: 0 1px 0 var(--color-surface); }
 .vk-page .vk-kpi:focus-visible { outline-offset: -3px; }
 .vk-kpi > span { font-size: 14px; font-weight: 500; color: var(--vk-soft); }
+.vk-kpi.on > span,
 .vk-kpi[aria-pressed='true'] > span { color: var(--color-primary-dark); font-weight: 600; }
 .vk-kpi strong { margin: 2px 0 4px; font-size: 34px; font-weight: 700; line-height: 1.2; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
 .vk-kpi small { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-height: 24px; font-size: 13px; color: var(--vk-soft); }
@@ -177,6 +181,36 @@ button.vk-square:disabled { opacity: 0.3; cursor: default; }
 .vk-details summary::-webkit-details-marker { display: none; }
 .vk-details .vk-caret { flex-shrink: 0; transition: transform 0.15s ease; }
 .vk-details[open] .vk-caret { transform: rotate(180deg); }
+
+/* Mientras carga. El brillo es uno solo por tarjeta y va por debajo de los títulos. */
+.vk-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.vk-bone { display: inline-block; max-width: 100%; height: 0.78em; border-radius: 6px; background: var(--vk-bone); vertical-align: -0.04em; }
+.vk-page .vk-block { background: var(--vk-bone); color: transparent; }
+.vk-chip.vk-block { flex-shrink: 0; width: 74px; height: 22px; }
+.vk-button.vk-block { flex-shrink: 0; width: 82px; }
+.vk-seg.vk-block { width: 216px; height: 44px; background: var(--vk-idle); }
+.vk-select.vk-block { width: 150px; }
+.vk-skeleton .vk-drop { background: var(--vk-idle); }
+.vk-skeleton { animation: vk-in 0.2s ease 0.1s backwards; }
+.vk-skeleton button { pointer-events: none; }
+.vk-skeleton .vk-card { position: relative; overflow: hidden; }
+.vk-skeleton .vk-card::after,
+.vk-shine::after { content: ''; position: absolute; z-index: 1; inset: 0; background: linear-gradient(100deg, transparent 30%, #ffffffb3 50%, transparent 70%); transform: translateX(-100%); animation: vk-shine 1.6s ease-in-out infinite; pointer-events: none; }
+.vk-shine { position: relative; overflow: hidden; }
+.vk-skeleton h2,
+.vk-skeleton .vk-head > :last-child:not(.vk-block),
+.vk-skeleton .vk-step > div > span,
+.vk-skeleton .vk-kpi > span { position: relative; z-index: 2; }
+.vk-arrived { animation: vk-in 0.25s ease; }
+@keyframes vk-in { from { opacity: 0; } }
+@keyframes vk-shine { 60%, 100% { transform: translateX(100%); } }
+
+.vk-chart-bones { position: absolute; inset: 14px 14px 30px 34px; display: flex; flex-direction: column; justify-content: space-between; }
+.vk-chart-bones > span { position: relative; height: 0; border-top: 1px solid #ebebeb; }
+.vk-chart-bones > span > i { position: absolute; top: -5px; left: -30px; height: 9px; }
+.vk-chart .vk-chart-bones svg { inset: 0; width: 100%; height: 100%; }
+.vk-chart .vk-chart-bones path { stroke: var(--vk-bone); }
+.vk-chart-bones p { position: absolute; top: calc(100% + 12px); right: 0; left: 0; display: flex; justify-content: space-between; font-size: 12px; }
 
 /* Paneles que cuelgan de un botón */
 .vk-anchor { position: relative; }
@@ -331,6 +365,13 @@ button.vk-square:disabled { opacity: 0.3; cursor: default; }
 .vk-switch input::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: transform 0.15s ease; }
 .vk-switch input:checked { background: var(--color-primary-dark); }
 .vk-switch input:checked::after { transform: translateX(20px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .vk-skeleton,
+  .vk-arrived,
+  .vk-skeleton .vk-card::after,
+  .vk-shine::after { animation: none; }
+}
 
 @media (max-width: 1180px) {
   .vk-grid.three { grid-template-columns: repeat(2, minmax(0, 1fr)); }
