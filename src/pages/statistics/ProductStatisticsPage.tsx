@@ -15,7 +15,7 @@ import './Statistics.css';
 
 const FILTERS = ['gender', 'ageBucket'] as const;
 const PAGE_SIZE = 8;
-const ZONES = 7;
+const ZONES = 9;
 const SCORES = { title: 'Qué puntaje tiene lo que escanean', note: 'Cuántos escaneos en cada nivel' };
 const VERDICTS = { title: 'Qué les dijo la app', note: 'El veredicto personal, en cada escaneo' };
 const NOWHERE: ProductsReport['map']['points'] = [];
