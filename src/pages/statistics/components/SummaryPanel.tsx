@@ -7,7 +7,7 @@ import type { ActivityTab } from '../ActivityPage';
 import { ActivityChart, type ChartPoint } from './ActivityChart';
 import { Card, Chip, Empty, Loaded, Segmented, Steps } from './ActivityBits';
 import type { Pending } from './missing';
-import { addDays, comparable, dayMonth, defaultGroup, longDay, monthName, monthStart, previousOf, rangeText, today } from './period';
+import { addDays, FIRST_DAY, comparable, dayMonth, defaultGroup, longDay, monthName, monthStart, previousOf, rangeText, today } from './period';
 import { count, initials, number, percent } from './text';
 import { useMetric } from './useMetric';
 
@@ -96,7 +96,9 @@ function Plot({ data, filters, measure, group, onGroup }: {
   // Las aperturas se guardan hace poco: no hay período anterior para comparar.
   const compare = !data.team && measure !== 'opened' && comparable(filters.period);
   const points = data.series.map((p): ChartPoint => {
-    const total = p[measure];
+    // Antes del primer día no se guardaban los escaneos: no es que fueran cero.
+    const unknown = (measure === 'active' || measure === 'scans') && p.end < FIRST_DAY;
+    const total = unknown ? null : p[measure];
     const team = total === null ? undefined : p.team?.[measure];
     const before = compare ? p.previous[measure] : undefined;
     return {

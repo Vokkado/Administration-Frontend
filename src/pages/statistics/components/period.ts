@@ -40,6 +40,9 @@ export function agoText(at: string) {
 }
 export const hourText = (at: string) => new Date(at).toLocaleTimeString('es-UY', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: ZONE });
 
+/** Con lo que arranca la pantalla. Doce meses y no "este año": en enero quedaría casi vacío. */
+export const lastYear = (): Period => ({ from: addDays(today(), -364), to: today() });
+
 export function presets(): { label: string; period: Period }[] {
   const to = today();
   const monday = addDays(to, -weekday(to));
@@ -54,7 +57,8 @@ export function presets(): { label: string; period: Period }[] {
     { label: 'Semana pasada', period: { from: addDays(monday, -7), to: addDays(monday, -1) } },
     { label: 'Este mes', period: { from: monthStart(to), to } },
     { label: 'Mes pasado', period: { from: monthStart(to, -1), to: addDays(monthStart(to), -1) } },
-    { label: 'Todo', period: { from: FIRST_DAY, to } },
+    { label: 'Este año', period: { from: `${to.slice(0, 4)}-01-01`, to } },
+    { label: 'Últimos 12 meses', period: lastYear() },
   ];
 }
 export const samePeriod = (a: Period, b: Period) => a.from === b.from && a.to === b.to;
