@@ -16,6 +16,11 @@ import './Statistics.css';
 
 const ALL = 'ALL';
 
+const TEAM_OPTIONS: FilterOption[] = [
+  { value: 'no', label: 'Sin socios' },
+  { value: 'si', label: 'Con socios' },
+];
+
 const GENDER_OPTIONS: FilterOption[] = [
   { value: ALL, label: 'Todos' },
   { value: 'male', label: 'Masculino' },
@@ -37,6 +42,8 @@ export function UserStatisticsPage() {
   const userStats = useUserLeaderboard();
 
   const [dateRange, setDateRange] = useState<DateRange | null>(null);
+  const [team, setTeam] = useState('no');
+  const withTeam = team === 'si';
   const [gender, setGender] = useState<string>(ALL);
   const [ageBucket, setAgeBucket] = useState<string>(ALL);
   const [totals, setTotals] = useState<UserStats | null>(null);
@@ -48,11 +55,12 @@ export function UserStatisticsPage() {
       gender: gender === ALL ? null : (gender as GenderFilter),
       ageBucket: ageBucket === ALL ? null : (ageBucket as AgeBucketFilter),
       dateRange,
+      withTeam,
     })
       .then((s) => { if (active) { setTotals(s); setTotalsError(false); } })
       .catch(() => { if (active) { setTotals(null); setTotalsError(true); } });
     return () => { active = false; };
-  }, [gender, ageBucket, dateRange]);
+  }, [gender, ageBucket, dateRange, withTeam]);
 
   return (
     <AdminLayout className="page-statistics">
@@ -60,8 +68,8 @@ export function UserStatisticsPage() {
         title="Estadísticas de usuarios"
         description="Totales de usuarios registrados y ranking de contribuidores por puntos (productos aprobados + reportes/sugerencias válidos) y actividad."
         count={userStats.total}
-        countLabel="usuarios"
-        countLabelSingular="usuario"
+        countLabel="usuarios en el ranking"
+        countLabelSingular="usuario en el ranking"
       />
 
       {userStats.error && <NotificationBanner type="error" message={userStats.error} />}
@@ -72,6 +80,7 @@ export function UserStatisticsPage() {
       </div>
 
       <div className="statistics-platform-filters">
+        <FilterButtonGroup label="Cuentas:" options={TEAM_OPTIONS} value={team} onChange={setTeam} />
         <FilterButtonGroup label="Género:" options={GENDER_OPTIONS} value={gender} onChange={setGender} />
         <FilterButtonGroup label="Edad:" options={AGE_OPTIONS} value={ageBucket} onChange={setAgeBucket} />
       </div>

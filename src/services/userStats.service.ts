@@ -16,6 +16,7 @@ export interface UserStatsFilters {
   gender?: GenderFilter | null;
   ageBucket?: AgeBucketFilter | null;
   dateRange?: UserStatsDateRange | null;
+  withTeam?: boolean;
 }
 
 export interface UserStats {
@@ -34,6 +35,7 @@ export class UserStatsService {
       qs.append('from', filters.dateRange.from.toISOString());
       qs.append('to', filters.dateRange.to.toISOString());
     }
+    if (!filters.withTeam) qs.append('team', 'no');
     const suffix = qs.toString() ? `?${qs.toString()}` : '';
     const res = await apiService.get<any>(`/users/stats${suffix}`);
     const data = res.data ?? res;
