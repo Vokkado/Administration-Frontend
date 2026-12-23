@@ -7,7 +7,7 @@ import {
   IoBarChart, IoBarChartOutline, IoBarcode, IoBarcodeOutline, IoBriefcase, IoBriefcaseOutline, IoBug, IoBugOutline,
   IoCard, IoCardOutline, IoCheckmarkDoneCircle, IoCheckmarkDoneCircleOutline, IoColorWand, IoColorWandOutline, IoCube,
   IoCubeOutline, IoDocumentText, IoDocumentTextOutline, IoFlag, IoFlagOutline, IoGitNetwork, IoGitNetworkOutline, IoGrid, IoGridOutline, IoHelpCircle,
-  IoHelpCircleOutline, IoKey, IoKeyOutline, IoLeaf, IoLeafOutline, IoMailUnread, IoMailUnreadOutline, IoMedal,
+  IoHelpCircleOutline, IoKey, IoKeyOutline, IoLeaf, IoLeafOutline, IoLockClosed, IoLockClosedOutline, IoMailUnread, IoMailUnreadOutline, IoMedal,
   IoMedalOutline, IoNotifications, IoNotificationsOutline, IoOptions, IoOptionsOutline, IoPeople, IoPeopleOutline,
   IoPerson, IoPersonOutline, IoPhonePortrait, IoPhonePortraitOutline, IoPricetag, IoPricetagOutline, IoPulse,
   IoPulseOutline, IoRemoveCircle, IoRemoveCircleOutline, IoRibbon, IoRibbonOutline, IoShieldCheckmark,
@@ -106,6 +106,7 @@ export const PANEL_SECTIONS: PanelSectionConfig[] = [
         cards: [
           { title: 'Accesos y roles', description: 'Administra las cuentas y qué rol tiene cada una', path: '/users', icon: IoKeyOutline, iconActive: IoKey, words: 'usuarios permisos admin editor' },
           { title: 'Solicitudes de acceso', description: 'Aprobá o rechazá los pedidos de acceso al panel', path: '/access-requests', icon: IoMailUnreadOutline, iconActive: IoMailUnread },
+          { title: 'Seguridad', description: 'Quién entró al panel, quién quiso entrar sin permiso y qué ataques llegaron', path: '/security', icon: IoLockClosedOutline, iconActive: IoLockClosed, words: 'ataques bots ips intentos login registro' },
         ],
       },
     ],
