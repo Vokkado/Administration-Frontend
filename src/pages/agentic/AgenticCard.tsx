@@ -1,11 +1,12 @@
 /**
- * Mosaico del inicio del Workflow de validación (antes "Agentic Validator"): igual a los demás, el doble de ancho, con el
- * estado de la cola y cuántos productos dejó listos.
+ * Mosaico del inicio del Workflow de validación (antes "Agentic Validator"): como los demás, el doble de ancho, con la
+ * palta animada en el lugar del ícono, el estado de la cola y cuántos productos dejó listos.
  */
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Bone, number } from '../../components/panel';
 import type { PanelCardConfig } from '../../config/panelSections';
+import { Palta } from './Palta';
 import { AgenticService, type AgenticSummary } from '../../services/agentic.service';
 import './AgenticCard.css';
 
@@ -17,14 +18,13 @@ export function AgenticCard({ card }: { card: PanelCardConfig }) {
     AgenticService.summary().then((d) => alive && setSummary(d)).catch(() => alive && setFailed(true));
     return () => { alive = false; };
   }, []);
-  const { icon: Icon, iconActive: IconActive } = card;
   const running = summary?.counts.running ?? 0;
   const queued = summary?.counts.queued ?? 0;
   const status = running || queued ? `${number(running)} trabajando, ${number(queued)} en cola` : 'Nada en marcha';
 
   return (
     <Link to={card.path} className="dashboard-tile workflow-tile" title={card.description}>
-      <span className="vk-icon" aria-hidden="true"><Icon /><IconActive /></span>
+      <span className="workflow-tile-palta"><Palta width={36} background="var(--color-surface)" /></span>
       <span className="workflow-tile-text">
         <span className="dashboard-tile-title">{card.title}</span>
         <span className="workflow-tile-status">
