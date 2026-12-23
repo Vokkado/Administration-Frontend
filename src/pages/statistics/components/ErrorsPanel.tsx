@@ -31,6 +31,23 @@ const REQUESTS: [RegExp, string][] = [
   [/metrics\/errors$/, 'Leer los errores de esta pantalla'],
   [/alternatives$/, 'Buscar alternativas a un producto'],
   [/\/prices/, 'Ver precios'],
+  // Los de la web de nutricionistas. El orden importa: primero los más específicos.
+  [/\/dashboard\/?$/, 'Abrir el inicio'],
+  [/api\/statistics\/?$/, 'Abrir las estadísticas'],
+  [/billing\/me$/, 'Ver el plan de la cuenta'],
+  [/audit-logs/, 'Ver el historial de cambios'],
+  [/profile\/branding$/, 'Datos para documentos'],
+  [/profile\/(preferences|seen-notices)$/, 'Preferencias de la cuenta'],
+  [/consultations\/:id\/assessment/, 'Evaluación de la consulta'],
+  [/consultations\/:id\/intervention$/, 'Intervención de la consulta'],
+  [/consultations\/:id\/prescription$/, 'Plan alimentario de la consulta'],
+  [/anthropometry$/, 'Antropometría'],
+  [/\/labs$/, 'Análisis de laboratorio'],
+  [/diagnoses$/, 'Diagnósticos'],
+  [/api\/patients\/?$/, 'Lista de pacientes'],
+  [/api\/patients\/:id$/, 'Ficha de un paciente'],
+  [/api\/appointments\/?$/, 'Turnos'],
+  [/pes-taxonomy/, 'Lista de diagnósticos para elegir'],
 ];
 const inWords = (list: [RegExp, string][], text: string) => list.find(([pattern]) => pattern.test(text))?.[1];
 /** Los ids largos no dicen nada: se muestran como "…". */
@@ -77,6 +94,8 @@ export function ServerErrors({ metric, period }: { metric: Metric<ErrorsReport>;
 }
 
 function Server({ data, period }: { data: ErrorsReport; period: Period }) {
+  // A veces el servidor contesta mal sin guardar el motivo: se dice, para que la lista sume lo mismo que el total.
+  const unexplained = data.errors - data.problems.reduce((sum, p) => sum + p.count, 0);
   const slowest = Math.max(1, ...data.slow.map((s) => s.p95));
   return (
     <>
@@ -97,7 +116,7 @@ function Server({ data, period }: { data: ErrorsReport; period: Period }) {
       </div>
       <div className="vk-grid two top vk-below">
         <Card title="Qué falló en el servidor">
-          {data.problems.length === 0 ? <Empty title="Ningún error en estas fechas" /> : (
+          {data.problems.length === 0 ? <Empty title={data.errors ? 'Los errores de estas fechas no guardaron el motivo' : 'Ningún error en estas fechas'} /> : (
             <Paged items={data.problems} size={6}>
               {(page) => (
                 <ul className="vk-rows">
@@ -111,6 +130,7 @@ function Server({ data, period }: { data: ErrorsReport; period: Period }) {
               )}
             </Paged>
           )}
+          {data.problems.length > 0 && data.problems.length < 30 && unexplained > 0 && <p className="vk-sub vk-after">Y {count(unexplained, 'error más, que no guardó', 'errores más, que no guardaron')} el motivo.</p>}
         </Card>
         <Card {...SLOW}>
           {data.slow.length === 0 ? <Empty title="Nada se usó tanto en estas fechas" /> : data.slow.slice(0, 8).map((s) => (

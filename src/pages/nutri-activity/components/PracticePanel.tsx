@@ -1,7 +1,7 @@
 import { BarBones, Bars, Card, count, Empty, FigureBones, Figures, Loaded, number, StepBones, Steps, useMetric } from '../../../components/panel';
 import type { Period } from '../../../services/appMetrics.service';
 import { NutriMetricsService, type PracticeReport } from '../../../services/nutriMetrics.service';
-import { PHASES } from '../labels';
+import { ENOUGH, PHASES } from '../labels';
 
 const CARDS = {
   consultations: { title: 'Consultas', note: 'Las que empezaron en estas fechas' },
@@ -79,7 +79,7 @@ function Closing({ data }: { data: PracticeReport['consultations'] }) {
         <>
           <Steps steps={[data.closed, data.withPlan, data.delivered, data.withControl].map((value, i) => ({ label: CLOSING[i], value }))} />
           {/* Más de cuatro horas abierta no es lo que duró: es que se cerró después. */}
-          {data.minutes !== null && <p className="vk-sub vk-after">Lo normal es que dure {count(data.minutes, 'minuto', 'minutos')}, mirando {data.sameDay === data.closed ? 'todas' : `las ${number(data.sameDay)} que se cerraron en menos de 4 horas`}.</p>}
+          {data.minutes !== null && data.sameDay >= ENOUGH && <p className="vk-sub vk-after">Lo normal es que dure {count(data.minutes, 'minuto', 'minutos')}, mirando {data.sameDay === data.closed ? 'todas' : `las ${number(data.sameDay)} que se cerraron en menos de 4 horas`}.</p>}
         </>
       )}
     </Card>

@@ -7,7 +7,7 @@ import {
 } from '../../../components/panel';
 import type { Period, SeriesGroup } from '../../../services/appMetrics.service';
 import { NutriMetricsService, type NutriActivityReport, type NutriMeasure, type NutriUsageReport } from '../../../services/nutriMetrics.service';
-import { DEVICES, featureName, screenName } from '../labels';
+import { DEVICES, ENOUGH, featureName, screenName } from '../labels';
 import type { NutriTab } from '../NutriActivityPage';
 
 const MEASURES: Measure<NutriMeasure>[] = [
@@ -85,7 +85,7 @@ function Funnel({ data: { funnel, teamFunnel }, includeTeam }: { data: NutriActi
         <>
           <Steps steps={steps} />
           {drops[worst] > 0 && <p className="vk-drop">El corte más grande: <b>{number(drops[worst])} de {number(steps[worst - 1].value)}</b> no {FUNNEL_STEPS[worst].lost}.</p>}
-          {funnel.daysToClose !== null && <p className="vk-sub vk-after">{funnel.daysToClose < 1 ? 'La mitad cerró su primera consulta el mismo día.' : `La mitad cerró su primera consulta antes de los ${number(Math.ceil(funnel.daysToClose))} días.`}</p>}
+          {funnel.daysToClose !== null && funnel.closed >= ENOUGH && <p className="vk-sub vk-after">{funnel.daysToClose < 1 ? 'De los que cerraron una consulta, la mitad lo hizo el mismo día.' : `De los que cerraron una consulta, la mitad lo hizo antes de los ${number(Math.ceil(funnel.daysToClose))} días.`}</p>}
         </>
       )}
     </Card>

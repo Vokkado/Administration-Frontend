@@ -52,3 +52,6 @@ export function screenName(screen: string): string {
 export const PHASES: Record<string, string> = { ASSESSMENT: 'Evaluación', DIAGNOSIS: 'Diagnóstico', INTERVENTION: 'Intervención', MONITORING: 'Monitoreo' };
 export const LICENSE: Record<string, string> = { approved: 'Matrícula verificada', pending: 'Matrícula sin revisar', rejected: 'Matrícula rechazada' };
 export const DEVICES: Record<string, string> = { phone: 'Teléfono', tablet: 'Tablet', computer: 'Computadora' };
+
+/** Con menos casos que estos, decir qué es "lo normal" engaña: sale de una o dos consultas. */
+export const ENOUGH = 5;
