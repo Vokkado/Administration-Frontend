@@ -1,28 +1,34 @@
 /**
- * La palta del Workflow de validación, con los colores del logo. Decorativa (aria-hidden). Una franja de puntos finos la
- * recorre de arriba a abajo, como un escaneo: los puntos están quietos, en píxeles justos para que no se borroneen, y lo
- * que se mueve es la luz que los deja ver. Con "reducir movimiento" no se ven (CSS).
+ * La palta de puntitos del Workflow de validación: cáscara verde oscuro, pulpa verde claro, carozo marrón que late y una
+ * franja que la "escanea". Decorativa (aria-hidden). Las animaciones se apagan con "reducir movimiento" (CSS).
  */
 import { useId } from 'react';
 
-const SHAPE = 'M22 1.5C15.6 1.5 13 7 11.6 13.2C10 20.4 2.5 24.6 2.5 35.2C2.5 45.6 11 52.5 22 52.5C33 52.5 41.5 45.6 41.5 35.2C41.5 24.6 34 20.4 32.4 13.2C31 7 28.4 1.5 22 1.5Z';
-const INSIDE = 'translate(22 28.5) scale(0.87) translate(-22 -28.5)';
+const SHAPE = 'M100 10 C 70 10, 58 45, 52 80 C 46 112, 18 140, 18 180 C 18 228, 56 255, 100 255 C 144 255, 182 228, 182 180 C 182 140, 154 112, 148 80 C 142 45, 130 10, 100 10 Z';
+const INNER = 'M100 32 C 80 32, 73 60, 68 90 C 62 122, 38 147, 38 182 C 38 218, 67 236, 100 236 C 133 236, 162 218, 162 182 C 162 147, 138 122, 132 90 C 127 60, 120 32, 100 32 Z';
 
-export function Palta() {
-  const id = useId().replace(/:/g, '');
+export function Palta({ width = 160, background = '#FCFCFC', scanning = true, className }: { width?: number; background?: string; scanning?: boolean; className?: string }) {
+  const uid = useId().replace(/:/g, '');
+  const height = Math.round((width * 260) / 200);
   return (
-    <svg aria-hidden="true" className="palta" width="44" height="54">
+    <svg aria-hidden="true" width={width} height={height} viewBox="0 0 200 260" className={className} style={{ overflow: 'visible' }}>
       <defs>
-        <pattern id={`${id}-dots`} width="3" height="3" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1.1" /></pattern>
-        <linearGradient id={`${id}-light`} x2="0" y2="1"><stop stopColor="#000" /><stop offset="0.7" stopColor="#fff" /><stop offset="1" stopColor="#000" /></linearGradient>
-        <mask id={`${id}-band`} maskUnits="userSpaceOnUse" x="0" y="0" width="44" height="54"><rect className="palta-band" y="-26" width="44" height="26" fill={`url(#${id}-light)`} /></mask>
-        <clipPath id={`${id}-in`}><path d={SHAPE} transform={INSIDE} /></clipPath>
+        {/* Puntos finos y juntos: se usa chica, y si quedan separados se ve lavada. */}
+        <pattern id={`skin-${uid}`} width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="3.5" fill="var(--palta-skin)" /></pattern>
+        <pattern id={`flesh-${uid}`} width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="3.5" fill="var(--palta-flesh)" /></pattern>
+        <pattern id={`pit-${uid}`} width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="3.5" fill="var(--palta-pit)" /></pattern>
+        <clipPath id={`clip-${uid}`}><path d={SHAPE} /></clipPath>
       </defs>
-      <path className="palta-skin" d={SHAPE} />
-      <path className="palta-flesh" d={SHAPE} transform={INSIDE} />
-      <g mask={`url(#${id}-band)`}><rect width="44" height="54" fill={`url(#${id}-dots)`} clipPath={`url(#${id}-in)`} /></g>
-      <circle className="palta-pit" cx="22" cy="35" r="8.4" />
-      <path className="palta-shine" d="M17.2 33.2A5.4 5.4 0 0 1 21 29.6" />
+      <path d={SHAPE} fill={`url(#skin-${uid})`} />
+      <path d={INNER} fill={background} />
+      <path d={INNER} fill={`url(#flesh-${uid})`} className="av-twinkle" />
+      <circle cx="100" cy="180" r="40" fill={background} />
+      <circle cx="100" cy="180" r="40" fill={`url(#pit-${uid})`} className="av-pit" />
+      {scanning && (
+        <g clipPath={`url(#clip-${uid})`}>
+          <rect x="0" y="-44" width="200" height="44" fill="var(--palta-scan)" opacity="0.35" className="av-scan" />
+        </g>
+      )}
     </svg>
   );
 }

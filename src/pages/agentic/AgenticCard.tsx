@@ -26,7 +26,7 @@ export function AgenticCard({ card, adminOnly }: { card: PanelCardConfig; adminO
   return (
     <Link to={card.path} className="dashboard-tile workflow-tile" title={card.description}>
       {adminOnly && <AdminDot />}
-      <Palta />
+      <span className="workflow-tile-palta"><Palta width={36} background="var(--color-surface)" /></span>
       <span className="workflow-tile-text">
         <span className="dashboard-tile-title">{card.title}</span>
         <span className="workflow-tile-status">
