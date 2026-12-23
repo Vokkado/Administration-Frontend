@@ -68,7 +68,8 @@ export class AccessService {
 
   static async getMyAccessRequest(): Promise<AccessRequest | null> {
     const response = await apiService.get<ApiResponse<{ roles: string[]; requests: AccessRequest[] }>>(
-      '/access-requests/me'
+      // app: para que el registro de seguridad sepa que la cuenta quiso entrar a este panel.
+      `/access-requests/me?app=${PANEL_APP}`
     );
     return response.data.requests.find((r) => r.app === PANEL_APP) ?? null;
   }

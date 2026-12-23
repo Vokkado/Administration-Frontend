@@ -11,8 +11,6 @@
 
 /* Al cambiar de página, ordenar o buscar, las filas anteriores quedan atenuadas hasta que llegan las nuevas. */
 .dt-wrapper.is-loading tbody tr:not(.dt-skeleton-row) { opacity: 0.5; pointer-events: none; }
-.dt-skeleton-row td { height: 57px; }
-.dt-skeleton-bar { display: block; max-width: 180px; height: 12px; border-radius: 6px; background: var(--vk-bone); }
 
 /* Anchos fijos (`fixedLayout`): un título largo pasa a dos renglones y un nombre largo, a varios. */
 .dt-table.dt-fixed { table-layout: fixed; min-width: var(--dt-min-width, 0); }

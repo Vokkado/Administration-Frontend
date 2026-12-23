@@ -200,6 +200,7 @@ export function EnrichmentPage() {
     {
       key: 'select',
       header: '',
+      bone: { photo: 16 },
       width: '44px',
       align: 'center',
       headerAction: (
@@ -216,7 +217,7 @@ export function EnrichmentPage() {
       ),
     },
     {
-      key: 'image', header: '', width: '56px', hideOnMobile: true, render: (p) => p.image
+      key: 'image', header: '', bone: { photo: 40 }, width: '56px', hideOnMobile: true, render: (p) => p.image
         ? <img src={p.image} alt="" style={{ width: 40, height: 40, borderRadius: 6, objectFit: 'contain', background: 'var(--vk-idle)' }} />
         : <div style={{ width: 40, height: 40, borderRadius: 6, background: 'var(--vk-idle)' }} />,
     },
@@ -225,6 +226,7 @@ export function EnrichmentPage() {
       // la traen separada, así que una columna entera quedaba en "—".
       key: 'name',
       header: 'Producto',
+      bone: 'Pulpa de tomate concentrada 1030 g',
       render: (p) => (
         <div className="enrich-name">
           <strong>{p.name}</strong>
@@ -235,12 +237,12 @@ export function EnrichmentPage() {
       ),
     },
     {
-      key: 'barcode', header: 'Código', hideOnMobile: true, width: '145px',
+      key: 'barcode', header: 'Código', bone: '7730907005210', hideOnMobile: true, width: '145px',
       render: (p) => <span style={{ fontVariantNumeric: 'tabular-nums', fontSize: 13 }}>{p.barcode || '—'}</span>,
     },
-    { key: 'source', header: 'Origen', hideOnMobile: true, width: '100px', render: (p) => p.source || '—' },
+    { key: 'source', header: 'Origen', bone: 'eldorado', hideOnMobile: true, width: '100px', render: (p) => p.source || '—' },
     {
-      key: 'lastEnrichAttemptAt', header: 'Intento', align: 'center', hideOnMobile: true, width: '110px',
+      key: 'lastEnrichAttemptAt', header: 'Intento', bone: 'Nunca', align: 'center', hideOnMobile: true, width: '110px',
       render: (p) => (
         <span
           style={{ fontSize: 13, color: p.lastEnrichAttemptAt ? 'var(--vk-soft)' : 'var(--vk-dim)' }}
@@ -251,7 +253,7 @@ export function EnrichmentPage() {
       ),
     },
     {
-      key: 'result', header: 'Resultado', width: '150px', align: 'center', hideOnMobile: true,
+      key: 'result', header: 'Resultado', bone: '—', width: '150px', align: 'center', hideOnMobile: true,
       render: (p) => renderResult(p.id) ?? <span style={{ color: 'var(--vk-dim)' }}>—</span>,
     },
   ];
@@ -357,6 +359,7 @@ export function EnrichmentPage() {
       )}
 
       <DataTable
+        actionsBone={{ buttons: ['Enriquecer'] }}
         className="enrich-table"
         columns={columns}
         data={items}

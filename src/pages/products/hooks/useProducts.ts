@@ -3,7 +3,7 @@
  */
 import { useState, useEffect, useCallback } from 'react';
 import { apiService } from '../../../services/api.service';
-import { ProductsService, type ProductSortBy } from '../../../services/products.service';
+import { ProductsService, type ProductSortBy, type ScoreFlag } from '../../../services/products.service';
 import { ValidationService } from '../../../services/validation.service';
 import type { DataTableSort } from '../../../components/ui/DataTable';
 import { usePaginatedList } from '../../../hooks/usePaginatedList';
@@ -72,9 +72,9 @@ export function useProducts() {
   const [filterInspected, setFilterInspected] = useState<string>('ALL');
   // 'NORMAL' (default) => productos normales | 'REFERENCE' => solo fichas reference (curaduría)
   const [filterReference, setFilterReference] = useState<string>('NORMAL');
-  // 'ALL' | 'approximate' (≈) | 'outdated' (calculado con reglas viejas)
+  // 'ALL' o uno de ScoreFlag
   const [filterScore, setFilterScore] = useState<string>('ALL');
-  const scoreFlag = filterScore === 'approximate' || filterScore === 'outdated' ? filterScore : undefined;
+  const scoreFlag = filterScore === 'ALL' ? undefined : filterScore as ScoreFlag;
 
   const categoryId = filterCategory === 'ALL'
     ? undefined

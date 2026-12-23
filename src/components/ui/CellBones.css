@@ -1,0 +1,14 @@
+.cell-bones { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; }
+.cell-bones > span:not([class]) { min-width: 0; }
+.cell-bones b { font-weight: 600; }
+.cell-bones small { display: block; margin-top: 2px; font-size: 12px; }
+.cell-bones .vk-bone:not(.text) { flex-shrink: 0; vertical-align: middle; }
+.cell-bones .cell-photo { max-width: none; border-radius: 8px; }
+.cell-bones .cell-circle { border-radius: 50%; }
+.cell-bones .cell-thumb { width: 28px; height: 42px; margin-right: -2px; }
+.cell-bones .action-btn { margin-right: -6px; }
+.cell-bones .action-btn .vk-bone { width: 18px; height: 18px; }
+.cell-bone { background: var(--vk-bone); color: transparent; user-select: none; }
+
+.badge.cell-bone,
+.btn.cell-bone { background: var(--vk-bone); color: transparent; }

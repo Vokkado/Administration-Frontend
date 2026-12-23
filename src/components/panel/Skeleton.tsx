@@ -133,3 +133,8 @@ export function ChartBones({ small = false }: { small?: boolean }) {
     </div>
   );
 }
+
+/** Un formulario: el nombre de cada campo y su casillero. */
+export function FormBones({ fields = 5 }: { fields?: number }) {
+  return several(fields).map((i) => <div key={i} className="vk-field-bones"><Bone width={`${90 + ((i * 37) % 60)}px`} /><i /></div>);
+}

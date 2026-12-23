@@ -50,6 +50,7 @@ const BadgesPage = lazyPage(() => import('./pages/statistics/BadgesPage'), 'Badg
 const LegalPage = lazyPage(() => import('./pages/legal/LegalPage'), 'LegalPage');
 const AppVersionsPage = lazyPage(() => import('./pages/app-versions/AppVersionsPage'), 'AppVersionsPage');
 const SessionsPage = lazyPage(() => import('./pages/sessions/SessionsPage'), 'SessionsPage');
+const SecurityPage = lazyPage(() => import('./pages/security/SecurityPage'), 'SecurityPage');
 const AccessRequestsPage = lazyPage(() => import('./pages/access-requests/AccessRequestsPage'), 'AccessRequestsPage');
 const ProfessionalVerificationsPage = lazyPage(() => import('./pages/professional-verifications/ProfessionalVerificationsPage'), 'ProfessionalVerificationsPage');
 
@@ -207,6 +208,15 @@ function App() {
               element={
                 <ProtectedRoute>
                   <AccessRequestsPage />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/security"
+              element={
+                <ProtectedRoute>
+                  <SecurityPage />
                 </ProtectedRoute>
               }
             />

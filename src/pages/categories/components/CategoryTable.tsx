@@ -9,6 +9,7 @@ import type { Category } from '../types';
 import { AdminOnly } from '../../../components/routing/AdminOnly';
 
 interface CategoryTableProps {
+  loading?: boolean;
   categories: Category[];
   onEdit: (category: Category) => void;
   onDelete: (category: Category) => void;
@@ -17,6 +18,7 @@ interface CategoryTableProps {
 }
 
 export function CategoryTable({
+  loading,
   categories,
   onEdit,
   onDelete,
@@ -27,6 +29,7 @@ export function CategoryTable({
     {
       key: 'name',
       header: 'Nombre',
+      bone: 'Azúcar y edulcorantes',
       render: (category) => (
         <>
           <strong>{category.name}</strong>
@@ -41,12 +44,14 @@ export function CategoryTable({
     {
       key: 'parent',
       header: 'Categoría Padre',
+      bone: 'Condimentos y aderezos',
       hideOnMobile: true,
       render: (category) => getParentName(category.parentCategoryId),
     },
     {
       key: 'products',
       header: 'Productos',
+      bone: { badge: '12' },
       render: (category) => (
         <span className="badge">{getProductsCount(category.id)}</span>
       ),
@@ -54,6 +59,7 @@ export function CategoryTable({
     {
       key: 'createdAt',
       header: 'Fecha de Creación',
+      bone: '5/1/2026',
       hideOnMobile: true,
       render: (category) =>
         new Date(category.createdAt).toLocaleDateString('es-UY'),
@@ -62,8 +68,10 @@ export function CategoryTable({
 
   return (
     <DataTable<Category>
+      actionsBone={{ icons: 2 }}
       columns={columns}
       data={categories}
+      loading={loading}
       emptyMessage="No hay categorías disponibles"
       keyExtractor={(category) => category.id}
       renderActions={(category) => (

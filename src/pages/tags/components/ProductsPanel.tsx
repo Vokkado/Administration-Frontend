@@ -57,6 +57,7 @@ export function ProductsPanel({
     {
       key: 'product',
       header: 'Producto',
+      bone: { photo: 40, title: 'Néctar de fruta 1,5 L', note: 'La Marca · Jugos' },
       render: (p) => (
         <div className="tags-product-cell">
           {p.image ? <img src={p.image} alt="" className="tags-product-thumb" loading="lazy" /> : <span className="tags-product-thumb" />}
@@ -74,6 +75,7 @@ export function ProductsPanel({
     {
       key: 'tags',
       header: 'Tags',
+      bone: { badge: 'Jugo y néctar' },
       hideOnMobile: true,
       render: (p) => <ProductTagChips product={p} />,
     },
@@ -144,6 +146,7 @@ export function ProductsPanel({
       )}
 
       <DataTable<TaggedProduct>
+        actionsBone={{ icons: 1 }}
         columns={columns}
         data={items}
         loading={loading}

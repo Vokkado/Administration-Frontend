@@ -2,9 +2,10 @@
  * Modal para otorgar/quitar roles a un usuario. Cada cambio se guarda al instante
  * (PUT/DELETE /admin/users/:userId/roles/:role) y el backend lo audita.
  */
+import { Skeleton, TextBone } from '../../../components/panel/Skeleton';
 
 import { useEffect, useState } from 'react';
-import { Button, LoadingSpinner, Modal } from '../../../components/ui';
+import { Button, Modal } from '../../../components/ui';
 import { apiService } from '../../../services/api.service';
 import { getApiMessage } from '../../../services/apiError';
 import { ROLES } from '../../../modules/auth/types';
@@ -71,7 +72,21 @@ export function UserRolesModal({ user, currentUserId, onClose, onRolesChanged }:
         </p>
 
         {loadingRoles ? (
-          <LoadingSpinner message="Cargando roles..." />
+          <Skeleton>
+            <ul className="user-roles-list">
+              {['Entra a todo el panel y puede cambiar todo', 'Valida productos y edita el catálogo', 'Usa la web de nutricionistas', 'Ve lo de nutricionistas'].map((like) => (
+                <li key={like}>
+                  <div className="user-role-option">
+                    <input type="checkbox" disabled />
+                    <span className="user-role-text">
+                      <span className="user-role-name"><TextBone like="Administrador" /></span>
+                      <span className="user-role-description"><TextBone like={like} /></span>
+                    </span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </Skeleton>
         ) : (
           <ul className="user-roles-list">
             {roles.map((role) => {

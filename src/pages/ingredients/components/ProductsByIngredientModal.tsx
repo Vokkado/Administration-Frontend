@@ -1,8 +1,8 @@
 /**
  * Modal para mostrar productos que contienen un ingrediente específico
  */
+import { Bone, Skeleton, TextBone } from '../../../components/panel/Skeleton';
 import { IoClose, IoCubeOutline } from 'react-icons/io5';
-import { LoadingSpinner } from '../../../components/ui';
 import { useState, useEffect } from 'react';
 import { apiService } from '../../../services/api.service';
 import { useBodyScrollLock } from '../../../components/ui/useBodyScrollLock';
@@ -100,7 +100,21 @@ export function ProductsByIngredientModal({
 
         <div className="modal-body">
           {loading ? (
-            <LoadingSpinner message="Cargando productos..." />
+            <Skeleton>
+              <div className="products-grid">
+                {[0, 1, 2, 3].map((i) => (
+                  <div key={i} className="product-card">
+                    <div className="product-image"><div className="no-image" /></div>
+                    <div className="product-info">
+                      <h4><TextBone like="Galletitas de avena 200 g" /></h4>
+                      <p className="product-brand"><Bone width="80px" /></p>
+                      <p className="product-barcode"><TextBone like="Código: 7730130002593" /></p>
+                      <p className="product-ingredients"><TextBone like="Ingredientes: harina de trigo, avena, azúcar, aceite, sal y aromatizante" /></p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </Skeleton>
           ) : error ? (
             <div className="error-message">
               <p>{error}</p>

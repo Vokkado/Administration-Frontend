@@ -76,11 +76,11 @@ export function ScoreFamiliesPanel() {
   };
 
   const columns: DataTableColumn<ScoreFamily>[] = [
-    { key: 'label', header: 'Familia', width: '26%', render: (f) => <span className="sf-label">{f.label}</span> },
-    { key: 'ceiling', header: 'Máximo', width: '90px', align: 'center', render: (f) => <span className="sf-ceiling">{f.ceiling}</span> },
-    { key: 'reason', header: 'Justificación (la ve el usuario)', render: (f) => <span className="sf-reason">{f.reason}</span> },
+    { key: 'label', header: 'Familia', bone: 'Aguas saborizadas con azúcar', width: '26%', render: (f) => <span className="sf-label">{f.label}</span> },
+    { key: 'ceiling', header: 'Máximo', bone: '65', width: '90px', align: 'center', render: (f) => <span className="sf-ceiling">{f.ceiling}</span> },
+    { key: 'reason', header: 'Justificación (la ve el usuario)', bone: 'aportan grasas buenas, pero se conservan en mucha sal', render: (f) => <span className="sf-reason">{f.reason}</span> },
     {
-      key: 'updatedAt', header: 'Editada', width: '110px', hideOnMobile: true,
+      key: 'updatedAt', header: 'Editada', bone: '22/11/2026', width: '110px', hideOnMobile: true,
       render: (f) => <span className="sf-date">{f.updatedAt ? new Date(f.updatedAt).toLocaleDateString('es-UY') : '—'}</span>,
     },
   ];
@@ -99,6 +99,7 @@ export function ScoreFamiliesPanel() {
       {!editing && <NotificationBanner type="error" message={error} />}
 
       <DataTable<ScoreFamily>
+        actionsBone={{ icons: 1 }}
         columns={columns}
         data={filtered}
         loading={loading}

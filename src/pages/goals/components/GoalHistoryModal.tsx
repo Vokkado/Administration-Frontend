@@ -1,8 +1,9 @@
 /**
  * Historial de cambios de una meta (de la auditoría del catálogo): quién, cuándo y qué cambió.
  */
+import { Skeleton, TextBone } from '../../../components/panel/Skeleton';
 import { useEffect, useState } from 'react';
-import { Button, LoadingSpinner, Modal } from '../../../components/ui';
+import { Button, Modal } from '../../../components/ui';
 import { GoalsService } from '../../../services/goals.service';
 import type { AdminGoal, GoalHistoryEntry, GoalParamValue } from '../../../services/goals.service';
 import { getApiMessage } from '../../../services/apiError';
@@ -40,7 +41,16 @@ function GoalHistory({ goal, onClose }: { goal: AdminGoal; onClose: () => void }
     <Modal show title={`Historial: ${goal.name}`} onClose={onClose} error={error} maxWidth="680px" className="page-goals">
       <div className="modal-body">
         {entries === null && !error ? (
-          <LoadingSpinner />
+          <Skeleton>
+            <ol className="goal-history">
+              {[0, 1, 2].map((i) => (
+                <li key={i} className="goal-history-item">
+                  <div className="goal-history-head"><strong><TextBone like="22/12/2026, 11:20" /></strong><span className="goal-muted"><TextBone like="correo@ejemplo.com" /></span></div>
+                  <ul className="goal-history-changes"><li><TextBone like="Cambió el texto que ve el usuario" /></li></ul>
+                </li>
+              ))}
+            </ol>
+          </Skeleton>
         ) : entries && entries.length === 0 ? (
           <p className="goal-muted">Todavía no hubo cambios desde el admin: tiene los valores iniciales.</p>
         ) : (

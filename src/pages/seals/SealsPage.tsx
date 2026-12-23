@@ -94,6 +94,7 @@ export function SealsPage() {
     {
       key: 'name',
       header: 'Nombre',
+      bone: { title: 'Sin gluten', note: 'GLUTEN_FREE' },
       width: '170px',
       render: (s) => (
         <div>
@@ -105,20 +106,23 @@ export function SealsPage() {
     {
       key: 'description',
       header: 'Descripción',
+      bone: 'Sello de la Asociación Celíaca del Uruguay. Indica que el producto es apto para personas celíacas.',
       hideOnMobile: true,
       render: (s) => <span className="td-long">{s.description || '—'}</span>,
     },
     {
       key: 'country',
       header: 'País',
+      bone: { badge: 'Uruguay' },
       align: 'center',
       width: '110px',
       render: (s) => <span className="badge badge-category">{s.countryCode ? COUNTRY[s.countryCode] ?? s.countryCode : 'Todos'}</span>,
     },
-    { key: 'sortOrder', header: 'Orden', align: 'center', width: '80px', hideOnMobile: true, render: (s) => s.sortOrder },
+    { key: 'sortOrder', header: 'Orden', bone: '1', align: 'center', width: '80px', hideOnMobile: true, render: (s) => s.sortOrder },
     {
       key: 'active',
       header: 'Estado',
+      bone: { badge: 'Activo' },
       align: 'center',
       width: '130px',
       render: (s) => (
@@ -145,6 +149,8 @@ export function SealsPage() {
       {error && <NotificationBanner type="error" message={error} />}
       {ok && <NotificationBanner type="success" message={ok} />}
       <DataTable<Seal>
+        actionsBone={{ icons: 1 }}
+        loadingRows={4}
         columns={columns}
         data={seals}
         loading={loading}

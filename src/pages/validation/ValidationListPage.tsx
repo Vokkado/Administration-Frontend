@@ -94,12 +94,12 @@ export function ValidationListPage() {
 
   const columns: DataTableColumn<ValidationQueueItem>[] = [
     {
-      key: 'image', header: '', width: '56px', hideOnMobile: true, render: (p) => p.image
+      key: 'image', header: '', bone: { photo: 40 }, width: '56px', hideOnMobile: true, render: (p) => p.image
         ? <img src={p.image} alt="" style={{ width: 40, height: 40, borderRadius: 6, objectFit: 'contain', background: 'var(--vk-idle)' }} />
         : <div style={{ width: 40, height: 40, borderRadius: 6, background: 'var(--vk-idle)' }} />,
     },
     {
-      key: 'name', header: 'Producto', render: (p) => (
+      key: 'name', header: 'Producto', bone: { title: 'Alfajor de dulce de frambuesa 60 g', note: 'correo@ejemplo.com' }, render: (p) => (
         <>
           <strong>{p.name}</strong>
           {p.uploaderEmail && (
@@ -143,15 +143,16 @@ export function ValidationListPage() {
         </>
       ),
     },
-    { key: 'brand', header: 'Marca', hideOnMobile: true, width: '160px', render: (p) => p.brand || '—' },
-    { key: 'barcode', header: 'Código', hideOnMobile: true, width: '170px', render: (p) => <span style={{ fontVariantNumeric: 'tabular-nums', fontSize: 13 }}>{p.barcode || '—'}</span> },
+    { key: 'brand', header: 'Marca', bone: 'La Marca', hideOnMobile: true, width: '160px', render: (p) => p.brand || '—' },
+    { key: 'barcode', header: 'Código', bone: '7798147781779', hideOnMobile: true, width: '170px', render: (p) => <span style={{ fontVariantNumeric: 'tabular-nums', fontSize: 13 }}>{p.barcode || '—'}</span> },
     {
-      key: 'photos', header: 'Fotos', hideOnMobile: true, width: '170px',
+      key: 'photos', header: 'Fotos', bone: { thumbs: 4 }, hideOnMobile: true, width: '170px',
       render: (p) => <LabelPhotoThumbs photos={p.labelPhotos} />,
     },
     {
       key: 'createdAt',
       header: 'Creado',
+      bone: '29/11/2026',
       sortable: true,
       align: 'center',
       hideOnMobile: true,
@@ -165,6 +166,7 @@ export function ValidationListPage() {
     {
       key: 'updatedAt',
       header: 'Actualizado',
+      bone: '30/11/2026',
       sortable: true,
       align: 'center',
       hideOnMobile: true,
@@ -176,7 +178,7 @@ export function ValidationListPage() {
       ),
     },
     {
-      key: 'counts', header: 'Vínculos', sortable: true, width: '140px', hideOnMobile: true, render: renderCounts,
+      key: 'counts', header: 'Vínculos', bone: { badge: '12' }, sortable: true, width: '140px', hideOnMobile: true, render: renderCounts,
     },
   ];
 
@@ -217,6 +219,7 @@ export function ValidationListPage() {
         }
       />
       <DataTable
+        actionsBone={{ buttons: ['Revisar →'] }}
         columns={columns}
         data={items}
         loading={loading}

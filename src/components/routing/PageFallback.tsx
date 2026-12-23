@@ -1,15 +1,15 @@
 import { Component, type ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
 import { PanelPage } from '../panel/PanelPage';
-import { RowBones, Skeleton } from '../panel/Skeleton';
+import { Bone, Skeleton } from '../panel/Skeleton';
 import { Button } from '../ui/Button';
 import './PageFallback.css';
 
-/** Lo que se ve mientras se baja una pantalla. */
+/** Mientras se baja una pantalla: solo el título en gris, porque todavía no se sabe qué forma tiene. */
 export function PageLoading() {
   return (
     <PanelPage>
-      <Skeleton><section className="vk-card"><RowBones rows={8} end="chip" /></section></Skeleton>
+      <div className="page-loading"><Skeleton><h1><Bone width="min(240px, 60%)" /></h1></Skeleton></div>
     </PanelPage>
   );
 }

@@ -59,6 +59,7 @@ export function GroupsPanel({
     {
       key: 'name',
       header: 'Grupo',
+      bone: 'Tipo de producto',
       render: (g) => (
         <div>
           <span className="td-name">{g.name}</span>
@@ -71,6 +72,7 @@ export function GroupsPanel({
     {
       key: 'scope',
       header: 'Aplica a',
+      bone: { badge: 'Todos los productos' },
       hideOnMobile: true,
       render: (g) =>
         g.scope === 'global' ? (
@@ -88,6 +90,7 @@ export function GroupsPanel({
     {
       key: 'kind',
       header: 'Lista',
+      bone: { badge: 'Cerrada' },
       align: 'center',
       width: '130px',
       hideOnMobile: true,
@@ -101,6 +104,7 @@ export function GroupsPanel({
     {
       key: 'tags',
       header: 'Tags',
+      bone: '24',
       align: 'center',
       width: '130px',
       render: (g) => (
@@ -117,6 +121,7 @@ export function GroupsPanel({
     {
       key: 'products',
       header: 'Productos',
+      bone: '310',
       align: 'center',
       width: '110px',
       hideOnMobile: true,
@@ -127,6 +132,7 @@ export function GroupsPanel({
   return (
     <>
       <DataTable<TagGroupSummary>
+        actionsBone={{ icons: 2 }}
         columns={columns}
         data={visible}
         loading={loading}

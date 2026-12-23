@@ -28,12 +28,14 @@ export function RestrictionTable({
     {
       key: 'name',
       header: 'Nombre',
+      bone: 'Alergia a la proteína de leche',
       // Sin ancho: Nombre y Descripción se reparten el sobrante.
       render: (restriction) => <span className="td-name">{restriction.name}</span>,
     },
     {
       key: 'description',
       header: 'Descripción',
+      bone: 'Evita leche de vaca y todos los productos derivados.',
       hideOnMobile: true,
       render: (restriction) => (
         <span className="td-description">{restriction.description || '-'}</span>
@@ -42,6 +44,7 @@ export function RestrictionTable({
     {
       key: 'type',
       header: 'Tipo',
+      bone: { badge: 'Alergia' },
       width: '110px',
       render: (restriction) => (
         <span className={`badge badge-${restriction.type.toLowerCase()}`}>
@@ -52,6 +55,7 @@ export function RestrictionTable({
     {
       key: 'mode',
       header: 'Modo',
+      bone: { badge: 'Evitar' },
       width: '100px',
       render: (restriction) => (
         <span className={`badge badge-mode-${restriction.mode.toLowerCase()}`}>
@@ -62,6 +66,7 @@ export function RestrictionTable({
     {
       key: 'category',
       header: 'Categoría',
+      bone: 'Lácteos',
       width: '130px',
       hideOnMobile: true,
       render: (restriction) =>
@@ -72,6 +77,7 @@ export function RestrictionTable({
     {
       key: 'isAbsolute',
       header: 'Absoluta',
+      bone: { badge: 'No' },
       width: '96px',
       hideOnMobile: true,
       render: (restriction) =>
@@ -84,6 +90,7 @@ export function RestrictionTable({
     {
       key: 'active',
       header: 'Estado',
+      bone: { badge: 'Activo' },
       width: '80px',
       render: (restriction) => restriction.isSystem ? (
         <span className="form-hint" title="Restricción del sistema: la suma el análisis según el perfil (ej. embarazo). No se puede desactivar.">Sistema</span>
@@ -102,6 +109,7 @@ export function RestrictionTable({
 
   return (
     <DataTable<Restriction>
+      actionsBone={{ icons: 2 }}
       columns={columns}
       data={restrictions}
       className="restriction-table-container"

@@ -48,6 +48,7 @@ const columns: DataTableColumn<ProfessionalVerification>[] = [
   {
     key: 'professional',
     header: 'Profesional',
+    bone: { title: 'Nombre Apellido', note: 'correo@ejemplo.com' },
     render: (item) => (
       <div className="ar-user">
         <span className="ar-user-name">{item.fullName || item.userName || 'Sin nombre'}</span>
@@ -58,6 +59,7 @@ const columns: DataTableColumn<ProfessionalVerification>[] = [
   {
     key: 'license',
     header: 'Registro / matrícula',
+    bone: { title: '123456', note: 'MSP · UY' },
     render: (item) =>
       item.licenseNumber ? (
         <div className="ar-user">
@@ -73,6 +75,7 @@ const columns: DataTableColumn<ProfessionalVerification>[] = [
   {
     key: 'message',
     header: 'Consultorio / mensaje',
+    bone: 'Consultorio del centro',
     hideOnMobile: true,
     render: (item) =>
       item.organizationName || item.message ? (
@@ -86,12 +89,14 @@ const columns: DataTableColumn<ProfessionalVerification>[] = [
   {
     key: 'createdAt',
     header: 'Fecha',
+    bone: '23 dic 2026, 11:20',
     hideOnMobile: true,
     render: (item) => formatDate(item.createdAt),
   },
   {
     key: 'status',
     header: 'Estado',
+    bone: { badge: 'Pendiente' },
     render: (item) => (
       <div className="ar-status">
         <StatusBadge variant={STATUS_BADGE[item.status]}>{VERIFICATION_STATUS_LABELS[item.status]}</StatusBadge>
@@ -186,6 +191,8 @@ export function ProfessionalVerificationsPage() {
       </div>
 
       <DataTable<ProfessionalVerification>
+        actionsBone={{ buttons: ['Aprobar', 'Rechazar'] }}
+        loadingRows={4}
         columns={columns}
         data={items}
         loading={loading}

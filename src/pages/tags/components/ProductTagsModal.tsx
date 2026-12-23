@@ -6,9 +6,10 @@
  * guardar se crean los tags nuevos que se aceptaron (validados: los aceptó una persona) y se
  * reemplazan los tags del producto.
  */
+import { Skeleton, TextBone } from '../../../components/panel/Skeleton';
 import { IoSparkles, IoClose } from 'react-icons/io5';
 import { useEffect, useMemo, useState } from 'react';
-import { Button, LoadingSpinner, Modal } from '../../../components/ui';
+import { Button, Modal } from '../../../components/ui';
 import { OPEN_TAG_GROUPS, TagsService } from '../../../services/tags.service';
 import type { ApplicableTagGroup, Tag, TaggedProduct } from '../../../services/tags.service';
 import { getApiMessage } from '../../../services/apiError';
@@ -140,7 +141,16 @@ function ProductTagsForm({ product, onClose, onSaved }: ProductTagsModalProps & 
         {aiNote && <p className="tags-note ai">{aiNote}</p>}
 
         {!groups ? (
-          <LoadingSpinner />
+          <Skeleton>
+            <div className="product-tag-groups">
+              {['Tipo de producto', 'Sabor', 'Formato', 'Certificaciones'].map((like) => (
+                <div key={like} className="product-tag-group">
+                  <div className="product-tag-group-head"><TextBone like={like} /></div>
+                  <div className="tag-chips">{['Con frutas', 'Natural', 'Integral'].map((tag) => <span key={tag} className="badge cell-bone">{tag}</span>)}</div>
+                </div>
+              ))}
+            </div>
+          </Skeleton>
         ) : (
           <div className="product-tag-groups">
             {groups.map((g) => (

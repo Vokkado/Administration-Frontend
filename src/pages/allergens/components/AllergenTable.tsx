@@ -51,6 +51,7 @@ export function AllergenTable({
     {
       key: 'name',
       header: 'Nombre',
+      bone: 'Castaña de Brasil y derivados',
       render: (allergen) => (
         <span className="td-name">{allergen.name}</span>
       ),
@@ -58,6 +59,7 @@ export function AllergenTable({
     {
       key: 'createdAt',
       header: 'Creado',
+      bone: '10/2/2026',
       sortable: true,
       align: 'center',
       hideOnMobile: true,
@@ -71,6 +73,7 @@ export function AllergenTable({
     {
       key: 'validated',
       header: 'Validado',
+      bone: { badge: 'Validado' },
       align: 'center',
       width: '160px',
       headerAction: (
@@ -125,6 +128,7 @@ export function AllergenTable({
 
   return (
     <DataTable<Allergen>
+      actionsBone={{ icons: 2 }}
       columns={columns}
       data={allergens}
       loading={loading}

@@ -3,10 +3,11 @@
  * qué mirar (todo / validados / falta información). Sin contar dos veces: total = validados + falta información (un
  * marcado que después se validó cuenta solo como validado). Los validados antes de la migración 289 van como "Sin registro".
  */
+import { Bone, RowBones, Skeleton } from '../../components/panel/Skeleton';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { IoCameraOutline, IoCheckmarkDoneCircleOutline, IoChevronBack, IoLayersOutline, IoPeopleOutline } from 'react-icons/io5';
-import { Modal, LoadingSpinner, DateRangePicker, FilterButtonGroup, StatTile, type DateRange } from '../../components/ui';
+import { Modal, DateRangePicker, FilterButtonGroup, StatTile, type DateRange } from '../../components/ui';
 import { AGENTS_VALIDATOR_ID, ValidationService, type ValidatorCounts, type ValidatorProduct } from '../../services/validation.service';
 
 type View = 'all' | 'validated' | 'needsPhotos';
@@ -65,7 +66,7 @@ function PersonProducts({ person, range, view, onBack }: { person: Row; range: D
 
       {result?.key === key && result.error && <p className="vc-empty">{result.error}</p>}
       {loading && !items ? (
-        <LoadingSpinner message="Buscando productos..." />
+        <Skeleton><RowBones rows={6} shape="photo" end="chip" /></Skeleton>
       ) : items && items.length === 0 ? (
         <p className="vc-empty">{empty}{range ? ' en estas fechas.' : '.'}</p>
       ) : items && (
@@ -132,7 +133,14 @@ export function ValidatorCountsModal({ show, onClose }: { show: boolean; onClose
         {person ? (
           <PersonProducts person={(isAgents(person) && data?.agents ? agentsRow(data.agents) : data?.items.find((r) => r.userId === person.userId)) ?? { ...person, validated: 0, needsPhotos: 0, reviewed: 0 }} range={range} view={view} onBack={() => setPerson(null)} />
         ) : loading && !data ? (
-          <LoadingSpinner message="Contando..." />
+          <Skeleton>
+            <div className="stat-tile-row vc-tiles">
+              {[[<IoCheckmarkDoneCircleOutline />, 'Validados'], [<IoCameraOutline />, 'Falta información'], [<IoLayersOutline />, 'Total revisados'], [<IoPeopleOutline />, 'Personas']].map(([icon, label], i) => (
+                <StatTile key={i} icon={icon} value={<Bone width="2.5ch" />} label={label as string} />
+              ))}
+            </div>
+            <RowBones rows={5} shape="avatar" end="number" />
+          </Skeleton>
         ) : t && (
           <>
             <div className="stat-tile-row vc-tiles">

@@ -1,5 +1,6 @@
+import { Skeleton, TextBone } from '../../../components/panel/Skeleton';
 import { useEffect, useState } from 'react';
-import { LoadingSpinner, Modal } from '../../../components/ui';
+import { Modal } from '../../../components/ui';
 import { getApiMessage } from '../../../services/apiError';
 import type { BillingPlan, PlanChange } from '../types';
 
@@ -69,7 +70,16 @@ export function PlanHistoryModal({ plan, fetchChanges, onClose }: PlanHistoryMod
   return (
     <Modal show={plan !== null} title={plan ? `Historial: ${plan.name}` : ''} onClose={onClose} error={error}>
       <div className="plan-history">
-        {loading && <LoadingSpinner />}
+        {loading && (
+          <Skeleton>
+            {[0, 1, 2].map((i) => (
+              <article key={i} className="plan-history-item">
+                <header><strong><TextBone like="Editado" /></strong><span><TextBone like="22/12/2026, 11:20 · correo@ejemplo.com" /></span></header>
+                <ul><li><TextBone like="Precio: $ 590,00 → $ 990,00" /></li></ul>
+              </article>
+            ))}
+          </Skeleton>
+        )}
         {!loading && changes.length === 0 && !error && (
           <p className="plan-history-empty">Sin cambios registrados desde el panel. Los planes iniciales vienen de la migración.</p>
         )}

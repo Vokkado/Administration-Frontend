@@ -37,16 +37,19 @@ const columns: DataTableColumn<User>[] = [
   {
     key: 'name',
     header: 'Nombre',
+    bone: 'Nombre Apellido',
     render: (user) => user.name || 'Sin nombre',
   },
   {
     key: 'email',
     header: 'Correo Electrónico',
+    bone: 'correo.largo@ejemplo.com',
     render: (user) => user.email,
   },
   {
     key: 'active',
     header: 'Estado',
+    bone: { badge: 'Activo' },
     render: (user) => (
       <span className={`status-badge ${user.active ? 'active' : 'inactive'}`}>
         {user.active ? 'Activo' : 'Inactivo'}
@@ -56,6 +59,7 @@ const columns: DataTableColumn<User>[] = [
   {
     key: 'roles',
     header: 'Roles',
+    bone: { badge: 'Nutricionista' },
     render: (user) =>
       user.roles.length > 0 ? (
         <div className="user-role-badges">
@@ -70,6 +74,7 @@ const columns: DataTableColumn<User>[] = [
   {
     key: 'lastAccess',
     header: 'Último Acceso',
+    bone: '28 nov 2026, 21:21',
     hideOnMobile: true,
     render: (user) => (
       <span className={user.lastAccess ? '' : 'text-muted'}>
@@ -80,6 +85,7 @@ const columns: DataTableColumn<User>[] = [
   {
     key: 'createdAt',
     header: 'Fecha de Registro',
+    bone: '23 nov 2026',
     hideOnMobile: true,
     render: (user) => formatRegistrationDate(user.createdAt),
   },
@@ -88,6 +94,8 @@ const columns: DataTableColumn<User>[] = [
 export function UserTable({ users, loading, onManageRoles, emptyMessage = 'No se encontraron usuarios' }: UserTableProps) {
   return (
     <DataTable<User>
+      actionsBone={{ buttons: ['Roles'] }}
+      loadingRows={6}
       columns={columns}
       data={users}
       loading={loading}

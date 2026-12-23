@@ -5,8 +5,9 @@
 import { useEffect, useState } from 'react';
 import type { IconType } from 'react-icons';
 import { IoLogoAppleAppstore, IoLogoGooglePlaystore } from 'react-icons/io5';
+import { TextBone } from '../../components/panel/Skeleton';
 import { AdminLayout } from '../../components/layout/AdminLayout';
-import { Button, ConfirmDialog, Input, LoadingSpinner, NotificationBanner, PageHeader } from '../../components/ui';
+import { Button, ConfirmDialog, Input, NotificationBanner, PageHeader } from '../../components/ui';
 import {
   AppVersionsService,
   compareVersions,
@@ -105,18 +106,17 @@ export function AppVersionsPage() {
       <NotificationBanner type="success" message={success} />
       <NotificationBanner type="error" message={error} />
 
-      {configs === null && !error && <LoadingSpinner message="Cargando versiones..." />}
-
-      {configs && (
+      {(configs || !error) && (
         <>
-          <div className="app-versions-grid">
+          <div className="app-versions-grid" aria-busy={!configs}>
             {PLATFORMS.map((platform) => {
               const config = configOf(platform.key);
-              const draft = drafts[platform.key];
-              if (!config || !draft) return null;
-              const errors = validate(draft);
-              const isDirty =
-                draft.minVersion.trim() !== config.minVersion || draft.latestVersion.trim() !== config.latestVersion;
+              // Mientras carga, la misma tarjeta con los campos vacíos.
+              const draft = drafts[platform.key] ?? { minVersion: '', latestVersion: '' };
+              if (configs && !config) return null;
+              const errors = config ? validate(draft) : {};
+              const isDirty = !!config && (
+                draft.minVersion.trim() !== config.minVersion || draft.latestVersion.trim() !== config.latestVersion);
               const isSaving = saving === platform.key;
               return (
                 <section key={platform.key} className="app-versions-card">
@@ -134,9 +134,9 @@ export function AppVersionsPage() {
                       value={draft.minVersion}
                       onChange={(e) => setDraft(platform.key, 'minVersion', e.target.value)}
                       error={errors.min}
-                      placeholder="1.0.0"
+                      placeholder={config && '1.0.0'}
                       inputMode="decimal"
-                      disabled={isSaving}
+                      disabled={isSaving || !config}
                       fullWidth
                     />
                     <Input
@@ -144,18 +144,22 @@ export function AppVersionsPage() {
                       value={draft.latestVersion}
                       onChange={(e) => setDraft(platform.key, 'latestVersion', e.target.value)}
                       error={errors.latest}
-                      placeholder="1.0.0"
+                      placeholder={config && '1.0.0'}
                       inputMode="decimal"
-                      disabled={isSaving}
+                      disabled={isSaving || !config}
                       fullWidth
                     />
                   </div>
 
                   <footer className="app-versions-card-footer">
                     <small>
-                      Actualizado el{' '}
-                      {new Date(config.updatedAt).toLocaleString('es-UY', { dateStyle: 'medium', timeStyle: 'short' })}
-                      {config.updatedByName ? ` por ${config.updatedByName}` : ''}
+                      {config ? (
+                        <>
+                          Actualizado el{' '}
+                          {new Date(config.updatedAt).toLocaleString('es-UY', { dateStyle: 'medium', timeStyle: 'short' })}
+                          {config.updatedByName ? ` por ${config.updatedByName}` : ''}
+                        </>
+                      ) : <TextBone like="Actualizado el 31 oct 2026, 11:06 a. m." />}
                     </small>
                     <Button
                       variant="primary"

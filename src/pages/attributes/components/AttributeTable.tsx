@@ -37,6 +37,7 @@ export function AttributeTable({
       {
         key: 'name',
         header: 'Nombre',
+        bone: 'Acidulante natural',
         render: (attribute) => (
           <span className="td-name">{getAttributeDisplayName(attribute.name)}</span>
         ),
@@ -44,6 +45,7 @@ export function AttributeTable({
       {
         key: 'type',
         header: 'Tipo',
+        bone: { badge: 'Función tecnológica' },
         render: (attribute) => (
           <span className="badge badge-type">
             {getTypeName(attribute.typeId)}
@@ -54,6 +56,7 @@ export function AttributeTable({
         // Metas (por rol) y Embarazo que usan el atributo; "Auto" si la IA lo asigna sola.
         key: 'usedBy',
         header: 'Lo usan',
+        bone: { badge: 'Diabetes' },
         hideOnMobile: true,
         render: (attribute) => {
           const usedBy = attributeUsedBy(attribute.id);
@@ -75,6 +78,7 @@ export function AttributeTable({
       {
         key: 'score',
         header: 'Puntuación',
+        bone: { badge: '5/10' },
         hideOnMobile: true,
         render: (attribute) => {
           const score = attribute.score;
@@ -95,6 +99,7 @@ export function AttributeTable({
       {
         key: 'reason',
         header: 'Justificación',
+        bone: { badge: 'Sí' },
         hideOnMobile: true,
         render: (attribute) =>
           attribute.reason ? (
@@ -110,6 +115,7 @@ export function AttributeTable({
       {
         key: 'validated',
         header: 'Validado',
+        bone: { badge: 'Sin validar' },
         render: (attribute) => {
           const isValidated = attribute.isInspected === true;
           return (
@@ -164,6 +170,7 @@ export function AttributeTable({
 
   return (
     <DataTable<Attribute>
+      actionsBone={{ icons: 2 }}
       columns={columns}
       data={attributes}
       loading={loading}

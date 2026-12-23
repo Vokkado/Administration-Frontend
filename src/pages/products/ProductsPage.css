@@ -12,44 +12,6 @@
     border-color: var(--vk-dim);
   }
 
-  .badge-score {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 36px;
-    padding: 4px 10px;
-    border-radius: 20px;
-    color: white;
-    font-size: 13px;
-    font-weight: 600;
-  }
-
-  .badge-score-ai {
-    background: var(--vk-idle);
-    color: var(--color-primary-dark);
-    padding: 6px;
-  }
-
-  /* Puntaje estimado de un producto IA sin validar: destellos azules arriba a la derecha (como en la app) */
-  .badge-score-has-ai {
-    position: relative;
-  }
-
-  .badge-score-ai-corner {
-    position: absolute;
-    top: -6px;
-    right: -6px;
-    width: 16px;
-    height: 16px;
-    border-radius: 50%;
-    background: var(--color-accent);
-    border: 1px solid var(--color-surface, var(--color-surface));
-    color: var(--color-on-accent);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-  }
-
   /* ========================= */
   /* Action Buttons             */
   /* ========================= */
@@ -109,23 +71,6 @@
     padding: 20px 24px;
     background: var(--vk-hover);
     border-radius: 12px;
-  }
-
-  .score-circle-filled {
-    width: 100px;
-    height: 100px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-
-  .score-circle-number {
-    font-size: 36px;
-    font-weight: 800;
-    color: white;
-    line-height: 1;
   }
 
   .score-header-info {
@@ -890,15 +835,6 @@
       gap: 16px;
       margin-bottom: 20px;
       padding: 14px 16px;
-    }
-
-    .score-circle-filled {
-      width: 64px;
-      height: 64px;
-    }
-
-    .score-circle-number {
-      font-size: 24px;
     }
 
     .score-product-name {
