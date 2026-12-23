@@ -144,7 +144,7 @@ export function ValidationListPage() {
       ),
     },
     { key: 'brand', header: 'Marca', hideOnMobile: true, width: '160px', render: (p) => p.brand || '—' },
-    { key: 'barcode', header: 'Código', hideOnMobile: true, width: '170px', render: (p) => <span style={{ fontFamily: 'monospace', fontSize: 13 }}>{p.barcode || '—'}</span> },
+    { key: 'barcode', header: 'Código', hideOnMobile: true, width: '170px', render: (p) => <span style={{ fontVariantNumeric: 'tabular-nums', fontSize: 13 }}>{p.barcode || '—'}</span> },
     {
       key: 'photos', header: 'Fotos', hideOnMobile: true, width: '170px',
       render: (p) => <LabelPhotoThumbs photos={p.labelPhotos} />,

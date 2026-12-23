@@ -31,9 +31,9 @@
     border-color: var(--color-accent);
   }
 
-  /* Override monospace para el contenido legal (encima de la base `.textarea`). */
+  /* Texto del contenido legal (encima de la base `.textarea`). */
   .legal-textarea {
-    font-family: 'SFMono-Regular', Consolas, monospace;
+    font-family: inherit; font-variant-numeric: tabular-nums;
     font-size: 13px;
     line-height: 1.6;
   }

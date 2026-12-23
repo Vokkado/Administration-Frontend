@@ -118,7 +118,7 @@ export function UploaderReveal({ productId, uploader }: {
         title={revealed ? '' : 'Click para revelar'}
         style={{
           display: 'inline-block',
-          fontFamily: 'monospace',
+          fontVariantNumeric: 'tabular-nums',
           fontSize: 13,
           padding: '4px 8px',
           borderRadius: 4,

@@ -12,7 +12,7 @@
   border-radius: 50%;
   background: none;
   color: var(--color-grey-500);
-  font-family: Georgia, 'Times New Roman', serif;
+  font-family: inherit;
   font-size: 12px;
   font-weight: 600;
   line-height: 1;
@@ -83,7 +83,7 @@
 }
 
 .vp-help-tiers dt {
-  font-family: monospace;
+  font-family: inherit; font-variant-numeric: tabular-nums;
   font-size: 11px;
   font-weight: 600;
   color: var(--color-grey-600);

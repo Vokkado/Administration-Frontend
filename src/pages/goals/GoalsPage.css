@@ -39,7 +39,7 @@
   }
 
   .goal-code-inline {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-family: inherit; font-variant-numeric: tabular-nums;
     font-size: 11px;
     color: var(--color-grey);
   }
@@ -498,7 +498,7 @@
 
   .form-group .goal-code-field input {
     padding-left: 38px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-family: inherit; font-variant-numeric: tabular-nums;
     color: var(--color-grey);
     background: var(--color-friendly-white);
     cursor: not-allowed;

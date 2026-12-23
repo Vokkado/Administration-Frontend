@@ -540,7 +540,7 @@
   }
 
   .coupon-code-value {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-family: inherit; font-variant-numeric: tabular-nums;
     font-size: 13px;
     font-weight: 600;
     color: var(--color-text);
