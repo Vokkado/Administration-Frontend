@@ -13,10 +13,10 @@ export function Palta({ width = 160, background = '#FCFCFC', scanning = true, cl
   return (
     <svg aria-hidden="true" width={width} height={height} viewBox="0 0 200 260" className={className} style={{ overflow: 'visible' }}>
       <defs>
-        {/* Puntos gruesos: se usa chica y con puntos finos se veía lavada. */}
-        <pattern id={`skin-${uid}`} width="15" height="15" patternUnits="userSpaceOnUse"><circle cx="7.5" cy="7.5" r="6.4" fill="var(--palta-skin)" /></pattern>
-        <pattern id={`flesh-${uid}`} width="15" height="15" patternUnits="userSpaceOnUse"><circle cx="7.5" cy="7.5" r="6" fill="var(--palta-flesh)" /></pattern>
-        <pattern id={`pit-${uid}`} width="13" height="13" patternUnits="userSpaceOnUse"><circle cx="6.5" cy="6.5" r="5.8" fill="var(--palta-pit)" /></pattern>
+        {/* Puntos finos y juntos: se usa chica, y si quedan separados se ve lavada. */}
+        <pattern id={`skin-${uid}`} width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="3.5" fill="var(--palta-skin)" /></pattern>
+        <pattern id={`flesh-${uid}`} width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="3.5" fill="var(--palta-flesh)" /></pattern>
+        <pattern id={`pit-${uid}`} width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="3.5" fill="var(--palta-pit)" /></pattern>
         <clipPath id={`clip-${uid}`}><path d={SHAPE} /></clipPath>
       </defs>
       <path d={SHAPE} fill={`url(#skin-${uid})`} />

@@ -228,7 +228,7 @@ export const NEEDS_PHOTO_LABELS: Record<NeedsPhotoPart, string> = { cover: 'port
 /** Para etiquetas: "Ingredientes", "Tabla · Ingredientes"… (vacío = las 3). */
 export function needsPhotosShort(parts?: NeedsPhotoPart[] | null): string {
   const short: Record<NeedsPhotoPart, string> = { cover: "Portada", nutrition: "Tabla", ingredients: "Ingredientes" };
-  return (parts?.length ? parts : (["cover", "nutrition", "ingredients"] as NeedsPhotoPart[])).map((p) => short[p]).join(" · ");
+  return (parts?.length ? parts : (["cover", "nutrition", "ingredients"] as NeedsPhotoPart[])).map((p) => short[p]).filter(Boolean).join(" · ");
 }
 
 /** "ingredientes", "tabla nutricional e ingredientes"… (vacío = las 3). */

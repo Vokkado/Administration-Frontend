@@ -94,8 +94,8 @@ export const AgenticService = {
   summary: async () => data<AgenticSummary>(await apiService.get(`${BASE}/summary`)),
   /** En vivo, liviano (~3 KB): la corrida que trabaja o la última, sin lo que leyó cada agente. */
   live: async () => data<LiveData>(await apiService.get(`${BASE}/live`)),
-  products: async (search = '', offset = 0, info: 'todos' | 'falta' | 'con' = 'todos', scope: ProductScope = 'validar') =>
-    data<{ items: AgenticProduct[]; total: number }>(await apiService.get(`${BASE}/products`, { params: { search: search || undefined, offset, limit: 30, info: info === 'todos' ? undefined : info, scope } })),
+  products: async (search = '', offset = 0, info: 'todos' | 'falta' | 'con' = 'todos', scope: ProductScope = 'validar', limit = 30) =>
+    data<{ items: AgenticProduct[]; total: number }>(await apiService.get(`${BASE}/products`, { params: { search: search || undefined, offset, limit, info: info === 'todos' ? undefined : info, scope } })),
   /** force = "Forzar con los agentes": cargan el producto aunque una persona ya lo haya empezado a editar. */
   enqueue: async (productIds: string[], force = false) => data<{ queued: number; skipped: number }>(await apiService.post(`${BASE}/queue`, { productIds, force })),
   runs: async (status?: RunStatus) => data<RunListItem[]>(await apiService.get(`${BASE}/runs`, { params: { status } })),

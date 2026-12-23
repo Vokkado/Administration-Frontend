@@ -3,72 +3,62 @@
  * Revisor) y dejan su propuesta con un nivel de confianza; la persona valida en el asistente de siempre. Diseño:
  * docs-for-claude/diseno-agentes-claude-enriquecer-2026-11-29.md. Pestaña en la URL (?tab=).
  */
-import { useCallback, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
-import { IoChevronBack } from 'react-icons/io5';
-import { usePanelBack } from '../../hooks/usePanelNavigation';
-import { AdminLayout } from '../../components/layout/AdminLayout';
-import { LiveTab, useVisiblePolling } from './LiveTab';
+import { useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { number, PanelPage, PanelTop, useMetric } from '../../components/panel';
 import { AgenticService } from '../../services/agentic.service';
-import { ProductsTab } from './ProductsTab';
-import { RunsTab } from './RunsTab';
+import '../statistics/Statistics.css';
 import { AgentsTab } from './AgentsTab';
 import { BenchTab } from './BenchTab';
 import { ControlTab } from './ControlTab';
-import type { AgenticSummary } from '../../services/agentic.service';
-import './AgenticValidator.css';
+import { LiveTab } from './LiveTab';
+import { ProductsTab } from './ProductsTab';
+import { RunsTab } from './RunsTab';
+import './Workflow.css';
 
-const TABS = [
-  { key: 'vivo', label: 'En vivo' },
-  { key: 'control', label: 'Control' },
-  { key: 'productos', label: 'Productos' },
-  { key: 'listos', label: 'Listos' },
-  { key: 'agentes', label: 'Agentes' },
-  { key: 'medicion', label: 'Medición' },
-] as const;
-type TabKey = (typeof TABS)[number]['key'];
+const TABS = ['vivo', 'control', 'productos', 'listos', 'agentes', 'medicion'] as const;
+type Tab = (typeof TABS)[number];
+const LABELS: Record<Tab, string> = { vivo: 'En vivo', control: 'Control', productos: 'Productos', listos: 'Listos', agentes: 'Agentes', medicion: 'Medición' };
 
 export function AgenticValidatorPage() {
   const [params, setParams] = useSearchParams();
-  const tab = (TABS.some((t) => t.key === params.get('tab')) ? params.get('tab') : 'vivo') as TabKey;
-  const [summary, setSummary] = useState<AgenticSummary | null>(null);
-  // Los contadores de arriba se actualizan en cualquier pestaña (cada 20 s, solo si la pestaña del navegador se ve; En
-  // vivo tiene su propia consulta liviana y más seguida).
-  const refresh = useCallback(async () => {
-    try { setSummary(await AgenticService.summary()); } catch { /* sigue con lo último */ }
-  }, []);
-  useVisiblePolling(refresh, 20000);
-  // ¿Están trabajando? En vivo lo sabe al instante (consulta cada 3 s); en las otras pestañas, los contadores (20 s).
+  const tab = TABS.find((t) => t === params.get('tab')) ?? 'vivo';
+  // Se pide acá porque también va en las pestañas. En vivo tiene su propia consulta, más liviana y seguida.
+  const summary = useMetric('resumen', AgenticService.summary, 'No se pudo cargar el estado. Probá de nuevo en unos segundos.', 20_000);
   const [liveStatus, setLiveStatus] = useState<boolean | null>(null);
-  const back = usePanelBack();
-  const working = liveStatus ?? (summary?.counts.running ?? 0) > 0;
+  const working = liveStatus ?? (summary.data?.counts.running ?? 0) > 0;
+  const refresh = () => { summary.reload().catch(() => undefined); };
+  // En el celular no entran todas: la elegida queda a la vista.
+  const nav = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const button = nav.current?.querySelector<HTMLElement>('[aria-current]');
+    if (button) nav.current!.scrollLeft = button.offsetLeft - (nav.current!.clientWidth - button.offsetWidth) / 2;
+  }, [tab, summary.data === null]); // eslint-disable-line react-hooks/exhaustive-deps
+  const go = (next: Tab) => {
+    setParams(next === 'vivo' ? {} : { tab: next }, { replace: true });
+    window.scrollTo(0, 0);
+  };
 
   return (
-    <AdminLayout className="page-agentic">
-      <div className="av-page">
-        <Link className="vk-back" to={back}><IoChevronBack aria-hidden />Volver</Link>
-        {/* Encabezado mínimo (02/12, pedido del usuario): solo el nombre y las secciones como texto subrayado. Los
-            contadores y el gasto están en Control; la pantalla la ocupa lo que está pasando. */}
-        <header className="av-top">
-          <h1>Workflow de validación</h1>
-          <nav className="av-tabs" aria-label="Secciones">
-            {TABS.map((t) => (
-              <button key={t.key} type="button" className="av-tab" aria-current={tab === t.key ? 'page' : undefined}
-                onClick={() => setParams(t.key === 'vivo' ? {} : { tab: t.key })}>
-                {t.key === 'vivo' && <span className={`av-tab-dot${working ? ' av-tab-dot-on' : ''}`} aria-hidden="true" />}
-                {t.label}{t.key === 'vivo' && working ? <span className="av-sr"> (trabajando)</span> : null}{t.key === 'listos' && summary?.readyToValidate ? <span className="av-tab-count">{summary.readyToValidate}</span> : null}
-              </button>
-            ))}
-          </nav>
-        </header>
+    <PanelPage>
+      <PanelTop title="Workflow de validación" />
+      <nav ref={nav} className="vk-tabs" aria-label="Secciones del workflow de validación">
+        {TABS.map((t) => (
+          <button key={t} type="button" aria-current={t === tab ? 'page' : undefined} onClick={() => go(t)}>
+            {t === 'vivo' && working && <i className="wf-dot on" aria-hidden />}
+            {LABELS[t]}
+            {t === 'vivo' && working && <span className="vk-hidden"> (trabajando)</span>}
+            {t === 'listos' && !!summary.data?.readyToValidate && <em>{number(summary.data.readyToValidate)}</em>}
+          </button>
+        ))}
+      </nav>
 
-        {tab === 'vivo' && <LiveTab onStatus={setLiveStatus} />}
-        {tab === 'control' && <ControlTab summary={summary} onChange={refresh} />}
-        {tab === 'productos' && <ProductsTab onQueued={refresh} />}
-        {tab === 'listos' && <RunsTab onChange={refresh} />}
-        {tab === 'agentes' && <AgentsTab />}
-        {tab === 'medicion' && <BenchTab />}
-      </div>
-    </AdminLayout>
+      {tab === 'vivo' && <LiveTab onStatus={setLiveStatus} />}
+      {tab === 'control' && <ControlTab summary={summary} onChange={refresh} />}
+      {tab === 'productos' && <ProductsTab onQueued={refresh} />}
+      {tab === 'listos' && <RunsTab onChange={refresh} />}
+      {tab === 'agentes' && <AgentsTab />}
+      {tab === 'medicion' && <BenchTab />}
+    </PanelPage>
   );
 }
