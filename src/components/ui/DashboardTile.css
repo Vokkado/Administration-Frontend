@@ -8,3 +8,7 @@
 .dashboard-tile:hover .vk-icon svg:last-child,
 .dashboard-tile:focus-visible .vk-icon svg:last-child { opacity: 1; }
 .dashboard-tile-title { min-width: 0; font-size: 15px; font-weight: 500; line-height: 1.3; }
+/* El área para pasar el mouse es más grande que el punto. */
+.admin-dot { position: absolute; right: 3px; bottom: 3px; display: grid; place-items: center; width: 22px; height: 22px; }
+.admin-dot::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--admin-dot, #cbcbcb); }
+[data-theme='dark'] .admin-dot { --admin-dot: #5a5a5a; }

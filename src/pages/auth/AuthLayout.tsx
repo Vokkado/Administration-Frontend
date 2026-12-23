@@ -4,7 +4,7 @@
  */
 
 import { ThemeToggle } from '../../components/ui/ThemeToggle';
-import vokkadoIcon from '../../../assets/images/icon.png';
+import vokkadoIcon from '../../../assets/images/logo.png';
 import './AuthPages.css';
 
 interface AuthLayoutProps {

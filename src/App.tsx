@@ -8,7 +8,7 @@ import { ToastProvider } from './components/ui/Toast';
 import { ProtectedRoute } from './components/routing/ProtectedRoute';
 import { PageErrorBoundary, PageLoading } from './components/routing/PageFallback';
 import { lazyPage } from './utils/lazyPage';
-import { CATALOG_ROLES, PANEL_ROLES } from './modules/auth/types';
+import { ADMIN_ONLY_ROLES, CATALOG_ROLES, PANEL_ROLES } from './modules/auth/types';
 import { LoginPage } from './pages/auth/LoginPage';
 import { RequestAccessPage } from './pages/auth/RequestAccessPage';
 import { ForgotPasswordPage } from './pages/auth/ForgotPasswordPage';
@@ -268,7 +268,7 @@ function App() {
             <Route
               path="/agentic"
               element={
-                <ProtectedRoute roles={CATALOG_ROLES}>
+                <ProtectedRoute roles={ADMIN_ONLY_ROLES}>
                   <AgenticValidatorPage />
                 </ProtectedRoute>
               }

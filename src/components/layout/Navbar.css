@@ -25,7 +25,7 @@
   flex: none;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
   text-decoration: none;
 }
 
@@ -41,14 +41,15 @@
 }
 
 .navbar-logo {
-  width: 32px;
-  height: 32px;
+  width: auto;
+  height: 30px;
 }
 
 .navbar-brand-name {
   font-family: var(--font-brand);
-  font-size: 21px;
+  font-size: 22px;
   font-weight: 800;
+  line-height: 1;
   color: var(--color-primary-dark);
 }
 

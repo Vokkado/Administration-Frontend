@@ -5,12 +5,13 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Bone, number } from '../../components/panel';
+import { AdminDot } from '../../components/ui';
 import type { PanelCardConfig } from '../../config/panelSections';
 import { Palta } from './Palta';
 import { AgenticService, type AgenticSummary } from '../../services/agentic.service';
 import './AgenticCard.css';
 
-export function AgenticCard({ card }: { card: PanelCardConfig }) {
+export function AgenticCard({ card, adminOnly }: { card: PanelCardConfig; adminOnly: boolean }) {
   const [summary, setSummary] = useState<AgenticSummary | null>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
@@ -24,6 +25,7 @@ export function AgenticCard({ card }: { card: PanelCardConfig }) {
 
   return (
     <Link to={card.path} className="dashboard-tile workflow-tile" title={card.description}>
+      {adminOnly && <AdminDot />}
       <span className="workflow-tile-palta"><Palta width={36} background="var(--color-surface)" /></span>
       <span className="workflow-tile-text">
         <span className="dashboard-tile-title">{card.title}</span>

@@ -6,7 +6,7 @@
 
 export { Button } from './Button';
 export { ConfirmDialog } from './ConfirmDialog';
-export { DashboardTile } from './DashboardTile';
+export { AdminDot, DashboardTile } from './DashboardTile';
 export { DataTable } from './DataTable';
 export { ColumnFilter } from './ColumnFilter';
 export { DateRangePicker } from './DateRangePicker';
