@@ -6,7 +6,7 @@ import { useEffect } from 'react';
 import { DashboardTile } from '../../components/ui';
 import { AdminLayout } from '../../components/layout/AdminLayout';
 import { usePanelNavigation } from '../../hooks/usePanelNavigation';
-import { rememberSection } from '../../config/panelSections';
+import { isAdminOnly, rememberSection } from '../../config/panelSections';
 import { AgenticCard } from '../agentic/AgenticCard';
 import './DashboardPage.css';
 
@@ -29,7 +29,7 @@ export function DashboardPage() {
             <div className="dashboard-grid">
               {group.cards.map((card) =>
                 card.special === 'agentic' ? (
-                  <AgenticCard key={card.path} card={card} />
+                  <AgenticCard key={card.path} card={card} adminOnly={isAdminOnly(card.roles ?? group.roles)} />
                 ) : (
                   <DashboardTile
                     key={card.path}
@@ -38,6 +38,7 @@ export function DashboardPage() {
                     to={card.path}
                     icon={card.icon}
                     iconActive={card.iconActive}
+                    adminOnly={isAdminOnly(card.roles ?? group.roles)}
                   />
                 ),
               )}

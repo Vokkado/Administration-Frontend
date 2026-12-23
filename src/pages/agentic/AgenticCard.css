@@ -1,11 +1,10 @@
-.workflow-tile-palta { flex: none; display: grid; place-items: center; width: 42px; --palta-skin: #22521d; --palta-flesh: #b8c445; --palta-pit: #885b02; --palta-scan: #5b8806; }
-[data-theme='dark'] .workflow-tile-palta { --palta-skin: #4a8038; --palta-flesh: #dbe57a; --palta-pit: #b5752a; --palta-scan: #8fbf5a; }
-.av-scan { animation: av-scan 3.2s linear infinite; }
-.av-pit { transform-box: fill-box; transform-origin: center; animation: av-pit 2.4s ease-in-out infinite; }
-.av-twinkle { animation: av-twinkle 3s ease-in-out infinite; }
-@keyframes av-scan { to { transform: translateY(300px); } }
-@keyframes av-pit { 50% { transform: scale(1.07); } }
-@keyframes av-twinkle { 0%, 100% { opacity: 0.85; } }
+.palta { flex: none; margin: -8px 0; --skin: #22521d; --flesh: #b8c445; --pit: #885b02; }
+[data-theme='dark'] .palta { --skin: #4a8038; --flesh: #dbe57a; --pit: #b5752a; }
+.palta .skin { fill: var(--skin); }
+.palta .flesh { fill: var(--flesh); }
+.palta .pit { fill: var(--pit); }
+.palta g { animation: palta-scan 3.4s linear infinite; }
+@keyframes palta-scan { 0%, 14%, 100% { opacity: 1; } 7% { opacity: 0.4; } }
 .workflow-tile-text { display: grid; flex: 1; gap: 2px; min-width: 0; }
 .workflow-tile-status { display: flex; align-items: center; gap: 7px; font-size: 13px; line-height: 1.35; color: var(--vk-soft); }
 .workflow-tile-status i { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--vk-dim); }
@@ -13,11 +12,11 @@
 .workflow-tile-ready { flex: none; padding-left: 16px; border-left: 1px solid var(--vk-line); font-size: 12px; line-height: 1.3; color: var(--vk-soft); }
 .workflow-tile-ready b { display: block; font-size: 20px; font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; color: var(--color-primary-dark); font-variant-numeric: tabular-nums; }
 @keyframes workflow-on { 50% { opacity: 0.35; } }
-@media (min-width: 560px) { .workflow-tile { grid-column: span 2; } }
+@media (min-width: 560px) { .workflow-tile { grid-column: span 2; padding-right: 24px; } }
 @media (max-width: 374px) {
   .workflow-tile { gap: 11px; }
   .workflow-tile-ready { padding-left: 11px; }
   .workflow-tile-status { font-size: 12px; }
   .workflow-tile-status i { display: none; }
 }
-@media (prefers-reduced-motion: reduce) { .workflow-tile-status i.on, .av-scan, .av-pit, .av-twinkle { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .workflow-tile-status i.on, .palta g { animation: none; } }

@@ -69,8 +69,8 @@ export const PANEL_SECTIONS: PanelSectionConfig[] = [
         name: 'Validación',
         roles: CATALOG_ROLES,
         cards: [
-          // Va primero en el inicio, del mismo tamaño que los demás mosaicos.
-          { title: 'Workflow de validación', description: 'Lee las etiquetas, completa las fichas y vos validás lo que dejó listo', path: '/agentic', icon: IoGitNetworkOutline, iconActive: IoGitNetwork, special: 'agentic', words: 'agentic validator agentes ia', parts: [{ title: 'Control', path: '/agentic?tab=control' }, { title: 'Productos', path: '/agentic?tab=productos' }, { title: 'Listos', path: '/agentic?tab=listos' }, { title: 'Agentes', path: '/agentic?tab=agentes' }, { title: 'Medición', path: '/agentic?tab=medicion' }] },
+          // Solo admin: el editor de catálogo valida desde Validar productos.
+          { title: 'Workflow de validación', description: 'Lee las etiquetas, completa las fichas y vos validás lo que dejó listo', path: '/agentic', icon: IoGitNetworkOutline, iconActive: IoGitNetwork, special: 'agentic', roles: ADMIN_ONLY_ROLES, words: 'agentic validator agentes ia', parts: [{ title: 'Control', path: '/agentic?tab=control' }, { title: 'Productos', path: '/agentic?tab=productos' }, { title: 'Listos', path: '/agentic?tab=listos' }, { title: 'Agentes', path: '/agentic?tab=agentes' }, { title: 'Medición', path: '/agentic?tab=medicion' }] },
           { title: 'Validar productos', description: 'Revisá los productos cargados por IA: confirmá ingredientes, alérgenos y nutrición', path: '/validation', icon: IoCheckmarkDoneCircleOutline, iconActive: IoCheckmarkDoneCircle, words: 'cola fotos' },
           // Enriquecer corre en lote y consume servicios externos: solo admin (ver ROLES.md).
           { title: 'Enriquecer productos', description: 'Buscá en internet la nutrición e ingredientes que les faltan a las fichas de referencia', path: '/enrichment', icon: IoColorWandOutline, iconActive: IoColorWand, roles: ADMIN_ONLY_ROLES },
@@ -197,6 +197,9 @@ export function visibleSections(roles: string[]): PanelSectionConfig[] {
       .filter((group) => group.cards.length > 0),
   })).filter((section) => section.groups.length > 0);
 }
+
+/** Pantallas que ningún otro rol ve: llevan el punto amarillo en el inicio. */
+export const isAdminOnly = (roles: string[]) => roles.every((role) => ADMIN_ONLY_ROLES.includes(role));
 
 /** Link al inicio en esa pestaña. */
 export function sectionHref(key: SectionKey): string {

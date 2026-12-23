@@ -13,7 +13,7 @@ import { ThemeToggle } from '../ui/ThemeToggle';
 import { Confirm } from '../panel/Confirm';
 import { PanelSearch } from './PanelSearch';
 import { usePopover } from '../panel/usePopover';
-import vokkadoIcon from '../../../assets/images/icon.png';
+import vokkadoIcon from '../../../assets/images/logo.png';
 import './Navbar.css';
 
 /** Dos letras para el avatar: de las primeras palabras del nombre o, si no hay nombre, del email. */
