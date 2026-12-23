@@ -44,6 +44,7 @@ const TagsPage = lazyPage(() => import('./pages/tags/TagsPage'), 'TagsPage');
 const NotificationsPage = lazyPage(() => import('./pages/notifications/NotificationsPage'), 'NotificationsPage');
 const ProductStatisticsPage = lazyPage(() => import('./pages/statistics/ProductStatisticsPage'), 'ProductStatisticsPage');
 const UserStatisticsPage = lazyPage(() => import('./pages/statistics/UserStatisticsPage'), 'UserStatisticsPage');
+const NutriActivityPage = lazyPage(() => import('./pages/nutri-activity/NutriActivityPage'), 'NutriActivityPage');
 const ActivityPage = lazyPage(() => import('./pages/statistics/ActivityPage'), 'ActivityPage');
 const BadgesPage = lazyPage(() => import('./pages/statistics/BadgesPage'), 'BadgesPage');
 const LegalPage = lazyPage(() => import('./pages/legal/LegalPage'), 'LegalPage');
@@ -224,6 +225,15 @@ function App() {
               element={
                 <ProtectedRoute>
                   <BillingPlansPage />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/nutri/activity"
+              element={
+                <ProtectedRoute>
+                  <NutriActivityPage />
                 </ProtectedRoute>
               }
             />

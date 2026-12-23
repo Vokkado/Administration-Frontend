@@ -147,6 +147,7 @@ export const PANEL_SECTIONS: PanelSectionConfig[] = [
         name: 'Administración',
         roles: ADMIN_ONLY_ROLES,
         cards: [
+          { title: 'Actividad', description: 'Cuánto usan la web los nutricionistas, hasta dónde llegan y qué errores hay', path: '/nutri/activity', icon: IoPulseOutline, iconActive: IoPulse },
           { title: 'Nutricionistas', description: 'Qué plan rige para cada nutricionista y los accesos sin costo que les da Vokkado', path: '/nutritionists', icon: IoPersonOutline, iconActive: IoPerson },
           { title: 'Planes', description: 'Precios y límites de pacientes, cupones y revisiones de cobros', path: '/billing-plans', icon: IoCardOutline, iconActive: IoCard },
           { title: 'Verificaciones profesionales', description: 'Verificá la matrícula de los nutricionistas para que vinculen pacientes con la app', path: '/professional-verifications', icon: IoShieldCheckmarkOutline, iconActive: IoShieldCheckmark },
