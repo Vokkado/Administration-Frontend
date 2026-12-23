@@ -68,17 +68,8 @@ export function useCategories() {
   // Fetch products count by category
   const fetchProductsCount = async () => {
     try {
-      const response = await apiService.get('/products') as { data: any[] };
-      const products = response.data;
-
-      const counts: Record<string, number> = {};
-      products.forEach((product: any) => {
-        if (product.categoryId) {
-          counts[product.categoryId] = (counts[product.categoryId] || 0) + 1;
-        }
-      });
-
-      setProductsCount(counts);
+      const response = await apiService.get('/categories/product-counts') as { data: Record<string, number> };
+      setProductsCount(response.data);
     } catch (err: any) {
       if (import.meta.env.DEV) console.error('Error al cargar conteo de productos:', err);
     }
