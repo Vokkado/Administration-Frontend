@@ -1,5 +1,5 @@
 /**
- * Header del panel: logo, las pestañas de secciones (en todas las pantallas, marcan dónde estás) y el botón de la
+ * Header del panel: logo, las pestañas de secciones (en todas las pantallas, marcan dónde estás), el buscador y el botón de la
  * cuenta: con qué rol se ve el panel (si tiene más de uno), Mis sesiones y Cerrar sesión.
  */
 import { useId, useState } from 'react';
@@ -11,6 +11,7 @@ import { sectionHref } from '../../config/panelSections';
 import { NUTRI_URL, ROLE_LABELS, ROLES } from '../../modules/auth/types';
 import { ThemeToggle } from '../ui/ThemeToggle';
 import { Confirm } from '../panel/Confirm';
+import { PanelSearch } from './PanelSearch';
 import { usePopover } from '../panel/usePopover';
 import vokkadoIcon from '../../../assets/images/icon.png';
 import './Navbar.css';
@@ -131,6 +132,7 @@ export function Navbar() {
         )}
 
         <div className="navbar-actions">
+          <PanelSearch />
           <ThemeToggle />
           <AccountMenu />
         </div>

@@ -6,12 +6,12 @@ import type { IconType } from 'react-icons';
 import {
   IoBarChart, IoBarChartOutline, IoBarcode, IoBarcodeOutline, IoBriefcase, IoBriefcaseOutline, IoBug, IoBugOutline,
   IoCard, IoCardOutline, IoCheckmarkDoneCircle, IoCheckmarkDoneCircleOutline, IoColorWand, IoColorWandOutline, IoCube,
-  IoCubeOutline, IoDocumentText, IoDocumentTextOutline, IoFlag, IoFlagOutline, IoGrid, IoGridOutline, IoHelpCircle,
+  IoCubeOutline, IoDocumentText, IoDocumentTextOutline, IoFlag, IoFlagOutline, IoGitNetwork, IoGitNetworkOutline, IoGrid, IoGridOutline, IoHelpCircle,
   IoHelpCircleOutline, IoKey, IoKeyOutline, IoLeaf, IoLeafOutline, IoMailUnread, IoMailUnreadOutline, IoMedal,
   IoMedalOutline, IoNotifications, IoNotificationsOutline, IoOptions, IoOptionsOutline, IoPeople, IoPeopleOutline,
   IoPerson, IoPersonOutline, IoPhonePortrait, IoPhonePortraitOutline, IoPricetag, IoPricetagOutline, IoPulse,
   IoPulseOutline, IoRemoveCircle, IoRemoveCircleOutline, IoRibbon, IoRibbonOutline, IoShieldCheckmark,
-  IoShieldCheckmarkOutline, IoSparkles, IoSparklesOutline, IoStar, IoStarOutline, IoWarning, IoWarningOutline,
+  IoShieldCheckmarkOutline, IoStar, IoStarOutline, IoWarning, IoWarningOutline,
 } from 'react-icons/io5';
 import { ADMIN_ONLY_ROLES, CATALOG_ROLES } from '../modules/auth/types';
 
@@ -33,10 +33,14 @@ export interface PanelCardConfig {
   /** La versión rellena del ícono: la muestra el mosaico al pasar el mouse. */
   iconActive: IconType;
   /**
-   * Mosaico especial en el inicio: 'agentic' es el de Agentic Validator (palta animada y estado de la cola).
+   * Mosaico especial en el inicio: 'agentic' es el del Workflow de validación (con el estado de la cola).
    * Igual cuenta para las pestañas y el camino de vuelta.
    */
   special?: 'agentic';
+  /** Para el buscador: otras palabras con las que alguien la buscaría. */
+  words?: string;
+  /** Para el buscador: las pestañas de adentro. */
+  parts?: { title: string; path: string }[];
   /** Roles que ven la tarjeta, si es más restrictiva que su grupo. Por defecto, los del grupo. */
   roles?: string[];
 }
@@ -66,8 +70,8 @@ export const PANEL_SECTIONS: PanelSectionConfig[] = [
         roles: CATALOG_ROLES,
         cards: [
           // Va primero en el inicio, del mismo tamaño que los demás mosaicos.
-          { title: 'Agentic Validator', description: 'Los agentes completan las fichas y vos validás lo que dejaron listo', path: '/agentic', icon: IoSparklesOutline, iconActive: IoSparkles, special: 'agentic' },
-          { title: 'Validar productos', description: 'Revisá los productos cargados por IA: confirmá ingredientes, alérgenos y nutrición', path: '/validation', icon: IoCheckmarkDoneCircleOutline, iconActive: IoCheckmarkDoneCircle },
+          { title: 'Workflow de validación', description: 'Lee las etiquetas, completa las fichas y vos validás lo que dejó listo', path: '/agentic', icon: IoGitNetworkOutline, iconActive: IoGitNetwork, special: 'agentic', words: 'agentic validator agentes ia', parts: [{ title: 'Control', path: '/agentic?tab=control' }, { title: 'Productos', path: '/agentic?tab=productos' }, { title: 'Listos', path: '/agentic?tab=listos' }, { title: 'Agentes', path: '/agentic?tab=agentes' }, { title: 'Medición', path: '/agentic?tab=medicion' }] },
+          { title: 'Validar productos', description: 'Revisá los productos cargados por IA: confirmá ingredientes, alérgenos y nutrición', path: '/validation', icon: IoCheckmarkDoneCircleOutline, iconActive: IoCheckmarkDoneCircle, words: 'cola fotos' },
           // Enriquecer corre en lote y consume servicios externos: solo admin (ver ROLES.md).
           { title: 'Enriquecer productos', description: 'Buscá en internet la nutrición e ingredientes que les faltan a las fichas de referencia', path: '/enrichment', icon: IoColorWandOutline, iconActive: IoColorWand, roles: ADMIN_ONLY_ROLES },
         ],
@@ -100,7 +104,7 @@ export const PANEL_SECTIONS: PanelSectionConfig[] = [
         name: 'Cuentas del panel',
         roles: ADMIN_ONLY_ROLES,
         cards: [
-          { title: 'Accesos y roles', description: 'Administra las cuentas y qué rol tiene cada una', path: '/users', icon: IoKeyOutline, iconActive: IoKey },
+          { title: 'Accesos y roles', description: 'Administra las cuentas y qué rol tiene cada una', path: '/users', icon: IoKeyOutline, iconActive: IoKey, words: 'usuarios permisos admin editor' },
           { title: 'Solicitudes de acceso', description: 'Aprobá o rechazá los pedidos de acceso al panel', path: '/access-requests', icon: IoMailUnreadOutline, iconActive: IoMailUnread },
         ],
       },
@@ -116,7 +120,7 @@ export const PANEL_SECTIONS: PanelSectionConfig[] = [
         cards: [
           { title: 'Insignias', description: 'Editar nombre, umbral (cantidad) y foto de cada insignia', path: '/statistics/badges', icon: IoMedalOutline, iconActive: IoMedal },
           { title: 'Preguntas frecuentes', description: 'Gestiona las FAQs visibles en la app', path: '/faqs', icon: IoHelpCircleOutline, iconActive: IoHelpCircle },
-          { title: 'Términos y Privacidad', description: 'Edita y publica nuevas versiones de los Términos y la Política de Privacidad', path: '/legal', icon: IoDocumentTextOutline, iconActive: IoDocumentText },
+          { title: 'Términos y Privacidad', description: 'Edita y publica nuevas versiones de los Términos y la Política de Privacidad', path: '/legal', icon: IoDocumentTextOutline, iconActive: IoDocumentText, words: 'legales' },
         ],
       },
       {
@@ -132,7 +136,7 @@ export const PANEL_SECTIONS: PanelSectionConfig[] = [
         name: 'Estadísticas',
         roles: ADMIN_ONLY_ROLES,
         cards: [
-          { title: 'Actividad', description: 'Cuánta gente usa la app, cuánta la deja y qué errores hay, con o sin los socios', path: '/statistics/activity', icon: IoPulseOutline, iconActive: IoPulse },
+          { title: 'Actividad', description: 'Cuánta gente usa la app, cuánta la deja y qué errores hay, con o sin los socios', path: '/statistics/activity', icon: IoPulseOutline, iconActive: IoPulse, words: 'metricas estadisticas', parts: [{ title: 'Qué falta', path: '/statistics/activity?ver=faltan' }, { title: 'Personas', path: '/statistics/activity?ver=persona' }, { title: 'Avisos y teléfonos', path: '/statistics/activity?ver=avisos' }, { title: 'Errores', path: '/statistics/activity?ver=errores' }] },
           { title: 'Usuarios', description: 'Ranking de contribuidores: puntos, escaneos, cargas, aprobados y carritos', path: '/statistics/users', icon: IoPeopleOutline, iconActive: IoPeople },
           { title: 'Productos', description: 'Cantidad de escaneos por producto y detalle demográfico', path: '/statistics/products', icon: IoBarcodeOutline, iconActive: IoBarcode },
         ],
@@ -147,9 +151,9 @@ export const PANEL_SECTIONS: PanelSectionConfig[] = [
         name: 'Administración',
         roles: ADMIN_ONLY_ROLES,
         cards: [
-          { title: 'Actividad', description: 'Cuánto usan la web los nutricionistas, hasta dónde llegan y qué errores hay', path: '/nutri/activity', icon: IoPulseOutline, iconActive: IoPulse },
+          { title: 'Actividad', description: 'Cuánto usan la web los nutricionistas, hasta dónde llegan y qué errores hay', path: '/nutri/activity', icon: IoPulseOutline, iconActive: IoPulse, words: 'metricas estadisticas', parts: [{ title: 'Consultas y turnos', path: '/nutri/activity?ver=consultas' }, { title: 'Nutricionistas', path: '/nutri/activity?ver=personas' }, { title: 'Planes y cobros', path: '/nutri/activity?ver=planes' }, { title: 'Errores', path: '/nutri/activity?ver=errores' }] },
           { title: 'Nutricionistas', description: 'Qué plan rige para cada nutricionista y los accesos sin costo que les da Vokkado', path: '/nutritionists', icon: IoPersonOutline, iconActive: IoPerson },
-          { title: 'Planes', description: 'Precios y límites de pacientes, cupones y revisiones de cobros', path: '/billing-plans', icon: IoCardOutline, iconActive: IoCard },
+          { title: 'Planes', description: 'Precios y límites de pacientes, cupones y revisiones de cobros', path: '/billing-plans', icon: IoCardOutline, iconActive: IoCard, words: 'pagos suscripciones' },
           { title: 'Verificaciones profesionales', description: 'Verificá la matrícula de los nutricionistas para que vinculen pacientes con la app', path: '/professional-verifications', icon: IoShieldCheckmarkOutline, iconActive: IoShieldCheckmark },
         ],
       },

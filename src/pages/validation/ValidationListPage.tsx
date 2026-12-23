@@ -12,7 +12,7 @@ import { Button, DataTable, Pagination, SearchInput, PageHeader, Tooltip } from 
 import { LabelPhotoThumbs } from './LabelPhotoThumbs';
 import type { DataTableColumn, DataTableSort } from '../../components/ui/DataTable';
 import { usePaginatedList, type PaginatedFetchParams } from '../../hooks/usePaginatedList';
-import { ValidationService, needsPhotosText, needsPhotosShort, skippedPhotosText, type LinkColor, type ValidationQueueItem } from '../../services/validation.service';
+import { ValidationService, needsPhotosText, shownNote, needsPhotosShort, skippedPhotosText, type LinkColor, type ValidationQueueItem } from '../../services/validation.service';
 import { COLORS } from './composition';
 import './ValidationWizardPage.css';
 
@@ -131,7 +131,7 @@ export function ValidationListPage() {
             </Tooltip>
           )}
           {p.needsPhotos && (
-            <Tooltip content={`Esperando foto de ${needsPhotosText(p.needsPhotosParts)}.${p.needsPhotosNote ? ` Nota: ${p.needsPhotosNote}` : ''}`}>
+            <Tooltip content={`Esperando foto de ${needsPhotosText(p.needsPhotosParts)}.${p.needsPhotosNote ? ` Nota: ${shownNote(p.needsPhotosNote)}` : ''}`}>
               <span className="vq-needs-photos">Info insuficiente · {needsPhotosShort(p.needsPhotosParts)}</span>
             </Tooltip>
           )}

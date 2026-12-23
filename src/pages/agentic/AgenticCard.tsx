@@ -1,37 +1,42 @@
 /**
- * Mosaico del inicio para entrar a Agentic Validator (2026-11-30; compacto desde 2026-12-17): del mismo tamaño que
- * los demás mosaicos del inicio, pero distinto, con la palta de puntitos animada y el estado en vivo de la cola.
+ * Mosaico del inicio del Workflow de validación (antes "Agentic Validator"): igual a los demás, el doble de ancho, con el
+ * estado de la cola y cuántos productos dejó listos.
  */
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Palta } from './Palta';
+import { Bone, number } from '../../components/panel';
+import type { PanelCardConfig } from '../../config/panelSections';
 import { AgenticService, type AgenticSummary } from '../../services/agentic.service';
-import './AgenticValidator.css';
+import './AgenticCard.css';
 
-/** Fondo del mosaico: la palta lo usa para "recortar" la pulpa y el carozo. */
-const CARD_BACKGROUND = 'var(--color-surface)';
-
-export function AgenticCard() {
-  const [s, setS] = useState<AgenticSummary | null>(null);
+export function AgenticCard({ card }: { card: PanelCardConfig }) {
+  const [summary, setSummary] = useState<AgenticSummary | null>(null);
+  const [failed, setFailed] = useState(false);
   useEffect(() => {
     let alive = true;
-    AgenticService.summary().then((d) => alive && setS(d)).catch(() => undefined);
+    AgenticService.summary().then((d) => alive && setSummary(d)).catch(() => alive && setFailed(true));
     return () => { alive = false; };
   }, []);
-  const working = s?.counts.running ?? 0;
+  const { icon: Icon, iconActive: IconActive } = card;
+  const running = summary?.counts.running ?? 0;
+  const queued = summary?.counts.queued ?? 0;
+  const status = running || queued ? `${number(running)} trabajando, ${number(queued)} en cola` : 'Nada en marcha';
+
   return (
-    <Link to="/agentic" className="av-card" aria-label="Entrar a Agentic Validator">
-      <Palta width={42} background={CARD_BACKGROUND} />
-      <span className="av-card-body">
-        <span className="av-card-head">
-          <span className="av-card-title"><span className="av-green">AGENTIC</span> VALIDATOR</span>
-          <span className="av-card-badge">Beta</span>
-        </span>
-        <span className="av-card-status">
-          <span className={`av-dot${working ? ' av-dot-live' : ''}`} aria-hidden="true" />
-          {s ? `${working} trabajando, ${s.counts.queued} en cola` : 'Agentes de prevalidación'}
+    <Link to={card.path} className="dashboard-tile workflow-tile" title={card.description}>
+      <span className="vk-icon" aria-hidden="true"><Icon /><IconActive /></span>
+      <span className="workflow-tile-text">
+        <span className="dashboard-tile-title">{card.title}</span>
+        <span className="workflow-tile-status">
+          {summary && <i className={running ? 'on' : undefined} aria-hidden="true" />}
+          {summary ? status : failed ? 'No se pudo ver el estado' : <Bone width="14ch" />}
         </span>
       </span>
+      {!failed && (
+        <span className="workflow-tile-ready">
+          <b>{summary ? number(summary.readyToValidate) : <Bone width="2ch" />}</b> para validar
+        </span>
+      )}
     </Link>
   );
 }

@@ -8,7 +8,7 @@ import { AgenticService, type AgenticProduct, type ProductScope } from '../../se
 import { useRoles } from '../../hooks/useRoles';
 import { useVisiblePolling } from './LiveTab';
 import { LuBan, LuCamera, LuUser } from 'react-icons/lu';
-import { needsPhotosShort, needsPhotosText, skippedPhotosText } from '../../services/validation.service';
+import { needsPhotosShort, needsPhotosText, shownNote, skippedPhotosText } from '../../services/validation.service';
 
 const READY_TXT: Record<string, string> = { alto: 'Fuentes completas', medio: 'Fuentes parciales', bajo: 'Solo portada' };
 const readyText = (p: AgenticProduct) =>
@@ -116,7 +116,7 @@ export function ProductsTab({ onQueued }: { onQueued: () => void }) {
                 {!p.isReference && <span className={`av-tag ${p.hasTable ? 'av-tag-ok' : 'av-tag-no'}`}>Tabla</span>}
                 {p.isReference && <span className="av-tag">Para enriquecer</span>}
                 {p.enriched && <span className="av-tag">Enriquecido</span>}
-                {p.needsPhotos && <span className="av-tag av-tag-warn" title={`Esperando foto de ${needsPhotosText(p.needsPhotosParts)}.${p.needsPhotosNote ? ` Nota: ${p.needsPhotosNote}` : ''}`}><LuCamera size={13} aria-hidden="true" /> Info insuficiente · {needsPhotosShort(p.needsPhotosParts)}</span>}
+                {p.needsPhotos && <span className="av-tag av-tag-warn" title={`Esperando foto de ${needsPhotosText(p.needsPhotosParts)}.${p.needsPhotosNote ? ` Nota: ${shownNote(p.needsPhotosNote)}` : ''}`}><LuCamera size={13} aria-hidden="true" /> Info insuficiente · {needsPhotosShort(p.needsPhotosParts)}</span>}
                 {!!p.skippedLabelPhotos?.length && <span className="av-tag av-tag-warn" title={`Quien lo cargó avisó que el envase no tiene ${skippedPhotosText(p.skippedLabelPhotos)}.`}><LuBan size={13} aria-hidden="true" /> Sin {p.skippedLabelPhotos.map((s) => (s === 'nutritionFacts' ? 'tabla' : 'lista')).join(' ni ')} en el envase</span>}
                 {!!p.pendingScorePhotos && <span className="av-tag av-tag-warn" title="Un usuario mandó la foto de la tabla porque el puntaje quedó aproximado."><LuCamera size={13} aria-hidden="true" /> Foto de tabla nueva</span>}
                 {p.uploaderEmail && <span className="av-tag" title="Quién lo cargó desde la app"><LuUser size={13} aria-hidden="true" /> {p.uploaderEmail}</span>}

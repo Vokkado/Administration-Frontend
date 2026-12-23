@@ -29,7 +29,7 @@ export function DashboardPage() {
             <div className="dashboard-grid">
               {group.cards.map((card) =>
                 card.special === 'agentic' ? (
-                  <AgenticCard key={card.path} />
+                  <AgenticCard key={card.path} card={card} />
                 ) : (
                   <DashboardTile
                     key={card.path}

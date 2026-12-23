@@ -125,7 +125,7 @@ export function RunsTab({ onChange }: { onChange: () => void }) {
                 <button type="button" className="btn btn-outline" title="Lo rechaza de verdad (sale de la cola y de la app; se puede volver a la cola desde el asistente)."
                   onClick={async () => { if (window.confirm(`¿Rechazar "${r.productName}"?
 
-Motivo de los agentes: ${r.suggestReject}`)) { await ValidationService.reject(r.productId, `Sugerido por Agentic Validator: ${r.suggestReject}`); onChange(); load(); } }}>
+Motivo de los agentes: ${r.suggestReject}`)) { await ValidationService.reject(r.productId, `Sugerido por el workflow de validación: ${r.suggestReject}`); onChange(); load(); } }}>
                   Confirmar rechazo
                 </button>
               )}

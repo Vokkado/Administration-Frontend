@@ -1,5 +1,5 @@
 /**
- * Agentic Validator (2026-11-30): agentes de Claude que prevalidan productos (Lector → Cruce en código → Vinculador →
+ * Workflow de validación (hasta el 2026-12-23, "Agentic Validator"): agentes de Claude que prevalidan productos (Lector → Cruce en código → Vinculador →
  * Revisor) y dejan su propuesta con un nivel de confianza; la persona valida en el asistente de siempre. Diseño:
  * docs-for-claude/diseno-agentes-claude-enriquecer-2026-11-29.md. Pestaña en la URL (?tab=).
  */
@@ -49,8 +49,8 @@ export function AgenticValidatorPage() {
         <Link className="vk-back" to={back}><IoChevronBack aria-hidden />Volver</Link>
         {/* Encabezado mínimo (02/12, pedido del usuario): solo el nombre y las secciones como texto subrayado. Los
             contadores y el gasto están en Control; la pantalla la ocupa lo que está pasando. */}
-        <header className={`av-top${working ? ' av-top-live' : ''}`}>
-          <h1 aria-label="Agentic Validator"><span className="av-shine av-shine-green">AGENTIC</span> <span className="av-shine">VALIDATOR</span></h1>
+        <header className="av-top">
+          <h1>Workflow de validación</h1>
           <nav className="av-tabs" aria-label="Secciones">
             {TABS.map((t) => (
               <button key={t.key} type="button" className="av-tab" aria-current={tab === t.key ? 'page' : undefined}
