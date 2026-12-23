@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { IoChevronDown, IoPhonePortraitOutline, IoWarningOutline } from 'react-icons/io5';
 import {
-  agoText, Bone, Card, ChartBones, Chip, count, dayMonth, duration, Empty, hourText, LineChart, Loaded, longDay, type Metric, number, Paged,
+  agoText, Bone, Card, ChartBones, Chip, count, dayMonth, duration, Empty, lastTime, LineChart, Loaded, longDay, type Metric, number, Paged,
   rangeText, RowBones, times, today, useMetric,
 } from '../../../components/panel';
 import { AppMetricsService, type ErrorsReport, type Period } from '../../../services/appMetrics.service';
@@ -38,35 +38,41 @@ const shortPath = (path: string) => path.replace(/[0-9a-f]{8}-[0-9a-f-]{27}/gi, 
 /** Se redondea para abajo: con un solo error no puede decir 100 %. */
 const okRate = (errors: number, requests: number) => (requests
   ? `${(Math.floor((1 - errors / requests) * 10000) / 100).toFixed(2).replace('.', ',')} %` : '–');
-const lastTime = (at: string | null) => (at ? ` · último: ${agoText(at)}, ${hourText(at)}` : '');
 
 export function ErrorsPanel({ server, period }: { server: Metric<ErrorsReport>; period: Period }) {
   return (
     <>
-      <Loaded metric={server} skeleton={(
-        <>
-          <div className="vk-grid two">
-            <Card title="El servidor respondió bien">
-              <p className="vk-big"><Bone width="4.4ch" /></p>
-              <p className="vk-sub"><Bone width="72%" /></p>
-              <p className="vk-sub vk-speed"><Bone width="64%" /></p>
-            </Card>
-            <Card title="Errores por día"><ChartBones small /></Card>
-          </div>
-          <div className="vk-grid two top vk-below">
-            <Card title="Qué falló en el servidor"><RowBones rows={6} shape="icon" pager /></Card>
-            <Card {...SLOW}>
-              {[88, 80, 72, 66, 52, 44, 36, 30].map((w) => (
-                <div key={w} className="vk-slow"><span><Bone width={`${w / 2 + 30}%`} /></span><div className="vk-track"><i className="vk-block" style={{ width: `${w}%` }} /></div><b><Bone width="40px" /></b></div>
-              ))}
-            </Card>
-          </div>
-        </>
-      )}>
-        {(data) => <Server data={data} period={period} />}
-      </Loaded>
+      <ServerErrors metric={server} period={period} />
       <Phones period={period} />
     </>
+  );
+}
+
+/** Qué respondió mal el servidor y qué demora. También la usa la actividad de Vokkado Nutri, con sus propios pedidos. */
+export function ServerErrors({ metric, period }: { metric: Metric<ErrorsReport>; period: Period }) {
+  return (
+    <Loaded metric={metric} skeleton={(
+      <>
+        <div className="vk-grid two">
+          <Card title="El servidor respondió bien">
+            <p className="vk-big"><Bone width="4.4ch" /></p>
+            <p className="vk-sub"><Bone width="72%" /></p>
+            <p className="vk-sub vk-speed"><Bone width="64%" /></p>
+          </Card>
+          <Card title="Errores por día"><ChartBones small /></Card>
+        </div>
+        <div className="vk-grid two top vk-below">
+          <Card title="Qué falló en el servidor"><RowBones rows={6} shape="icon" pager /></Card>
+          <Card {...SLOW}>
+            {[88, 80, 72, 66, 52, 44, 36, 30].map((w) => (
+              <div key={w} className="vk-slow"><span><Bone width={`${w / 2 + 30}%`} /></span><div className="vk-track"><i className="vk-block" style={{ width: `${w}%` }} /></div><b><Bone width="40px" /></b></div>
+            ))}
+          </Card>
+        </div>
+      </>
+    )}>
+      {(data) => <Server data={data} period={period} />}
+    </Loaded>
   );
 }
 
@@ -120,7 +126,7 @@ function Server({ data, period }: { data: ErrorsReport; period: Period }) {
   );
 }
 
-function Problem({ icon, title, note, side, children }: { icon: ReactNode; title: string; note: string; side?: ReactNode; children: ReactNode }) {
+export function Problem({ icon, title, note, side, children }: { icon: ReactNode; title: string; note: string; side?: ReactNode; children: ReactNode }) {
   return (
     <li>
       <details className="vk-details">

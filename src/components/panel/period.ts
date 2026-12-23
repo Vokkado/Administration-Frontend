@@ -47,6 +47,9 @@ export function agoText(at: string) {
 }
 export const hourText = (at: string) => new Date(at).toLocaleTimeString('es-UY', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: ZONE });
 
+/** Para sumar al final de un renglón. */
+export const lastTime = (at: string | null) => (at ? ` · último: ${agoText(at)}, ${hourText(at)}` : '');
+
 /** Con lo que arranca la pantalla. Doce meses y no "este año": en enero quedaría casi vacío. */
 export const lastYear = (): Period => ({ from: addDays(today(), -364), to: today() });
 

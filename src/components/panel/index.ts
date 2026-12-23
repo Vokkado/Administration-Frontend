@@ -9,6 +9,7 @@ export * from './Drawer';
 export * from './FiltersMenu';
 export * from './Hero';
 export * from './LineChart';
+export * from './Lists';
 export * from './PanelPage';
 export * from './PeriodPicker';
 export * from './people';

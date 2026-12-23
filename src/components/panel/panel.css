@@ -309,6 +309,8 @@ button.vk-square:disabled { opacity: 0.3; cursor: default; }
 .vk-top + * { margin-top: 20px; }
 .vk-grid.three.even { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .vk-after { margin-top: 12px; }
+/* Una segunda parte adentro de la misma tarjeta. */
+.vk-part { margin: 20px 0 10px; font-size: 15px; font-weight: 600; }
 .vk-small-only { display: none; }
 
 /* Barras */
@@ -513,4 +515,11 @@ button.vk-square:disabled { opacity: 0.3; cursor: default; }
 
 @media (prefers-reduced-motion: reduce) {
   .vk-page * { transition: none !important; }
+}
+
+/* En el teléfono, la etiqueta de un renglón que se despliega va abajo: al lado aplastaba el título. */
+@media (max-width: 600px) {
+  .vk-details > summary { flex-wrap: wrap; }
+  .vk-details > summary > .vk-grow { flex-basis: calc(100% - 92px); }
+  .vk-details > summary > .vk-chip { order: 1; margin-left: 56px; }
 }
