@@ -36,7 +36,7 @@ export interface ActivityReport {
   scans: Compared;
   signups: Compared;
   uploads: Compared;
-  /** De los activos del período anterior, cuántos no volvieron a escanear en este. */
+  /** De los activos del período anterior, cuántos no volvieron a mirar un producto en este. */
   churn: { before: number; lost: number };
   /** Abrieron la app. since: desde qué día se registra. value en null: el período es anterior. */
   opens: { value: number | null; noScan: number; since: string | null };
@@ -100,11 +100,15 @@ export interface DevicesReport {
 export interface UserActivity {
   user: { id: string; name: string | null; email: string | null; createdAt: string; lastAccess: string | null };
   days: number;
-  events: { kind: 'scan' | 'search' | 'miss' | 'open' | 'push' | 'adminScan'; at: string; text: string | null; detail: string | null; found: number | null }[];
+  /** product y action: qué hizo va en detail (ver components/actions.ts). scan: el backend anterior al 2026-12-23. */
+  events: { kind: 'product' | 'action' | 'scan' | 'search' | 'miss' | 'open' | 'push' | 'adminScan'; at: string; text: string | null; detail: string | null; found: number | null }[];
   phones: { platform: string; osVersion: string | null; deviceModel: string | null; appVersion: string | null; notifications: string | null; camera: string | null; last: string }[];
   /** false: esta persona todavía no aceptó la política que permite guardar su actividad. */
   linked: boolean;
 }
+
+/** Cuántas veces se hizo cada cosa. since: desde qué día se registran las acciones (los productos abiertos, desde antes). */
+export interface UsageReport { since: string | null; actions: { action: string; times: number }[]; screens: { screen: string; times: number }[] }
 
 export interface PhoneErrorsReport {
   days: number;
@@ -130,6 +134,9 @@ const inPeriod = ({ from, to }: Period, more: Record<string, string | boolean> =
 export const AppMetricsService = {
   async getActivity({ period, ...filters }: PeopleFilters, group: SeriesGroup): Promise<ActivityReport> {
     return (await apiService.get<Envelope<ActivityReport>>(`/admin/metrics/activity?${inPeriod(period, { ...filters, group })}`)).data;
+  },
+  async getUsage(period: Period, includeTeam: boolean): Promise<UsageReport> {
+    return (await apiService.get<Envelope<UsageReport>>(`/admin/metrics/usage?${inPeriod(period, { includeTeam })}`)).data;
   },
   async getErrors(period: Period): Promise<ErrorsReport> {
     return (await apiService.get<Envelope<ErrorsReport>>(`/admin/metrics/errors?${inPeriod(period)}`)).data;
