@@ -1,0 +1,28 @@
+.page-error {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px;
+  text-align: center;
+}
+
+.page-error h1 {
+  font-size: 22px;
+  color: var(--color-text);
+}
+
+.page-error p {
+  max-width: 420px;
+  color: var(--color-text-muted);
+}
+
+.page-error > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 10px;
+}
