@@ -20,7 +20,7 @@ import { AdminLayout } from '../../components/layout/AdminLayout';
 import { Button, Input, LoadingSpinner, ConfirmDialog, Modal, OctagonPicker, useToast, type MspOctagon } from '../../components/ui';
 import { ProductCompaniesSection } from '../products/components/product-modal';
 import type { SourcePhotoKey } from '../../hooks/useSourceImages';
-import { ValidationService, type ValidationDetail, type CategoryOption, type CompanyOption, NEEDS_PHOTO_LABELS, needsPhotosText, needsPhotosShort, type NeedsPhotoPart, SKIPPED_TO_PART, skippedPhotosText } from '../../services/validation.service';
+import { ValidationService, type ValidationDetail, type CategoryOption, type CompanyOption, NEEDS_PHOTO_LABELS, needsPhotosText, shownNote, needsPhotosShort, type NeedsPhotoPart, SKIPPED_TO_PART, skippedPhotosText } from '../../services/validation.service';
 import { AiSuggestPanel, CompositionStep, Legend, TagsSection } from './composition';
 import { SourceImagesPanel } from './SourceImagesPanel';
 import { ScoreTablePhotos } from './ScoreTablePhotos';
@@ -309,7 +309,7 @@ export function ValidationWizardPage() {
     setError(null);
     try {
       // Si lo sugirieron los agentes, el motivo queda en el registro.
-      await ValidationService.reject(id, p?.agentRejectSuggestion ? `Sugerido por Agentic Validator: ${p.agentRejectSuggestion}` : undefined);
+      await ValidationService.reject(id, p?.agentRejectSuggestion ? `Sugerido por el workflow de validación: ${p.agentRejectSuggestion}` : undefined);
       setShowReject(false);
       navigate('/validation');
     } catch {
@@ -582,7 +582,7 @@ export function ValidationWizardPage() {
               <strong>Esperando foto de {needsPhotosText(p.needsPhotosParts)}.</strong> El próximo usuario que lo escanee o lo busque tiene que sacarla; cuando llegue, la marca se quita sola y {p.isInspected
                 ? 'el producto sigue validado (no se pisa nada): las fotos quedan arriba a la derecha y en el filtro "Fotos nuevas" para revisar.'
                 : 'vuelve a la cola.'}
-              {p.needsPhotosNote && <div style={{ marginTop: 4 }}>Nota: {p.needsPhotosNote}</div>}
+              {p.needsPhotosNote && <div style={{ marginTop: 4 }}>Nota: {shownNote(p.needsPhotosNote)}</div>}
             </div>
             <Button variant="outline" size="small" onClick={onClearNeedsPhotos} disabled={busy}>Quitar marca</Button>
           </div>

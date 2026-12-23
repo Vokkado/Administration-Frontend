@@ -228,10 +228,13 @@ export const NEEDS_PHOTO_LABELS: Record<NeedsPhotoPart, string> = { cover: 'port
 /** Para etiquetas: "Ingredientes", "Tabla · Ingredientes"… (vacío = las 3). */
 export function needsPhotosShort(parts?: NeedsPhotoPart[] | null): string {
   const short: Record<NeedsPhotoPart, string> = { cover: "Portada", nutrition: "Tabla", ingredients: "Ingredientes" };
-  return (parts?.length ? parts : (["cover", "nutrition", "ingredients"] as NeedsPhotoPart[])).map((p) => short[p]).join(" · ");
+  return (parts?.length ? parts : (["cover", "nutrition", "ingredients"] as NeedsPhotoPart[])).map((p) => short[p]).filter(Boolean).join(" · ");
 }
 
 /** "ingredientes", "tabla nutricional e ingredientes"… (vacío = las 3). */
+/** Las notas viejas y las del servidor empiezan con el nombre anterior del workflow: se muestran con el de hoy. */
+export const shownNote = (note: string) => note.replace(/^Agentic Validator:/, 'Workflow de validación:');
+
 export function needsPhotosText(parts?: NeedsPhotoPart[] | null): string {
   const list = (parts?.length ? parts : (['cover', 'nutrition', 'ingredients'] as NeedsPhotoPart[])).map((p) => NEEDS_PHOTO_LABELS[p]);
   return list.length === 1 ? list[0] : `${list.slice(0, -1).join(', ')} e ${list[list.length - 1]}`;

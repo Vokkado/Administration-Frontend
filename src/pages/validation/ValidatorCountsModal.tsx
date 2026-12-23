@@ -25,7 +25,7 @@ const handle = (r: Row) => (isAgents(r) ? 'Agentes' : r.email.split('@')[0]);
 const initial = (r: Row) => (isAgents(r) ? 'IA' : (r.name || r.email).trim().charAt(0).toUpperCase());
 /** Fila de los agentes (Agentic Validator): no validan, solo marcan "Falta información". */
 const agentsRow = (a: NonNullable<ValidatorCounts['agents']>): Row => ({
-  userId: AGENTS_VALIDATOR_ID, email: 'Agentic Validator', name: 'Agentic Validator',
+  userId: AGENTS_VALIDATOR_ID, email: 'Workflow de validación', name: 'Workflow de validación',
   validated: 0, needsPhotos: a.needsPhotos, reviewed: a.needsPhotos, lastAt: a.lastAt,
 });
 
@@ -54,7 +54,7 @@ function PersonProducts({ person, range, view, onBack }: { person: Row; range: D
         <span className="vc-avatar" aria-hidden>{initial(person)}</span>
         <div className="vc-who">
           <strong title={person.email}>{handle(person)}</strong>
-          <span className="vc-sub">{isAgents(person) ? 'Agentic Validator · marcas que siguen esperando fotos' : <>{person.name ? `${person.name} · ` : ''}{person.email}</>}</span>
+          <span className="vc-sub">{isAgents(person) ? 'Workflow de validación · marcas que siguen esperando fotos' : <>{person.name ? `${person.name} · ` : ''}{person.email}</>}</span>
         </div>
         <div className="vc-nums">
           {view !== 'needsPhotos' && <span className="vc-num vc-num-ok">{person.validated}</span>}
@@ -184,12 +184,12 @@ export function ValidatorCountsModal({ show, onClose }: { show: boolean; onClose
                   );
                 })}
                 {agents && (
-                  <li className="vc-row vc-agents" title='Marcas de "Falta información" que dejaron los agentes del Agentic Validator al pedir fotos. Cuentan las que siguen esperando fotos y que ninguna persona marcó ni validó.'>
+                  <li className="vc-row vc-agents" title='Marcas de "Falta información" que dejaron los agentes del workflow de validación al pedir fotos. Cuentan las que siguen esperando fotos y que ninguna persona marcó ni validó.'>
                     <span className="vc-pos">—</span>
                     <span className="vc-avatar" aria-hidden>IA</span>
                     <button type="button" className="vc-who vc-who-btn" title="Ver los productos que marcaron los agentes" onClick={() => setPerson(agents)}>
                       <strong>Agentes</strong>
-                      <span className="vc-sub">Agentic Validator · último: {fmtDate(agents.lastAt)}</span>
+                      <span className="vc-sub">Workflow de validación · último: {fmtDate(agents.lastAt)}</span>
                     </button>
                     <div className="vc-bar" aria-hidden><span className="vc-seg-np" style={{ width: `${(agents.needsPhotos / max) * 100}%` }} /></div>
                     <div className="vc-nums">
@@ -222,7 +222,7 @@ export function ValidatorCountsModal({ show, onClose }: { show: boolean; onClose
             )}
             <p className="vc-note">
               Total = validados + falta información. Si un producto marcado con falta de información después se validó, cuenta solo como validado.
-              {agents ? ' "Agentes" son las marcas que dejó el Agentic Validator al pedir fotos (las que siguen esperando fotos); ya están sumadas en "Falta información".' : ''}
+              {agents ? ' "Agentes" son las marcas que dejó el workflow de validación al pedir fotos (las que siguen esperando fotos); ya están sumadas en "Falta información".' : ''}
               {range ? ' Con fechas, los validados cuentan desde el 9/11/2026 (antes no se guardaba la fecha).' : ''}
             </p>
           </>

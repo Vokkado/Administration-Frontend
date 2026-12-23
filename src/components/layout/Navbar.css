@@ -325,6 +325,17 @@
   }
 }
 
+/* iPad parado: solo el avatar, para que las tres pestañas entren enteras. */
+@media (max-width: 959px) {
+  .navbar-account-role {
+    display: none;
+  }
+
+  .navbar .navbar-account-button {
+    padding-right: 10px;
+  }
+}
+
 /* ─── Celular: las pestañas pasan a una segunda fila, pegadas al borde de abajo; el botón de cuenta queda con el avatar ─── */
 @media (max-width: 767px) {
   .navbar {
@@ -350,12 +361,15 @@
     min-height: 40px;
     gap: 22px;
   }
+}
 
-  .navbar-account-role {
+/* Los más angostos: el logo sin el nombre, para que la lupa, el tema y la cuenta queden en la misma fila. */
+@media (max-width: 374px) {
+  .navbar-brand-name {
     display: none;
   }
 
-  .navbar .navbar-account-button {
-    padding-right: 10px;
+  .navbar-tabs {
+    gap: 16px;
   }
 }
