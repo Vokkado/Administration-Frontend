@@ -9,20 +9,21 @@ import {
 } from '../../../services/appMetrics.service';
 import type { ActivityTab } from '../ActivityPage';
 import type { Pending } from './missing';
+import { UsageCard } from './UsageCard';
 
 type Measure = 'active' | 'scans' | 'opened' | 'signups' | 'uploads';
 const MEASURES: { key: Measure; label: string; note?: string; one: string; many: string }[] = [
-  { key: 'active', label: 'Usuarios activos', note: 'Escanearon algo', one: 'persona escaneó', many: 'personas escanearon' },
+  { key: 'active', label: 'Usuarios activos', note: 'Miraron algún producto', one: 'persona miró algún producto', many: 'personas miraron algún producto' },
   { key: 'scans', label: 'Escaneos', note: 'Contando repetidos', one: 'escaneo', many: 'escaneos' },
   { key: 'opened', label: 'Abrieron la app', one: 'persona abrió la app', many: 'personas abrieron la app' },
   { key: 'signups', label: 'Cuentas nuevas', note: 'En estas fechas', one: 'cuenta nueva', many: 'cuentas nuevas' },
   { key: 'uploads', label: 'Productos cargados', note: 'Desde la app', one: 'producto cargado', many: 'productos cargados' },
 ];
 const FUNNEL = { title: 'Hasta dónde llegan', note: 'De los que se registraron en estas fechas' };
-const FUNNEL_STEPS = ['Se registraron', 'Completaron el perfil', 'Escanearon algo', 'Escanearon otro día'];
+const FUNNEL_STEPS = ['Se registraron', 'Completaron el perfil', 'Miraron un producto', 'Volvieron otro día'];
 const RETURN = { title: '¿Vuelven?', note: 'Por mes de registro' };
 /** Qué no hicieron los que se quedaron en cada paso. */
-const LOST = ['', 'completaron el perfil', 'escanearon nada', 'volvieron a escanear otro día'];
+const LOST = ['', 'completaron el perfil', 'miraron ningún producto', 'volvieron otro día'];
 
 interface Props {
   filters: PeopleFilters;
@@ -72,6 +73,7 @@ export function SummaryPanel({ filters, version, pending, waiting, reach, errors
             <Funnel data={data} />
             <Return data={data} filters={filters} />
           </div>
+          <UsageCard filters={filters} version={version} />
           {data.adminScanner && <AdminScanner data={data.adminScanner} />}
         </>
       )}
@@ -88,7 +90,7 @@ function ActivityKpi({ measure, data, filters, active, onClick }: {
   let note: ReactNode;
   if (value === null) note = data.opens.since ? `Se mide desde el ${dayMonth(data.opens.since)}` : 'Todavía no se mide';
   else if (data.team) note = <Chip tone="warn">{number(data.team[key])} de socios</Chip>;
-  else if (key === 'opened') note = `${number(data.opens.noScan)} no escanearon`;
+  else if (key === 'opened') note = `${number(data.opens.noScan)} no miraron nada`;
   else note = measure.note;
   return <Kpi label={label} value={value === null ? '–' : number(value)} change={change} note={note} active={active} onClick={onClick} />;
 }
@@ -193,7 +195,7 @@ function Return({ data, filters }: { data: ActivityReport; filters: PeopleFilter
   const { before, lost } = data.churn;
   return (
     <Card {...RETURN} side={comparable(filters.period) && before > 0 && (
-      <Chip tone={lost / before > 0.5 ? 'down' : 'flat'} title={`${lost} de los ${before} activos del período anterior no volvieron a escanear`}>{percent(lost, before)} dejó de escanear</Chip>
+      <Chip tone={lost / before > 0.5 ? 'down' : 'flat'} title={`${lost} de los ${before} activos del período anterior no volvieron`}>{percent(lost, before)} no volvió</Chip>
     )}>
       <table className="vk-heat">
         <ReturnHead />
@@ -211,7 +213,7 @@ function Return({ data, filters }: { data: ActivityReport; filters: PeopleFilter
 }
 
 function ReturnHead() {
-  return <thead><tr><th>Mes</th><th>Escanearon</th><th>Volvieron 1.ª semana</th><th>Volvieron días 8 a 30</th></tr></thead>;
+  return <thead><tr><th>Mes</th><th>Miraron un producto</th><th>Volvieron 1.ª semana</th><th>Volvieron días 8 a 30</th></tr></thead>;
 }
 
 function Heat({ value, of }: { value: number | null; of: number }) {

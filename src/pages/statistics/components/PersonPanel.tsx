@@ -5,12 +5,16 @@ import {
 } from '../../../components/panel';
 import { AppMetricsService, type PeopleFilters, type Person, type UserActivity } from '../../../services/appMetrics.service';
 import { StatisticsService } from '../../../services/statistics.service';
+import { whatDid } from './actions';
+import { isTold, screenName } from './screens';
 import { PERMISSION_TEXT, PUSH_STATUS, platformName } from './devices';
 
 type Event = UserActivity['events'][number];
 
 function describe(e: Event): { what: string; text?: string | null } {
   switch (e.kind) {
+    case 'product': case 'action': if (e.detail === SCREEN) return { what: 'Miró', text: e.text };
+      return { what: whatDid(e.detail), text: e.text };
     case 'scan': return { what: 'Escaneó', text: e.text };
     case 'search': return { what: 'Buscó', text: `“${e.text}” · ${e.found ? `encontró ${e.found}` : 'no estaba'}` };
     case 'miss': return { what: 'No encontró el código', text: e.text };
@@ -18,6 +22,22 @@ function describe(e: Event): { what: string; text?: string | null } {
     case 'push': return { what: 'Le mandamos un aviso', text: `${e.text} · ${e.detail && e.detail !== 'unknown' ? PUSH_STATUS[e.detail].toLowerCase() : 'no se sabe si lo tocó'}` };
     case 'open': return { what: 'Abrió la app' };
   }
+}
+
+const SCREEN = 'screen';
+/** Las pantallas que miró seguidas van en un solo renglón, en el orden en que pasó por ellas. */
+function joinScreens(events: Event[]): Event[] {
+  const joined: Event[] = [];
+  for (const event of events) {
+    if (event.detail !== SCREEN) { joined.push(event); continue; }
+    if (isTold(event.text ?? '')) continue;
+    const name = screenName(event.text ?? '');
+    const last = joined[joined.length - 1];
+    if (last?.detail !== SCREEN || localDay(last.at) !== localDay(event.at)) joined.push({ ...event, text: name });
+    // Vienen de la última a la primera.
+    else if (last.text!.split(' → ')[0] !== name) joined[joined.length - 1] = { ...event, text: `${name} → ${last.text}` };
+  }
+  return joined;
 }
 
 interface Step { event: Event; times: number }
@@ -164,7 +184,7 @@ function Detail({ person, filters }: { person: Person; filters: PeopleFilters })
             </div>
             {!linked && <p className="vk-notice">Todavía no aceptó la Política de Privacidad nueva. La app no deja usarla sin aceptar: si entró, no pasó de ese cartel.</p>}
             {events.length === 0 ? <Empty title="No hizo nada en estas fechas" /> : (
-              <Paged items={joinRepeated(events)} size={15}>
+              <Paged items={joinRepeated(joinScreens(events))} size={15}>
                 {(page) => byDay(page).map(([day, list]) => (
                   <div key={day}>
                     <h3>{day === today() ? 'Hoy' : longDay(day)}</h3>
@@ -183,7 +203,7 @@ function Detail({ person, filters }: { person: Person; filters: PeopleFilters })
                 ))}
               </Paged>
             )}
-            {saved.length >= 500 && <p className="vk-sub">Se muestran los últimos 500 movimientos.</p>}
+            {saved.length >= 2000 && <p className="vk-sub">Se muestran los últimos 2000 movimientos.</p>}
           </>
           );
         }}

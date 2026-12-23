@@ -21,7 +21,7 @@ const VERDICTS = { title: 'Qué les dijo la app', note: 'El veredicto personal, 
 const NOWHERE: ProductsReport['map']['points'] = [];
 const MEASURES: Measure<ProductMeasure>[] = [
   { key: 'scans', label: 'Escaneos', note: 'Contando repetidos', one: 'escaneo', many: 'escaneos', fromScans: true },
-  { key: 'people', label: 'Usuarios activos', note: 'Escanearon algo', one: 'persona escaneó', many: 'personas escanearon', fromScans: true },
+  { key: 'people', label: 'Usuarios activos', note: 'Miraron algún producto', one: 'persona miró algún producto', many: 'personas miraron algún producto', fromScans: true },
   { key: 'products', label: 'Productos distintos', note: 'Sin contar repetidos', one: 'producto distinto', many: 'productos distintos', fromScans: true },
   {
     key: 'toCart', label: 'Sumados al carrito', one: 'producto sumado al carrito', many: 'productos sumados al carrito', fromScans: true,

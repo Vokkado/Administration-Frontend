@@ -17,7 +17,7 @@ const PAGE_SIZE = 8;
 const MEASURES: Measure<UserMeasure>[] = [
   { key: 'total', label: 'Cuentas en total', note: 'Desde el principio', one: 'cuenta', many: 'cuentas' },
   { key: 'signups', label: 'Cuentas nuevas', note: 'En estas fechas', one: 'cuenta nueva', many: 'cuentas nuevas' },
-  { key: 'active', label: 'Usuarios activos', note: 'Escanearon algo', one: 'persona escaneó', many: 'personas escanearon', fromScans: true },
+  { key: 'active', label: 'Usuarios activos', note: 'Miraron algún producto', one: 'persona miró algún producto', many: 'personas miraron algún producto', fromScans: true },
   { key: 'uploaders', label: 'Cargaron productos', note: 'Usuarios distintos', one: 'persona cargó productos', many: 'personas cargaron productos' },
   { key: 'points', label: 'Puntos ganados', note: 'Por aportes aprobados', one: 'punto', many: 'puntos' },
 ];
