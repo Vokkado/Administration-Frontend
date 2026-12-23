@@ -2,7 +2,7 @@
 import { apiService } from './api.service';
 import type { Period } from './appMetrics.service';
 
-export type SecurityKind = 'panel_login' | 'panel_denied' | 'password_fail' | 'login_fail' | 'bad_token' | 'forbidden' | 'closed_session' | 'catalog_copy' | 'probe' | 'rate_limited';
+export type SecurityKind = 'panel_login' | 'panel_denied' | 'password_fail' | 'login_fail' | 'bad_token' | 'forbidden' | 'closed_session' | 'catalog_copy' | 'many_accounts' | 'probe' | 'rate_limited';
 
 export interface SecurityEvent {
   id: string; kind: SecurityKind; ip: string; times: number; paths: string[]; userAgent: string | null;
