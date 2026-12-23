@@ -1,11 +1,13 @@
 /**
  * App Principal - Panel de Administración Vokkado
  */
-import { lazy, Suspense } from 'react';
+import { Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext';
 import { ToastProvider } from './components/ui/Toast';
 import { ProtectedRoute } from './components/routing/ProtectedRoute';
+import { PageErrorBoundary, PageLoading } from './components/routing/PageFallback';
+import { lazyPage } from './utils/lazyPage';
 import { CATALOG_ROLES, PANEL_ROLES } from './modules/auth/types';
 import { LoginPage } from './pages/auth/LoginPage';
 import { RequestAccessPage } from './pages/auth/RequestAccessPage';
@@ -16,47 +18,48 @@ import { AccessPage } from './pages/auth/AccessPage';
 import './config/amplify';
 
 // Lazy-loaded pages
-const DashboardPage = lazy(() => import('./pages/dashboard/DashboardPage').then(m => ({ default: m.DashboardPage })));
-const RestrictionPage = lazy(() => import('./pages/restriction/RestrictionPage').then(m => ({ default: m.RestrictionPage })));
-const ProductsPage = lazy(() => import('./pages/products/ProductsPage').then(m => ({ default: m.ProductsPage })));
-const ValidationListPage = lazy(() => import('./pages/validation/ValidationListPage').then(m => ({ default: m.ValidationListPage })));
-const ValidationWizardPage = lazy(() => import('./pages/validation/ValidationWizardPage').then(m => ({ default: m.ValidationWizardPage })));
-const EnrichmentPage = lazy(() => import('./pages/enrichment/EnrichmentPage').then(m => ({ default: m.EnrichmentPage })));
-const CategoriesPage = lazy(() => import('./pages/categories/CategoriesPage').then(m => ({ default: m.CategoriesPage })));
-const IngredientsPage = lazy(() => import('./pages/ingredients/IngredientsPage').then(m => ({ default: m.IngredientsPage })));
-const NutritionFactPage = lazy(() => import('./pages/nutrition_facts/NutritionFactPage').then(m => ({ default: m.NutritionFactPage })));
-const GoalsPage = lazy(() => import('./pages/goals/GoalsPage').then(m => ({ default: m.GoalsPage })));
-const UsersPage = lazy(() => import('./pages/users/UsersPage').then(m => ({ default: m.UsersPage })));
-const ReportsPage = lazy(() => import('./pages/reports/ReportsPage').then(m => ({ default: m.ReportsPage })));
-const ReportDetailPage = lazy(() => import('./pages/reports/ReportDetailPage').then(m => ({ default: m.ReportDetailPage })));
-const BillingPlansPage = lazy(() => import('./pages/billing-plans/BillingPlansPage').then(m => ({ default: m.BillingPlansPage })));
-const NutritionistsPage = lazy(() => import('./pages/nutritionists/NutritionistsPage').then(m => ({ default: m.NutritionistsPage })));
-const ScorePage = lazy(() => import('./pages/score/ScorePage').then(m => ({ default: m.ScorePage })));
-const FaqsPage = lazy(() => import('./pages/faqs/FaqsPage').then(m => ({ default: m.FaqsPage })));
-const AllergensPage = lazy(() => import('./pages/allergens/AllergensPage').then(m => ({ default: m.AllergensPage })));
-const SealsPage = lazy(() => import('./pages/seals/SealsPage').then(m => ({ default: m.SealsPage })));
-const AgenticValidatorPage = lazy(() => import('./pages/agentic/AgenticValidatorPage').then(m => ({ default: m.AgenticValidatorPage })));
-const CompaniesPage = lazy(() => import('./pages/companies/CompaniesPage').then(m => ({ default: m.CompaniesPage })));
-const AttributesPage = lazy(() => import('./pages/attributes/AttributesPage').then(m => ({ default: m.AttributesPage })));
-const TagsPage = lazy(() => import('./pages/tags/TagsPage').then(m => ({ default: m.TagsPage })));
-const NotificationsPage = lazy(() => import('./pages/notifications/NotificationsPage').then(m => ({ default: m.NotificationsPage })));
-const ProductStatisticsPage = lazy(() => import('./pages/statistics/ProductStatisticsPage').then(m => ({ default: m.ProductStatisticsPage })));
-const UserStatisticsPage = lazy(() => import('./pages/statistics/UserStatisticsPage').then(m => ({ default: m.UserStatisticsPage })));
-const ActivityPage = lazy(() => import('./pages/statistics/ActivityPage').then(m => ({ default: m.ActivityPage })));
-const BadgesPage = lazy(() => import('./pages/statistics/BadgesPage').then(m => ({ default: m.BadgesPage })));
-const LegalPage = lazy(() => import('./pages/legal/LegalPage').then(m => ({ default: m.LegalPage })));
-const AppVersionsPage = lazy(() => import('./pages/app-versions/AppVersionsPage').then(m => ({ default: m.AppVersionsPage })));
-const SessionsPage = lazy(() => import('./pages/sessions/SessionsPage').then(m => ({ default: m.SessionsPage })));
-const AccessRequestsPage = lazy(() => import('./pages/access-requests/AccessRequestsPage').then(m => ({ default: m.AccessRequestsPage })));
-const ProfessionalVerificationsPage = lazy(() => import('./pages/professional-verifications/ProfessionalVerificationsPage').then(m => ({ default: m.ProfessionalVerificationsPage })));
+const DashboardPage = lazyPage(() => import('./pages/dashboard/DashboardPage'), 'DashboardPage');
+const RestrictionPage = lazyPage(() => import('./pages/restriction/RestrictionPage'), 'RestrictionPage');
+const ProductsPage = lazyPage(() => import('./pages/products/ProductsPage'), 'ProductsPage');
+const ValidationListPage = lazyPage(() => import('./pages/validation/ValidationListPage'), 'ValidationListPage');
+const ValidationWizardPage = lazyPage(() => import('./pages/validation/ValidationWizardPage'), 'ValidationWizardPage');
+const EnrichmentPage = lazyPage(() => import('./pages/enrichment/EnrichmentPage'), 'EnrichmentPage');
+const CategoriesPage = lazyPage(() => import('./pages/categories/CategoriesPage'), 'CategoriesPage');
+const IngredientsPage = lazyPage(() => import('./pages/ingredients/IngredientsPage'), 'IngredientsPage');
+const NutritionFactPage = lazyPage(() => import('./pages/nutrition_facts/NutritionFactPage'), 'NutritionFactPage');
+const GoalsPage = lazyPage(() => import('./pages/goals/GoalsPage'), 'GoalsPage');
+const UsersPage = lazyPage(() => import('./pages/users/UsersPage'), 'UsersPage');
+const ReportsPage = lazyPage(() => import('./pages/reports/ReportsPage'), 'ReportsPage');
+const ReportDetailPage = lazyPage(() => import('./pages/reports/ReportDetailPage'), 'ReportDetailPage');
+const BillingPlansPage = lazyPage(() => import('./pages/billing-plans/BillingPlansPage'), 'BillingPlansPage');
+const NutritionistsPage = lazyPage(() => import('./pages/nutritionists/NutritionistsPage'), 'NutritionistsPage');
+const ScorePage = lazyPage(() => import('./pages/score/ScorePage'), 'ScorePage');
+const FaqsPage = lazyPage(() => import('./pages/faqs/FaqsPage'), 'FaqsPage');
+const AllergensPage = lazyPage(() => import('./pages/allergens/AllergensPage'), 'AllergensPage');
+const SealsPage = lazyPage(() => import('./pages/seals/SealsPage'), 'SealsPage');
+const AgenticValidatorPage = lazyPage(() => import('./pages/agentic/AgenticValidatorPage'), 'AgenticValidatorPage');
+const CompaniesPage = lazyPage(() => import('./pages/companies/CompaniesPage'), 'CompaniesPage');
+const AttributesPage = lazyPage(() => import('./pages/attributes/AttributesPage'), 'AttributesPage');
+const TagsPage = lazyPage(() => import('./pages/tags/TagsPage'), 'TagsPage');
+const NotificationsPage = lazyPage(() => import('./pages/notifications/NotificationsPage'), 'NotificationsPage');
+const ProductStatisticsPage = lazyPage(() => import('./pages/statistics/ProductStatisticsPage'), 'ProductStatisticsPage');
+const UserStatisticsPage = lazyPage(() => import('./pages/statistics/UserStatisticsPage'), 'UserStatisticsPage');
+const ActivityPage = lazyPage(() => import('./pages/statistics/ActivityPage'), 'ActivityPage');
+const BadgesPage = lazyPage(() => import('./pages/statistics/BadgesPage'), 'BadgesPage');
+const LegalPage = lazyPage(() => import('./pages/legal/LegalPage'), 'LegalPage');
+const AppVersionsPage = lazyPage(() => import('./pages/app-versions/AppVersionsPage'), 'AppVersionsPage');
+const SessionsPage = lazyPage(() => import('./pages/sessions/SessionsPage'), 'SessionsPage');
+const AccessRequestsPage = lazyPage(() => import('./pages/access-requests/AccessRequestsPage'), 'AccessRequestsPage');
+const ProfessionalVerificationsPage = lazyPage(() => import('./pages/professional-verifications/ProfessionalVerificationsPage'), 'ProfessionalVerificationsPage');
 
 function App() {
   return (
     <BrowserRouter>
+      <PageErrorBoundary>
       <AuthProvider>
         {/* Avisos (toast) de todo el admin: siguen visibles al cambiar de pantalla. */}
         <ToastProvider>
-        <Suspense fallback={null}>
+        <Suspense fallback={<PageLoading />}>
           <Routes>
             {/* Rutas públicas de autenticación */}
             <Route path="/login" element={<LoginPage />} />
@@ -379,6 +382,7 @@ function App() {
         </Suspense>
         </ToastProvider>
       </AuthProvider>
+      </PageErrorBoundary>
     </BrowserRouter>
   );
 }
