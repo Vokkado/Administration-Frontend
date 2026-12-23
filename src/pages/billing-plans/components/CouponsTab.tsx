@@ -25,6 +25,7 @@ export function CouponsTab({ plans, billingConfig, creating, onCloseCreate }: Co
     {
       key: 'name',
       header: 'Cupón',
+      bone: { title: 'Lanzamiento', note: 'LANZAMIENTO' },
       render: (c) => (
         <div className="plan-cell">
           <span className="plan-name">{c.name}</span>
@@ -35,11 +36,12 @@ export function CouponsTab({ plans, billingConfig, creating, onCloseCreate }: Co
         </div>
       ),
     },
-    { key: 'terms', header: 'Descuento', render: (c) => couponTerms(c) },
-    { key: 'plans', header: 'Planes', hideOnMobile: true, render: (c) => planNames(c.planCodes, plans) },
+    { key: 'terms', header: 'Descuento', bone: '20 % por 3 meses', render: (c) => couponTerms(c) },
+    { key: 'plans', header: 'Planes', bone: 'Starter, Pro', hideOnMobile: true, render: (c) => planNames(c.planCodes, plans) },
     {
       key: 'uses',
       header: 'Usos',
+      bone: '3 de 50',
       render: (c) => {
         const capacity = couponCapacity(c);
         return `${c.redemptions ?? 0}${capacity !== null ? ` / ${capacity}` : ''}`;
@@ -48,6 +50,7 @@ export function CouponsTab({ plans, billingConfig, creating, onCloseCreate }: Co
     {
       key: 'state',
       header: 'Estado',
+      bone: { badge: 'Activo' },
       render: (c) => {
         const s = couponState(c);
         return (
@@ -64,6 +67,8 @@ export function CouponsTab({ plans, billingConfig, creating, onCloseCreate }: Co
     <>
       <NotificationBanner type="error" message={error} />
       <DataTable<Coupon>
+        actionsBone={{ buttons: ['Ver usos'] }}
+        loadingRows={4}
         columns={columns}
         data={coupons}
         loading={loading}

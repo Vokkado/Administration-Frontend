@@ -17,7 +17,7 @@ export function Avocado({ tier, size, photo }: { tier: BadgeTier | null; size: n
       <circle cx="300" cy="300" r="300" fill={background} />
       <g transform="translate(300 300) scale(.9) translate(-303 -302)" stroke={stroke} strokeWidth="22" strokeLinecap="round" strokeLinejoin="round">
         <path d={BODY} fill={fill} />
-        <circle cx="298" cy="333" r="76" fill="#fff" />
+        <circle cx="298" cy="333" r="76" fill={background} />
         <path d="M352 387L444 479" strokeWidth="34" />
       </g>
     </svg>

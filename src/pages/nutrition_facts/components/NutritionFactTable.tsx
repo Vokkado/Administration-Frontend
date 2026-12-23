@@ -35,6 +35,7 @@ export function NutritionFactTable({
     {
       key: 'name',
       header: 'Nombre',
+      bone: 'Azúcares añadidos',
       width: '30%',
       render: (nf) => (
         <div className="nutrition-fact-name">
@@ -45,12 +46,14 @@ export function NutritionFactTable({
     {
       key: 'baseUnit',
       header: 'Unidad Base',
+      bone: { badge: 'mg' },
       width: '12%',
       render: (nf) => <span className="badge">{nf.baseUnit || 'g'}</span>,
     },
     {
       key: 'benefit',
       header: 'Beneficioso',
+      bone: 'No beneficioso',
       width: '12%',
       render: (nf) =>
         <div className="nutrition-fact-name">
@@ -60,6 +63,7 @@ export function NutritionFactTable({
     {
       key: 'createdAt',
       header: 'Fecha de Creación',
+      bone: '17/12/2025',
       width: '18%',
       hideOnMobile: true,
       render: (nf) => (
@@ -71,6 +75,7 @@ export function NutritionFactTable({
     {
       key: 'inspected',
       header: 'Validado',
+      bone: { badge: 'Sin validar' },
       width: '16%',
       render: (nf) => (
         <button
@@ -91,6 +96,7 @@ export function NutritionFactTable({
 
   return (
     <DataTable<Nutrition_Fact>
+      actionsBone={{ icons: 2 }}
       columns={columns}
       data={nutritionFacts}
       loading={loading}

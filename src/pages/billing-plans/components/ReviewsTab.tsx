@@ -34,10 +34,11 @@ export function ReviewsTab({ plans, upgrades, charges, loading, error, resolveUp
   const view: View = chosen ?? (upgrades.length === 0 && charges.length > 0 ? 'charges' : 'upgrades');
 
   const upgradeColumns: DataTableColumn<UpgradeReview>[] = [
-    { key: 'owner', header: 'Nutricionista', render: (r) => who(r.ownerEmail) },
+    { key: 'owner', header: 'Nutricionista', bone: 'correo@ejemplo.com', render: (r) => who(r.ownerEmail) },
     {
       key: 'change',
       header: 'Suba',
+      bone: { title: 'Starter a Pro', note: '$ 990,00' },
       render: (r) => (
         <div className="plan-cell">
           <span className="plan-name">
@@ -47,10 +48,11 @@ export function ReviewsTab({ plans, upgrades, charges, loading, error, resolveUp
         </div>
       ),
     },
-    { key: 'reason', header: 'Motivo', render: (r) => <span className="review-reason">{r.reason}</span> },
+    { key: 'reason', header: 'Motivo', bone: 'El cobro no coincide', render: (r) => <span className="review-reason">{r.reason}</span> },
     {
       key: 'reference',
       header: 'En Mercado Pago',
+      bone: '1234567890',
       hideOnMobile: true,
       render: (r) => (
         <div className="plan-cell">
@@ -60,15 +62,16 @@ export function ReviewsTab({ plans, upgrades, charges, loading, error, resolveUp
         </div>
       ),
     },
-    { key: 'since', header: 'Desde', render: (r) => formatDate(r.flaggedAt) },
+    { key: 'since', header: 'Desde', bone: '10/2/2026', render: (r) => formatDate(r.flaggedAt) },
   ];
 
   const chargeColumns: DataTableColumn<ChargeReview>[] = [
-    { key: 'owner', header: 'Nutricionista', render: (r) => who(r.ownerEmail) },
-    { key: 'plan', header: 'Plan', render: (r) => r.planName },
+    { key: 'owner', header: 'Nutricionista', bone: 'correo@ejemplo.com', render: (r) => who(r.ownerEmail) },
+    { key: 'plan', header: 'Plan', bone: 'Starter', render: (r) => r.planName },
     {
       key: 'charges',
       header: 'Cobros sin devolver',
+      bone: { title: '$ 590,00', note: '10/2/2026' },
       render: (r) => (
         <div className="plan-cell">
           {r.charges.length === 0
@@ -85,10 +88,11 @@ export function ReviewsTab({ plans, upgrades, charges, loading, error, resolveUp
     {
       key: 'reference',
       header: 'En Mercado Pago',
+      bone: '1234567890',
       hideOnMobile: true,
       render: (r) => <span className="plan-code">Referencia {r.externalReference}</span>,
     },
-    { key: 'since', header: 'Desde', render: (r) => (r.flaggedAt ? formatDate(r.flaggedAt) : '—') },
+    { key: 'since', header: 'Desde', bone: '10/2/2026', render: (r) => (r.flaggedAt ? formatDate(r.flaggedAt) : '—') },
   ];
 
   const closeButton = (review: ReviewToResolve) => (
@@ -121,6 +125,8 @@ export function ReviewsTab({ plans, upgrades, charges, loading, error, resolveUp
             diferencia, se hace a mano.
           </p>
           <DataTable<UpgradeReview>
+            actionsBone={{ buttons: ['Resolver'] }}
+            loadingRows={4}
             columns={upgradeColumns}
             data={upgrades}
             loading={loading}
@@ -145,6 +151,8 @@ export function ReviewsTab({ plans, upgrades, charges, loading, error, resolveUp
             dinero desde Mercado Pago. Si Mercado Pago lo devuelve solo, la revisión se cierra sola.
           </p>
           <DataTable<ChargeReview>
+            actionsBone={{ buttons: ['Resolver'] }}
+            loadingRows={4}
             columns={chargeColumns}
             data={charges}
             loading={loading}

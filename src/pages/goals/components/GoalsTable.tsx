@@ -44,6 +44,7 @@ export function GoalsTable({
       {
         key: 'name',
         header: 'Meta',
+        bone: { photo: 36, title: 'Reducir el sodio', note: 'REDUCE_SODIUM' },
         render: (goal) => (
           <div className="goal-name-cell">
             <span className="goal-name-icon">
@@ -61,6 +62,7 @@ export function GoalsTable({
       {
         key: 'group',
         header: 'Grupo',
+        bone: { badge: 'Quiero reducir' },
         align: 'center',
         width: '190px',
         hideOnMobile: true,
@@ -72,6 +74,7 @@ export function GoalsTable({
       {
         key: 'users',
         header: 'Usuarios',
+        bone: '1',
         align: 'center',
         width: '110px',
         hideOnMobile: true,
@@ -80,6 +83,7 @@ export function GoalsTable({
       {
         key: 'status',
         header: 'Estado',
+        bone: { badge: 'Activa' },
         align: 'center',
         width: '140px',
         headerAction: (
@@ -104,6 +108,8 @@ export function GoalsTable({
 
   return (
     <DataTable<AdminGoal>
+      actionsBone={{ icons: 1 }}
+      loadingRows={8}
       columns={columns}
       data={goals}
       loading={loading}

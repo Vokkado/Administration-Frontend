@@ -7,9 +7,8 @@
  * Va arriba de la lista de ingredientes del producto principal.
  */
 import { useState } from 'react';
-import { Button, ConfirmDialog, useToast } from '../../components/ui';
+import { Button, ConfirmDialog, useToast, ScoreBadge } from '../../components/ui';
 import { ValidationService, type ValidationDetail, type ProductPart, type PartsNutrition, type PartUnit } from '../../services/validation.service';
-import { scoreColor } from '../../constants/scoreColors';
 
 /** Cómo sale el puntaje según la tabla de las partes (va debajo de "Tabla:"). */
 const MODE_HINT: Record<PartsNutrition, string> = {
@@ -267,10 +266,7 @@ function PartRow({ part, index, count, busy, showScore, onMove, onSave, onOpen, 
       </select>
       <span className="vw-part-counts">{counts}</span>
       {showScore && (
-        <span className="vw-part-score" style={{ background: scoreColor(part.score) }}
-          title={part.score == null ? 'Puntaje de la parte: todavía sin calcular' : part.scoreApproximate ? 'Puntaje de la parte, aproximado: le falta la tabla (sale del promedio de su familia)' : 'Puntaje de la parte'} aria-label="Puntaje de la parte">
-          {part.score != null ? `${part.scoreApproximate ? '≈' : ''}${Math.round(part.score)}` : '—'}
-        </span>
+        <ScoreBadge score={part.score} approximate={part.scoreApproximate} />
       )}
       <span className={`vw-status ${part.isInspected ? 'vw-status--ok' : 'vw-status--pending'}`}>{part.isInspected ? 'Validada' : 'Sin validar'}</span>
       <span className="vw-part-actions">

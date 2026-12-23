@@ -7,10 +7,11 @@
  * Importa el CSS de esa página porque ahí viven las clases del formulario
  * (.modal-form-columns, .restrictions-*, .select…).
  */
+import { FormBones, Skeleton } from '../../../../components/panel/Skeleton';
 import { useEffect, useState } from 'react';
 import { VariantModal } from '../../../ingredients/components/VariantModal';
 import { IngredientEditorModal } from './IngredientEditorModal';
-import { Modal, LoadingSpinner } from '../../../../components/ui';
+import { Modal } from '../../../../components/ui';
 import { apiService } from '../../../../services/api.service';
 import type {
   Ingredient,
@@ -180,7 +181,7 @@ export function VariantEditorModal({
         error={error}
         maxWidth="1100px"
       >
-        {error ? <div style={{ padding: 24 }} /> : <LoadingSpinner message="Cargando la variante…" />}
+        {error ? <div style={{ padding: 24 }} /> : <div style={{ padding: 24 }}><Skeleton><FormBones fields={4} /></Skeleton></div>}
       </Modal>
     );
   }

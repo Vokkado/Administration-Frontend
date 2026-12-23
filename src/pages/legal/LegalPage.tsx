@@ -4,9 +4,10 @@
  * UNA vez, el cartel de re-aceptación en la app para todo usuario que esté en una
  * versión anterior (no hace falta tocar código para actualizar los términos).
  */
+import { Bone, Skeleton, TextBone } from '../../components/panel/Skeleton';
 import { useEffect, useRef, useState } from 'react';
 import { AdminLayout } from '../../components/layout/AdminLayout';
-import { Button, ConfirmDialog, NotificationBanner, LoadingSpinner, PageHeader, PageTabs } from '../../components/ui';
+import { Button, ConfirmDialog, NotificationBanner, PageHeader, PageTabs } from '../../components/ui';
 import { useCRUDActions } from '../../hooks/useCRUDActions';
 import { LegalService, type LegalDocType, type LegalVersionHistoryItem } from '../../services/legal.service';
 import './LegalPage.css';
@@ -88,7 +89,15 @@ export function LegalPage() {
       <NotificationBanner type="error" message={error} />
 
       {loading ? (
-        <LoadingSpinner message="Cargando documento..." />
+        <Skeleton>
+          <div className="legal-meta">
+            <p><TextBone like="Versión vigente: v1 · publicada el 30 de junio de 2026" /></p>
+            <p className="legal-meta-hint"><TextBone like="Formato: una línea que empieza con ## es un subtítulo, una línea con - es un ítem de lista, y una línea en blanco separa párrafos." /></p>
+          </div>
+          <div className="textarea legal-textarea legal-bones">
+            {[96, 34, 0, 26, 0, 99, 92, 48, 0, 22, 0, 97, 99, 90, 31, 0, 28, 0, 95, 98, 62, 0, 24, 88].map((width, i) => <p key={i}>{width > 0 && <Bone width={`${width}%`} />}</p>)}
+          </div>
+        </Skeleton>
       ) : (
         <>
           <div className="legal-meta">

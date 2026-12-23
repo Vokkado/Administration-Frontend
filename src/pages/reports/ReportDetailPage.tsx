@@ -1,11 +1,12 @@
 /**
  * Página de Detalle de Reporte (Admin)
  */
+import { Bone, Skeleton, TextBone } from '../../components/panel/Skeleton';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { AdminLayout } from '../../components/layout/AdminLayout';
-import { Button, EmptyState, LoadingSpinner, NotificationBanner, PageHeader } from '../../components/ui';
+import { Button, EmptyState, NotificationBanner, PageHeader } from '../../components/ui';
 import { useReportDetail } from './hooks/useReportDetail';
 import type { MissingProductDetails, OutdatedProductDetails, ReportStatus } from './types';
 import { REPORT_STATUS_LABELS, REPORT_TYPE_LABELS } from './types';
@@ -71,7 +72,22 @@ export function ReportDetailPage() {
         <PageHeader title="Detalle del reporte" />
 
         {loading ? (
-          <LoadingSpinner message="Cargando reporte…" />
+          <Skeleton>
+            <div className="report-detail-card">
+              <div className="report-detail-row">
+                {[['Tipo', 'Sugerencia'], ['Estado', 'Pendiente'], ['Fecha', '3 abr 2026, 20:11'], ['Usuario', 'correo@ejemplo.com']].map(([label, like]) => (
+                  <div key={label}>
+                    <div className="detail-label">{label}</div>
+                    <div className="detail-value"><TextBone like={like} /></div>
+                  </div>
+                ))}
+              </div>
+              <div className="report-detail-section">
+                <h3>Contenido</h3>
+                {[70, 88, 52].map((width) => <div key={width} className="detail-value"><Bone width={`${width}%`} /></div>)}
+              </div>
+            </div>
+          </Skeleton>
         ) : error ? (
           <div className="error-banner">
             {error}

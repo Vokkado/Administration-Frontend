@@ -25,9 +25,11 @@ export function ScorePage() {
   const setTab = (t: Tab) => setParams(t === 'familias' ? {} : { tab: t }, { replace: true });
   const [approxCount, setApproxCount] = useState<number | null>(null);
 
-  // El número de la pestaña "Aproximados" (sin esperar a abrirla).
+  // El número de la pestaña "Aproximados" sin esperar a abrirla; abierta, lo avisa ella.
   useEffect(() => {
+    if (tab === 'aproximados' || approxCount !== null) return;
     ScorePhotosService.approximate().then((l) => setApproxCount(l.length)).catch(() => setApproxCount(null));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- una vez, al entrar
   }, []);
 
   const tabs = (

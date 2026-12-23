@@ -20,7 +20,7 @@ const GROUPS: Group[] = [
   { key: 'entradas', label: 'Entradas al panel', note: 'con permiso', kinds: ['panel_login'], icon: <IoEnterOutline />, empty: 'Nadie entró al panel en estas fechas' },
   { key: 'permiso', label: 'Sin permiso', note: 'quisieron entrar', kinds: ['panel_denied', 'forbidden'], icon: <IoBan />, empty: 'Nadie quiso entrar sin permiso' },
   { key: 'fallidos', label: 'Ingresos fallidos', note: 'contraseña o Google', kinds: ['password_fail', 'login_fail'], icon: <IoKeyOutline />, empty: 'Ningún ingreso fallido' },
-  { key: 'raros', label: 'Pedidos sospechosos', note: 'sesiones falsas o demasiados pedidos', kinds: ['bad_token', 'closed_session', 'rate_limited'], icon: <IoWarningOutline />, empty: 'Ningún pedido sospechoso' },
+  { key: 'raros', label: 'Pedidos sospechosos', note: 'sesiones falsas o copiar productos', kinds: ['catalog_copy', 'bad_token', 'closed_session', 'rate_limited'], icon: <IoWarningOutline />, empty: 'Ningún pedido sospechoso' },
   { key: 'bots', label: 'Bots', note: 'buscan archivos que no existen', kinds: ['probe'], icon: <IoBugOutline />, empty: 'Ningún bot en estas fechas' },
 ];
 
@@ -32,6 +32,7 @@ const WHAT: Record<SecurityKind, string> = {
   bad_token: 'Usó una sesión falsa o alterada',
   forbidden: 'Pidió algo para lo que no tiene permiso',
   closed_session: 'Usó una sesión que ya estaba cerrada',
+  catalog_copy: 'Llegó al tope de productos por día',
   probe: 'Buscó archivos que no existen',
   rate_limited: 'Hizo demasiados pedidos y se lo frenó',
 };
@@ -77,7 +78,7 @@ function EventRow({ event: e, icon }: { event: SecurityEvent; icon: ReactNode })
         </summary>
         <p className="vk-sub">
           {e.email && <>{e.email}<br /></>}
-          Dirección: {e.ip}
+          {e.ip === 'varias direcciones' ? 'Desde muchas direcciones a la vez' : `Dirección: ${e.ip}`}
           {e.userAgent && <><br />{describeBrowser(e.userAgent).deviceName}</>}
         </p>
         {e.paths.length > 0 && e.kind !== 'panel_login' && e.kind !== 'panel_denied' && <pre className="vk-code">{e.paths.join('\n')}</pre>}

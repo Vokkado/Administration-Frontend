@@ -109,6 +109,7 @@ export function TagsPanel({
       {
         key: 'name',
         header: 'Tag',
+        bone: 'Certificado orgánico',
         render: (tag) => (
           <div>
             <span className="td-name">{tag.name}</span>
@@ -120,6 +121,7 @@ export function TagsPanel({
       {
         key: 'group',
         header: 'Grupo',
+        bone: { badge: 'Certificaciones' },
         width: '220px',
         hideOnMobile: true,
         headerAction: (
@@ -135,6 +137,7 @@ export function TagsPanel({
       {
         key: 'products',
         header: 'Productos',
+        bone: '45',
         align: 'center',
         width: '120px',
         sortable: true,
@@ -153,6 +156,7 @@ export function TagsPanel({
       {
         key: 'status',
         header: 'Estado',
+        bone: { badge: 'Validado' },
         align: 'center',
         width: '160px',
         headerAction: (
@@ -201,6 +205,7 @@ export function TagsPanel({
       )}
 
       <DataTable<AdminTag>
+        actionsBone={{ icons: 3 }}
         columns={columns}
         data={items}
         loading={loading}

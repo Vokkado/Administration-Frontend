@@ -167,10 +167,11 @@ export function CategoriesPage() {
           <FilterButtonGroup label="Ver como" options={VIEW_OPTIONS} value={viewMode} onChange={(v) => setViewMode(v as typeof viewMode)} />
         </div>
 
-        {loading ? (
+        {loading && viewMode !== 'table' ? (
           <LoadingSpinner message="Cargando categorías..." />
         ) : viewMode === 'table' ? (
           <CategoryTable
+            loading={loading}
             categories={filteredCategories}
             onEdit={openEditModal}
             onDelete={handleDeleteClick}

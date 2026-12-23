@@ -75,6 +75,7 @@ export function VariantTable({
       {
         key: 'name',
         header: 'Nombre',
+        bone: 'Aromatizante natural',
         width: '23%',
         resizable: true,
         render: (variant) => (
@@ -92,6 +93,7 @@ export function VariantTable({
       {
         key: 'ingredient',
         header: 'Ingrediente',
+        bone: { badge: 'Aromatizante' },
         align: 'center',
         width: '160px',
         render: (variant) => (
@@ -103,6 +105,7 @@ export function VariantTable({
       {
         key: 'attributes',
         header: 'Atributos',
+        bone: { badge: 'Función tecnológica' },
         hideOnMobile: true,
         align: 'center',
         width: '200px',
@@ -148,6 +151,7 @@ export function VariantTable({
       {
         key: 'productCount',
         header: 'Productos',
+        bone: { badge: '12' },
         sortable: true,
         align: 'center',
         width: '110px',
@@ -158,6 +162,7 @@ export function VariantTable({
       {
         key: 'createdAt',
         header: 'Creado',
+        bone: '10/2/2026',
         sortable: true,
         align: 'center',
         hideOnMobile: true,
@@ -171,6 +176,7 @@ export function VariantTable({
       {
         key: 'validated',
         header: 'Validado',
+        bone: { badge: 'Sin validar' },
         align: 'left',
         width: '130px',
         headerAction: (
@@ -196,6 +202,7 @@ export function VariantTable({
       {
         key: 'validatedBy',
         header: 'Validado por',
+        bone: 'nombre',
         align: 'left',
         hideOnMobile: true,
         width: '140px',
@@ -253,6 +260,7 @@ export function VariantTable({
 
   return (
     <DataTable<IngredientVariant>
+      actionsBone={{ icons: 2 }}
       columns={columns}
       data={variants}
       loading={loading}

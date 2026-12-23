@@ -7,7 +7,8 @@ import {
 } from '../../components/panel';
 import { StatisticsService, type ProductMeasure, type ProductSort, type ProductsReport, type RankedProduct, type StatsFilters } from '../../services/statistics.service';
 import { AiCosts } from './components/AiCosts';
-import { ProductDrawer, Score } from './components/ProductDrawer';
+import { ScoreBadge } from '../../components/ui';
+import { ProductDrawer } from './components/ProductDrawer';
 import { ScanMap } from './components/ScanMap';
 import { SCORE_NAMES, scoreParts, VERDICT_NAMES, verdictParts } from './components/scores';
 import { useStatsFilters } from './components/useStatsFilters';
@@ -125,7 +126,7 @@ function Ranking({ filters }: { filters: StatsFilters }) {
           </>
         ) }}
         columns={[
-          { label: 'Puntaje', bone: <span className="vk-score vk-block" />, cell: (p) => <Score {...p} /> },
+          { sort: 'score', label: 'Puntaje', bone: <span className="score-badge vk-block" />, cell: (p) => <ScoreBadge {...p} /> },
           { sort: 'scans', label: 'Escaneos', cell: (p) => number(p.scans), zero: (p) => !p.scans },
           { sort: 'people', label: 'Usuarios', cell: (p) => number(p.people), zero: (p) => !p.people },
           { sort: 'toCart', label: 'Al carrito', cell: (p) => number(p.toCart), zero: (p) => !p.toCart },

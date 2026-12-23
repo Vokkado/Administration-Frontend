@@ -3,18 +3,9 @@ import {
   ChartBones, Drawer, FigureBones, Figures, Loaded, MonthChart, ProductPhoto, Pyramid, PyramidBones, rangeText, Stack,
   StackBones, useMetric,
 } from '../../../components/panel';
-import { SCORE_COLORS, scoreColor } from '../../../constants/scoreColors';
+import { ScoreBadge } from '../../../components/ui';
 import { StatisticsService, type ProductDetail, type RankedProduct, type StatsFilters } from '../../../services/statistics.service';
 import { VERDICT_NAMES, verdictParts } from './scores';
-
-export function Score({ score, approximate }: Pick<RankedProduct, 'score' | 'approximate'>) {
-  const color = scoreColor(score);
-  return (
-    <span className={`vk-score${color === SCORE_COLORS.medium ? ' dark' : ''}`} style={{ background: color }} title={score === null ? 'Sin puntaje' : approximate ? 'Puntaje aproximado' : 'Puntaje'}>
-      {score === null ? '–' : `${approximate ? '≈' : ''}${Math.round(score)}`}
-    </span>
-  );
-}
 
 export function ProductDrawer({ product, filters, onClose }: { product: RankedProduct; filters: StatsFilters; onClose: () => void }) {
   const detail = useMetric(`${product.id}|${JSON.stringify(filters)}`, () => StatisticsService.getProduct(product.id, filters), 'No se pudo cargar este producto. Probá de nuevo en unos segundos.');
@@ -25,7 +16,7 @@ export function ProductDrawer({ product, filters, onClose }: { product: RankedPr
         <div><h2>{product.name}</h2><p className="vk-sub">{[product.brand, detail.data?.product.barcode].filter(Boolean).join(' · ')}</p></div>
       </div>
       <div className="vk-facts">
-        <Score {...product} />
+        <ScoreBadge {...product} />
         {product.type && <span>{product.type}</span>}
         <span className={product.validated ? undefined : 'warn'}>{product.validated ? 'Validado' : 'Sin validar'}</span>
       </div>

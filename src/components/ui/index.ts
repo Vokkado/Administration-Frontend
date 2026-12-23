@@ -41,3 +41,4 @@ export type { FilterOption } from './FilterButtonGroup';
 export type { PageTab } from './PageTabs';
 export type { DashboardTileProps } from './DashboardTile';
 export type { StatCardProps } from './StatCard';
+export { ScoreBadge } from './ScoreBadge';

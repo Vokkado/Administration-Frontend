@@ -59,10 +59,10 @@ export interface ProductsReport extends StatsReport<ProductMeasure> {
   verdicts: Verdicts;
   map: { points: ScanPoint[]; zones: { name: string; n: number }[] };
 }
-export type ProductSort = 'scans' | 'people' | 'toCart';
+export type ProductSort = 'scans' | 'people' | 'toCart' | 'score';
 interface ProductSummary {
   id: string; name: string; brand: string | null; image: string | null; type: string | null;
-  score: number | null; approximate: boolean; validated: boolean;
+  score: number | null; approximate: boolean; alcohol: number | null; validated: boolean;
 }
 export interface RankedProduct extends ProductSummary { scans: number; people: number; toCart: number }
 export interface ProductDetail {

@@ -43,6 +43,7 @@ export function PregnancyPanel({ pregnancy, attributes, options, loading, saving
       {
         key: 'name',
         header: 'Atributo',
+        bone: 'Pescado con mercurio',
         render: (a) => (
           <div className="goal-name-text">
             <span className="td-name">{a.name}</span>
@@ -50,15 +51,16 @@ export function PregnancyPanel({ pregnancy, attributes, options, loading, saving
           </div>
         ),
       },
-      { key: 'type', header: 'Tipo', width: '180px', hideOnMobile: true, render: (a) => <span className="badge badge-type">{a.typeName}</span> },
+      { key: 'type', header: 'Tipo', bone: { badge: 'Subtipo' }, width: '180px', hideOnMobile: true, render: (a) => <span className="badge badge-type">{a.typeName}</span> },
       {
         key: 'auto',
         header: 'Asignación',
+        bone: 'A mano',
         width: '150px',
         hideOnMobile: true,
         render: (a) => (isAuto.has(a.id) ? <span className="attr-auto-tag">Se asigna solo</span> : <span className="goal-muted">A mano</span>),
       },
-      { key: 'result', header: 'Resultado', align: 'center', width: '130px', render: () => <StatusBadge variant="pending">Precaución</StatusBadge> },
+      { key: 'result', header: 'Resultado', bone: { badge: 'Precaución' }, align: 'center', width: '130px', render: () => <StatusBadge variant="pending">Precaución</StatusBadge> },
     ],
     [isAuto],
   );
@@ -89,6 +91,8 @@ export function PregnancyPanel({ pregnancy, attributes, options, loading, saving
       </div>
 
       <DataTable<AttributeRef>
+        actionsBone={{ icons: 1 }}
+        loadingRows={8}
         columns={columns}
         data={attributes}
         loading={loading}

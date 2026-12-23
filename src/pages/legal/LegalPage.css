@@ -38,6 +38,9 @@
     line-height: 1.6;
   }
 
+  .legal-bones { background: var(--color-surface); }
+  .legal-bones p { height: 1.6em; margin: 0; }
+
   .legal-actions {
     display: flex;
     justify-content: flex-end;

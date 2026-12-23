@@ -5,8 +5,9 @@
  * Importa el CSS de la página de ingredientes porque ahí viven las clases del modal
  * (.modal-form-columns, .restrictions-*, .select, .textarea…).
  */
+import { FormBones, Skeleton } from '../../components/panel/Skeleton';
 import { useEffect, useState } from 'react';
-import { Modal, LoadingSpinner } from '../../components/ui';
+import { Modal } from '../../components/ui';
 import { IngredientModal } from '../ingredients/components/IngredientModal';
 import { IngredientsService } from '../../services/ingredients.service';
 import type { Ingredient, IngredientFormData } from '../ingredients/types';
@@ -70,7 +71,7 @@ export function EditIngredientModal({ ingredientId, onClose, onSaved }: EditIngr
   if (!formData || !ingredient) {
     return (
       <Modal show title="Editar ingrediente" onClose={onClose} error={error} maxWidth="480px">
-        <div style={{ padding: 32 }}>{error ? null : <LoadingSpinner />}</div>
+        <div style={{ padding: 32 }}>{error ? null : <Skeleton><FormBones /></Skeleton>}</div>
       </Modal>
     );
   }

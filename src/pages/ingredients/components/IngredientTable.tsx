@@ -79,6 +79,7 @@ export function IngredientTable({
     {
       key: 'name',
       header: 'Nombre',
+      bone: 'Aromatizante natural',
       width: '23%',
       resizable: true,
       render: (ingredient) => (
@@ -96,6 +97,7 @@ export function IngredientTable({
     {
       key: 'toxicityLevel',
       header: 'Nivel de Riesgo',
+      bone: { badge: 'Ninguno' },
       align: 'center',
       width: '140px',
       headerAction: (
@@ -120,6 +122,7 @@ export function IngredientTable({
     {
       key: 'score',
       header: 'Puntuación',
+      bone: { badge: '5/10' },
       hideOnMobile: true,
       align: 'center',
       width: '140px',
@@ -132,6 +135,7 @@ export function IngredientTable({
     {
       key: 'isNutritive',
       header: 'Nutritivo',
+      bone: { badge: 'Sí' },
       hideOnMobile: true,
       align: 'center',
       width: '125px',
@@ -144,6 +148,7 @@ export function IngredientTable({
     {
       key: 'reason',
       header: 'Justificación',
+      bone: { badge: 'Sí' },
       hideOnMobile: true,
       align: 'center',
       width: '185px',
@@ -168,6 +173,7 @@ export function IngredientTable({
     {
       key: 'productCount',
       header: 'Productos',
+      bone: { badge: '12' },
       sortable: true,
       align: 'center',
       width: '110px',
@@ -178,6 +184,7 @@ export function IngredientTable({
     {
       key: 'variantCount',
       header: 'Variantes',
+      bone: { badge: '12' },
       sortable: true,
       align: 'center',
       width: '110px',
@@ -195,6 +202,7 @@ export function IngredientTable({
     {
       key: 'createdAt',
       header: 'Creado',
+      bone: '10/2/2026',
       sortable: true,
       align: 'center',
       hideOnMobile: true,
@@ -208,6 +216,7 @@ export function IngredientTable({
     {
       key: 'isInspected',
       header: 'Validado',
+      bone: { badge: 'Sin validar' },
       align: 'left',
       width: '130px',
       headerAction: (
@@ -233,6 +242,7 @@ export function IngredientTable({
     {
       key: 'validatedBy',
       header: 'Validado por',
+      bone: 'nombre',
       align: 'left',
       hideOnMobile: true,
       width: '140px',
@@ -249,6 +259,7 @@ export function IngredientTable({
 
   return (
     <DataTable<Ingredient>
+      actionsBone={{ icons: 2 }}
       columns={columns}
       data={ingredients}
       loading={loading}

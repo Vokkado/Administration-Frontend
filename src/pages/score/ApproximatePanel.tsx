@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Button, DataTable, NotificationBanner, SearchInput } from '../../components/ui';
-import type { DataTableColumn } from '../../components/ui';
+import { Button, DataTable, NotificationBanner, ScoreBadge, SearchInput } from '../../components/ui';
+import type { DataTableColumn, DataTableSort } from '../../components/ui';
 import { ScorePhotosService, type ApproximateProduct } from '../../services/score-photos.service';
 import { getApiMessage } from '../../services/apiError';
 import { matchesSearch } from '../../utils/search';
@@ -17,6 +17,8 @@ export function ApproximatePanel({ onCount }: { onCount?: (n: number) => void })
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
+  /** Sin elegir: primero los que tienen foto nueva. */
+  const [sort, setSort] = useState<DataTableSort | undefined>();
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -33,34 +35,36 @@ export function ApproximatePanel({ onCount }: { onCount?: (n: number) => void })
   }, [onCount]);
   useEffect(() => { void load(); }, [load]);
 
-  const filtered = useMemo(
-    () => items.filter((p) => !search.trim() || matchesSearch(`${p.name} ${p.barcode ?? ''} ${p.reasons.join(' ')}`, search)),
-    [items, search],
-  );
+  const filtered = useMemo(() => {
+    const found = items.filter((p) => !search.trim() || matchesSearch(`${p.name} ${p.barcode ?? ''} ${p.reasons.join(' ')}`, search));
+    if (!sort) return found;
+    const way = sort.direction === 'asc' ? 1 : -1;
+    return [...found].sort((a, b) => (a.score === null ? 1 : b.score === null ? -1 : (a.score - b.score) * way));
+  }, [items, search, sort]);
   const withPhoto = items.filter((p) => p.pendingPhotos > 0).length;
 
   const columns: DataTableColumn<ApproximateProduct>[] = [
     {
-      key: 'image', header: '', width: '56px', hideOnMobile: true, render: (p) => p.image
+      key: 'image', header: '', bone: { photo: 40 }, width: '56px', hideOnMobile: true, render: (p) => p.image
         ? <img src={p.image} alt="" className="ap-img" />
         : <div className="ap-img" />,
     },
     {
-      key: 'name', header: 'Producto', render: (p) => (
+      key: 'name', header: 'Producto', bone: { title: 'Galletitas de avena 200 g', note: 'La Marca' }, render: (p) => (
         <div className="ap-name">
           <strong>{p.name}</strong>
           <span>{p.barcode ?? 'sin código'} · {p.validated ? 'validado' : 'sin validar'}</span>
         </div>
       ),
     },
-    { key: 'score', header: 'Puntaje', width: '90px', align: 'center', render: (p) => <span className="ap-score">{p.score ?? '—'} ≈</span> },
+    { key: 'score', header: 'Puntaje', bone: { circle: 38 }, width: '112px', align: 'center', sortable: true, sortFirst: 'desc', render: (p) => <ScoreBadge score={p.score} approximate /> },
     {
-      key: 'reasons', header: 'Qué le falta', render: (p) => (
+      key: 'reasons', header: 'Qué le falta', bone: 'Le falta la tabla nutricional', render: (p) => (
         <span className="ap-reasons">{p.reasons.length ? p.reasons.join(' · ') : 'Falta información de la etiqueta'}</span>
       ),
     },
     {
-      key: 'photo', header: 'Foto de tabla', width: '150px', render: (p) => p.pendingPhotos > 0
+      key: 'photo', header: 'Foto de tabla', bone: 'Sin foto', width: '150px', render: (p) => p.pendingPhotos > 0
         ? <span className="vq-needs-photos vq-score-photo">{p.pendingPhotos === 1 ? 'Foto nueva' : `${p.pendingPhotos} fotos nuevas`}</span>
         : <span className="ap-muted">Todavía no</span>,
     },
@@ -78,9 +82,12 @@ export function ApproximatePanel({ onCount }: { onCount?: (n: number) => void })
       </div>
       <NotificationBanner type="error" message={error} />
       <DataTable<ApproximateProduct>
+        actionsBone={{ buttons: ['Abrir'] }}
         columns={columns}
         data={filtered}
         loading={loading}
+        sort={sort}
+        onSortChange={setSort}
         loadingMessage="Cargando productos..."
         emptyMessage={search ? 'No hay productos que coincidan' : 'No hay productos con puntaje aproximado'}
         keyExtractor={(p) => p.id}

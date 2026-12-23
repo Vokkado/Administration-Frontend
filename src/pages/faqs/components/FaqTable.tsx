@@ -20,16 +20,19 @@ const columns: DataTableColumn<Faq>[] = [
   {
     key: 'category',
     header: 'Categoría',
+    bone: 'Escaneo y análisis',
     render: (faq) => <span className="td-category">{faq.category}</span>,
   },
   {
     key: 'question',
     header: 'Pregunta',
+    bone: '¿Cómo puedo modificar la información de un producto?',
     render: (faq) => <span className="td-question">{preview(faq.question, 110)}</span>,
   },
   {
     key: 'answer',
     header: 'Respuesta',
+    bone: 'Si encontraste información incorrecta o desactualizada, podés reportarla de dos maneras desde la ficha…',
     hideOnMobile: true,
     render: (faq) => <span className="td-answer">{preview(faq.answer, 120)}</span>,
   },
@@ -38,6 +41,7 @@ const columns: DataTableColumn<Faq>[] = [
 export function FaqTable({ faqs, loading, onEdit, onDelete }: FaqTableProps) {
   return (
     <DataTable<Faq>
+      actionsBone={{ icons: 2 }}
       columns={columns}
       data={faqs}
       loading={loading}

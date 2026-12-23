@@ -45,16 +45,19 @@ const columns: DataTableColumn<AdminReportListItem>[] = [
   {
     key: 'createdAt',
     header: 'Fecha',
+    bone: '16 ago 2026, 11:50',
     render: (r) => <span className="td-nowrap">{formatDateTime(r.createdAt)}</span>,
   },
   {
     key: 'type',
     header: 'Tipo',
+    bone: 'Producto desactualizado',
     render: (r) => REPORT_TYPE_LABELS[r.type],
   },
   {
     key: 'status',
     header: 'Estado',
+    bone: { badge: 'Pendiente' },
     render: (r) => (
       <span className={`badge td-nowrap ${getStatusBadgeClass(r.status)}`}>
         {REPORT_STATUS_LABELS[r.status]}
@@ -64,6 +67,7 @@ const columns: DataTableColumn<AdminReportListItem>[] = [
   {
     key: 'userEmail',
     header: 'Usuario',
+    bone: 'correo@ejemplo.com',
     hideOnMobile: true,
     render: (r) => (
       <span className={r.userEmail ? '' : 'text-muted'}>
@@ -74,6 +78,7 @@ const columns: DataTableColumn<AdminReportListItem>[] = [
   {
     key: 'description',
     header: 'Resumen',
+    bone: 'Al escanear un producto, a veces queda en blanco la pantalla',
     hideOnMobile: true,
     render: (r) => <span className="td-long">{r.type === 'OUTDATED_PRODUCT' || r.type === 'WRONG_ANALYSIS' ? `Producto: ${r.productName || r.productId || '—'} — ${r.description}` : r.description}</span>,
   },
@@ -82,6 +87,7 @@ const columns: DataTableColumn<AdminReportListItem>[] = [
 export function ReportTable({ items, loading, onView }: ReportTableProps) {
   return (
     <DataTable<AdminReportListItem>
+      actionsBone={{ buttons: ['Ver'] }}
       columns={columns}
       data={items}
       loading={loading}

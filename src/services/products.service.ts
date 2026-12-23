@@ -15,14 +15,16 @@ export interface AdminProductListQuery {
   /** true => lista SOLO productos reference (curaduría). Default: solo normales. */
   isReference?: boolean;
   /** Filtro del puntaje: aproximados (≈) o desactualizados (reglas viejas). */
-  scoreFlag?: 'approximate' | 'outdated';
+  scoreFlag?: ScoreFlag;
   /** Default en el backend: createdAt desc (más nuevos primero). */
   sortBy?: ProductSortBy;
   sortDir?: 'asc' | 'desc';
 }
 
 /** Columnas admitidas por el backend para ordenar. */
-export type ProductSortBy = 'name' | 'createdAt';
+export type ProductSortBy = 'name' | 'createdAt' | 'score';
+/** Aproximado (≈), calculado con reglas viejas, con alcohol (no lleva puntaje) o sin calcular. */
+export type ScoreFlag = 'approximate' | 'outdated' | 'alcohol' | 'none';
 
 export interface AdminProductListResponse {
   data: Product[];

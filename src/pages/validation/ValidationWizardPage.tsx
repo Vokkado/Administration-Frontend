@@ -12,12 +12,13 @@
  * el resto (meta: foto, nombre, porción, octógonos, categoría…) queda en pantalla hasta Guardar.
  * Por eso hay aviso de "Cambios sin guardar" y confirmación al salir con cambios.
  */
+import { FormBones, Skeleton, TextBone } from '../../components/panel/Skeleton';
 import { useEffect, useRef, useState } from 'react';
 import { IoChevronBack } from 'react-icons/io5';
 import { validatedByText } from '../../utils/validatedBy';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { AdminLayout } from '../../components/layout/AdminLayout';
-import { Button, Input, LoadingSpinner, ConfirmDialog, Modal, OctagonPicker, useToast, type MspOctagon } from '../../components/ui';
+import { Button, Input, ConfirmDialog, Modal, OctagonPicker, useToast, type MspOctagon } from '../../components/ui';
 import { ProductCompaniesSection } from '../products/components/product-modal';
 import type { SourcePhotoKey } from '../../hooks/useSourceImages';
 import { ValidationService, type ValidationDetail, type CategoryOption, type CompanyOption, NEEDS_PHOTO_LABELS, needsPhotosText, shownNote, needsPhotosShort, type NeedsPhotoPart, SKIPPED_TO_PART, skippedPhotosText } from '../../services/validation.service';
@@ -352,7 +353,7 @@ export function ValidationWizardPage() {
     } finally { setBusy(false); }
   };
 
-  if (loading || !detail || !meta) return <AdminLayout className="page-validation"><LoadingSpinner /></AdminLayout>;
+  if (loading || !detail || !meta) return <WizardLoading tab={tab} onBack={() => navigate('/validation')} />;
 
   const p = detail.product;
   const blindIngredients = detail.ingredients.filter((i) => i.hasVerdictData === false);
@@ -1100,4 +1101,42 @@ const OCTAGON_OF: Record<DecreeKey, MspOctagon> = {
 
 function Check({ label, v, on, hint }: { label: string; v: boolean; on: (v: boolean) => void; hint?: string }) {
   return <label className="vw-check" title={hint}><input type="checkbox" checked={v} onChange={(e) => on(e.target.checked)} /> {label}</label>;
+}
+
+/** La misma pantalla con los datos en gris. */
+function WizardLoading({ tab, onBack }: { tab: Tab; onBack: () => void }) {
+  return (
+    <AdminLayout className="page-validation">
+      <div className="vw-container">
+        <nav className="vw-crumbs" aria-label="Ruta">
+          <a href="/validation" className="vw-crumb-link" onClick={(e) => { e.preventDefault(); onBack(); }}><IoChevronBack aria-hidden />Volver</a>
+        </nav>
+        <Skeleton>
+          <div className="vw-head">
+            <div className="vw-head-row">
+              <div className="vw-head-thumb" style={{ background: 'var(--vk-bone)' }} />
+              <div className="vw-head-id">
+                <div className="vw-head-title-row"><h1 className="vw-head-title"><TextBone like="Alfajor de dulce de frambuesa 60 g" /></h1></div>
+                <div className="vw-head-sub"><span><TextBone like="La Marca" /></span><span><TextBone like="Código 7798147781779" /></span></div>
+              </div>
+              <div className="vw-head-actions">
+                {['Más acciones', 'Guardar', 'Validar'].map((label) => <span key={label} className="btn cell-bone">{label}</span>)}
+              </div>
+            </div>
+            <div className="vw-tabs">
+              {TABS.map((t) => <span key={t.key} className={`vw-tab${tab === t.key ? ' is-on' : ''}`}>{t.label}</span>)}
+            </div>
+          </div>
+          <div className="vw-split">
+            <div className="vw-split-main">
+              <div className="vw-card">
+                <FormBones />
+              </div>
+            </div>
+            <div className="vw-split-aside"><div className="vw-photo-bone" /></div>
+          </div>
+        </Skeleton>
+      </div>
+    </AdminLayout>
+  );
 }

@@ -29,11 +29,13 @@ export function CompanyTable({
     {
       key: 'name',
       header: 'Nombre',
+      bone: 'ACEITERA GENERAL S.A.',
       render: (company) => <span className="td-name">{company.name}</span>,
     },
     {
       key: 'address',
       header: 'Dirección',
+      bone: 'Camino de los Portugueses, Ruta 101',
       hideOnMobile: true,
       render: (company) =>
         company.address ? (
@@ -47,6 +49,7 @@ export function CompanyTable({
     {
       key: 'country',
       header: 'País',
+      bone: { badge: 'Argentina' },
       render: (company) =>
         company.countryCode ? (
           <span className="badge badge-country">
@@ -59,6 +62,7 @@ export function CompanyTable({
     {
       key: 'validated',
       header: 'Validado',
+      bone: { badge: 'Sin validar' },
       render: (company) => {
         const isValidated = company.isInspected === true;
 
@@ -88,6 +92,7 @@ export function CompanyTable({
 
   return (
     <DataTable<Company>
+      actionsBone={{ icons: 2 }}
       columns={columns}
       data={companies}
       loading={loading}

@@ -4,7 +4,7 @@
  */
 import { useRef } from 'react';
 import { IoArrowDown, IoArrowUp, IoSwapVertical } from 'react-icons/io5';
-import { LoadingSpinner } from './LoadingSpinner';
+import { CellBones, type CellBone } from './CellBones';
 import { EmptyState } from './EmptyState';
 import { useColumnWidths } from './useColumnWidths';
 import './DataTable.css';
@@ -24,6 +24,8 @@ export interface DataTableColumn<T> {
   render: (item: T) => React.ReactNode;
   hideOnMobile?: boolean;
   width?: string;
+  /** Cómo se ve mientras carga: un texto parecido al de verdad, o su forma. */
+  bone?: CellBone;
   /** Alineación de la columna (encabezado y celdas). Por defecto, izquierda. */
   align?: DataTableAlign;
   /**
@@ -31,6 +33,8 @@ export interface DataTableColumn<T> {
    * resuelve quien usa la tabla (normalmente el backend): acá solo se emite el cambio.
    */
   sortable?: boolean;
+  /** Con qué orden arranca al elegirla. Por defecto, de menor a mayor. */
+  sortFirst?: SortDirection;
   /**
    * Control extra al lado del título (por ejemplo, un filtro). Va FUERA del botón de
    * ordenar: anidar botones es HTML inválido y rompe el click.
@@ -57,6 +61,10 @@ interface DataTableProps<T> {
   keyExtractor?: (item: T) => string;
   renderActions?: (item: T) => React.ReactNode;
   actionsHeader?: string;
+  /** Cómo se ven las acciones mientras carga. */
+  actionsBone?: CellBone;
+  /** Filas de la primera carga: las que suele traer una página. */
+  loadingRows?: number;
   /** Alineación de la columna de acciones. Por defecto, izquierda. */
   actionsAlign?: DataTableAlign;
   /** Ancho de la columna de acciones (necesario con `fixedLayout`). */
@@ -67,8 +75,7 @@ interface DataTableProps<T> {
   className?: string;
   /**
    * Anchos de columna fijos (`table-layout: fixed`) en vez de calculados por contenido.
-   * Las columnas dejan de moverse al cambiar de página o al cargar, y habilita mostrar
-   * esqueletos en la primera carga sin que después salte nada. Requiere dar `width` a las
+   * Las columnas dejan de moverse al cambiar de página o al cargar. Requiere dar `width` a las
    * columnas angostas; las que no lo declaren se reparten el espacio sobrante en partes iguales.
    */
   fixedLayout?: boolean;
@@ -79,9 +86,6 @@ interface DataTableProps<T> {
   /** Clave para recordar los anchos ajustados por el usuario (columnas `resizable`). */
   widthsStorageKey?: string;
 }
-
-/** Filas fantasma de la primera carga (solo con anchos fijos). */
-const SKELETON_ROWS = [0, 1, 2, 3, 4];
 
 /** Ancho mínimo de una columna sin `width` (o con `width` en %) cuando la tabla usa anchos fijos. */
 const FLEX_COLUMN_MIN_PX = 200;
@@ -207,6 +211,8 @@ export function DataTable<T>({
   keyExtractor = (item: any) => item.id,
   renderActions,
   actionsHeader = 'Acciones',
+  actionsBone = { icons: 2 },
+  loadingRows = 10,
   actionsAlign,
   actionsWidth,
   hideActionsOnMobile = false,
@@ -220,20 +226,12 @@ export function DataTable<T>({
   const { widths: customWidths, resize, reset, persist } = useColumnWidths(widthsStorageKey);
   const tableRef = useRef<HTMLTableElement>(null);
 
-  // Primera carga sin anchos fijos: los anchos los define el contenido, así que dibujar
-  // encabezados con filas fantasma haría que las columnas se corran al llegar los datos.
-  // Con `fixedLayout` eso no pasa y se muestran esqueletos.
-  if (loading && data.length === 0 && !fixedLayout) {
-    return <LoadingSpinner message={loadingMessage} />;
-  }
-
   // Vacío de verdad (ya cargó y no hay nada).
   if (!loading && data.length === 0) {
     return <EmptyState title={emptyMessage} message={emptyDescription} />;
   }
 
   const hasActions = !!renderActions;
-  const columnCount = columns.length + (hasActions ? 1 : 0);
   const canResize = (col: DataTableColumn<T>) => fixedLayout && !!col.resizable;
   const widthOf = (col: DataTableColumn<T>) =>
     canResize(col) && customWidths[col.key] ? `${customWidths[col.key]}px` : col.width;
@@ -284,11 +282,11 @@ export function DataTable<T>({
                       <button
                         type="button"
                         className="dt-sort-btn"
-                        // Clickear la columna activa invierte; una nueva columna arranca ascendente.
+                        // Clickear la columna activa invierte.
                         onClick={() =>
                           onSortChange!({
                             key: col.key,
-                            direction: active && sort!.direction === 'asc' ? 'desc' : 'asc',
+                            direction: active ? (sort!.direction === 'asc' ? 'desc' : 'asc') : col.sortFirst ?? 'asc',
                           })
                         }
                       >
@@ -322,11 +320,18 @@ export function DataTable<T>({
           </tr>
         </thead>
         <tbody aria-busy={loading || undefined} aria-label={loading ? loadingMessage : undefined}>
-          {showSkeleton && SKELETON_ROWS.map((row) => (
+          {showSkeleton && Array.from({ length: loadingRows }, (_, row) => (
             <tr key={row} className="dt-skeleton-row">
-              {Array.from({ length: columnCount }, (_, i) => (
-                <td key={i}><span className="dt-skeleton-bar" /></td>
+              {columns.map((col) => (
+                <td key={col.key} className={cellClass(col.hideOnMobile && 'dt-hide-mobile', alignClass(col.align))}>
+                  <CellBones bone={col.bone ?? 'Cargando'} />
+                </td>
               ))}
+              {hasActions && (
+                <td className={cellClass('dt-actions-cell', hideActionsOnMobile && 'dt-hide-mobile', alignClass(actionsAlign))}>
+                  <CellBones bone={actionsBone} />
+                </td>
+              )}
             </tr>
           ))}
           {data.map((item) => (

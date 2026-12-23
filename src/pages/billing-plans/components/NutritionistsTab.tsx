@@ -12,6 +12,7 @@ const columns: DataTableColumn<NutritionistRow>[] = [
   {
     key: 'name',
     header: 'Nutricionista',
+    bone: { title: 'Nombre Apellido', note: 'correo@ejemplo.com' },
     render: (row) => (
       <div className="plan-cell">
         <span className="plan-name">{row.name ?? row.email ?? '—'}</span>
@@ -22,6 +23,7 @@ const columns: DataTableColumn<NutritionistRow>[] = [
   {
     key: 'entitlement',
     header: 'Rige hoy',
+    bone: { title: 'Starter', badge: 'pago' },
     render: (row) => (
       <div className="plan-cell">
         <span className="plan-name">{row.entitlement.planName}</span>
@@ -37,6 +39,7 @@ const columns: DataTableColumn<NutritionistRow>[] = [
   {
     key: 'access',
     header: 'Acceso de Vokkado',
+    bone: '—',
     render: (row) =>
       row.access ? (
         <div className="plan-cell">
@@ -50,6 +53,7 @@ const columns: DataTableColumn<NutritionistRow>[] = [
   {
     key: 'paid',
     header: 'Suscripción paga',
+    bone: { title: 'Starter', note: 'activa' },
     hideOnMobile: true,
     render: (row) =>
       row.paidSubscription ? (
@@ -64,6 +68,7 @@ const columns: DataTableColumn<NutritionistRow>[] = [
   {
     key: 'patients',
     header: 'Pacientes activos',
+    bone: '4 / 20 pacientes',
     hideOnMobile: true,
     render: (row) => {
       const over = row.entitlement.maxPatients !== null && row.activePatients > row.entitlement.maxPatients;
@@ -184,6 +189,8 @@ export function NutritionistsTab({ plans }: { plans: BillingPlan[] }) {
       )}
 
       <DataTable<NutritionistRow>
+        actionsBone={{ buttons: ['Dar acceso'] }}
+        loadingRows={5}
         columns={columns}
         data={rows}
         loading={loading}

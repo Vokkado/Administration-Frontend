@@ -52,6 +52,7 @@ const columns: DataTableColumn<AccessRequestListItem>[] = [
   {
     key: 'user',
     header: 'Solicitante',
+    bone: { title: 'Nombre Apellido', note: 'correo@ejemplo.com' },
     render: (item) => (
       <div className="ar-user">
         <span className="ar-user-name">{item.userName || 'Sin nombre'}</span>
@@ -62,12 +63,14 @@ const columns: DataTableColumn<AccessRequestListItem>[] = [
   {
     key: 'app',
     header: 'Web',
+    bone: 'Vokkado Nutri',
     hideOnMobile: true,
     render: (item) => ACCESS_APP_LABELS[item.app] || item.app,
   },
   {
     key: 'message',
     header: 'Mensaje',
+    bone: 'Quiero entrar para trabajar',
     hideOnMobile: true,
     render: (item) =>
       item.message ? <span className="ar-message" title={item.message}>{item.message}</span> : <span className="text-muted">Sin mensaje</span>,
@@ -75,18 +78,21 @@ const columns: DataTableColumn<AccessRequestListItem>[] = [
   {
     key: 'provider',
     header: 'Cuenta',
+    bone: 'Google',
     hideOnMobile: true,
     render: (item) => AUTH_PROVIDER_LABELS[item.userAuthProvider] || item.userAuthProvider,
   },
   {
     key: 'createdAt',
     header: 'Fecha',
+    bone: '23 dic 2026, 11:20',
     hideOnMobile: true,
     render: (item) => formatDate(item.createdAt),
   },
   {
     key: 'status',
     header: 'Estado',
+    bone: { badge: 'Pendiente' },
     render: (item) => (
       <div className="ar-status">
         <StatusBadge variant={STATUS_BADGE[item.status]}>{ACCESS_REQUEST_STATUS_LABELS[item.status]}</StatusBadge>
@@ -186,6 +192,7 @@ export function AccessRequestsPage() {
       </div>
 
       <DataTable<AccessRequestListItem>
+        actionsBone={{ buttons: ['Aprobar', 'Rechazar'] }}
         columns={columns}
         data={items}
         loading={loading}

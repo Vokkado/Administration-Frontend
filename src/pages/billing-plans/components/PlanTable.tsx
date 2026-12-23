@@ -19,6 +19,7 @@ const columns: DataTableColumn<BillingPlan>[] = [
   {
     key: 'name',
     header: 'Plan',
+    bone: { title: 'Premium', note: 'premium' },
     render: (plan) => (
       <div className="plan-cell">
         <span className="plan-name">{plan.name}</span>
@@ -29,6 +30,7 @@ const columns: DataTableColumn<BillingPlan>[] = [
   {
     key: 'price',
     header: 'Precio / mes',
+    bone: '$ 1.590,00',
     render: (plan) =>
       plan.compareAtAmount === null ? (
         formatPrice(plan.priceAmount, plan.currency)
@@ -47,11 +49,13 @@ const columns: DataTableColumn<BillingPlan>[] = [
   {
     key: 'maxPatients',
     header: 'Pacientes activos',
+    bone: 'Hasta 100',
     render: (plan) => (plan.maxPatients === null ? 'Sin límite' : `Hasta ${plan.maxPatients}`),
   },
   {
     key: 'visibility',
     header: 'Estado',
+    bone: { badge: 'Contratable' },
     render: (plan) => (
       <div className="plan-badges">
         {plan.isActive ? <StatusBadge variant="active">Activo</StatusBadge> : <StatusBadge variant="inactive">Inactivo</StatusBadge>}
@@ -77,6 +81,7 @@ const columns: DataTableColumn<BillingPlan>[] = [
   {
     key: 'liveSubscriptions',
     header: 'Suscripciones vigentes',
+    bone: '0',
     hideOnMobile: true,
     render: (plan) => plan.liveSubscriptions,
   },
@@ -85,6 +90,8 @@ const columns: DataTableColumn<BillingPlan>[] = [
 export function PlanTable({ plans, loading, onEdit, onHistory }: PlanTableProps) {
   return (
     <DataTable<BillingPlan>
+      actionsBone={{ icons: 1, buttons: ['Historial'] }}
+      loadingRows={6}
       columns={columns}
       data={plans}
       loading={loading}

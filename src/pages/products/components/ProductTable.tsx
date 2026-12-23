@@ -2,18 +2,13 @@
  * Componente de Tabla de Productos
  */
 import { useMemo } from 'react';
-import { DataTable, ColumnFilter } from '../../../components/ui';
+import { DataTable, ColumnFilter, ScoreBadge } from '../../../components/ui';
 import type { DataTableColumn, DataTableSort, ColumnFilterOption } from '../../../components/ui';
 import type { Product } from '../types';
-import { IoSparkles, IoPencilOutline, IoTrashOutline , IoCubeOutline, IoTimeOutline } from 'react-icons/io5';
-import { GiWineBottle } from 'react-icons/gi';
+import { IoPencilOutline, IoTrashOutline, IoCubeOutline } from 'react-icons/io5';
 import { AdminOnly } from '../../../components/routing/AdminOnly';
 import { ValidatedBy } from '../../ingredients/components/ValidationStatus';
-import { scoreColor } from '../../../constants/scoreColors';
 import { LabelPhotoThumbs } from '../../validation/LabelPhotoThumbs';
-
-/** Mismos colores que la app (constants/scoreColors). */
-const getScoreColor = (score: number | null): string => scoreColor(score);
 
 interface Category {
   id: string;
@@ -40,7 +35,7 @@ interface ProductTableProps {
   /** NORMAL | REFERENCE. El backend muestra uno u otro, nunca ambos. */
   filterReference: string;
   onFilterReferenceChange: (value: string) => void;
-  /** ALL | approximate | outdated */
+  /** ALL | approximate | outdated | alcohol | none */
   filterScore: string;
   onFilterScoreChange: (value: string) => void;
   /** ALL | NONE | p:<parentId> | c:<categoryId> */
@@ -52,6 +47,8 @@ const SCORE_OPTIONS: ColumnFilterOption[] = [
   { value: 'ALL', label: 'Todos' },
   { value: 'approximate', label: 'Solo aproximados (≈)' },
   { value: 'outdated', label: 'Solo desactualizados' },
+  { value: 'alcohol', label: 'Bebidas con alcohol' },
+  { value: 'none', label: 'Sin puntaje' },
 ];
 
 const INSPECTED_OPTIONS: ColumnFilterOption[] = [
@@ -127,6 +124,7 @@ export function ProductTable({
       {
         key: 'name',
         header: 'Nombre',
+        bone: { photo: 46, title: 'Néctar de fruta 1,5 L' },
         render: (product) => (
           <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             {product.image ? (
@@ -153,6 +151,7 @@ export function ProductTable({
       {
         key: 'type',
         header: 'Tipo',
+        bone: { badge: 'Normal' },
         align: 'center',
         width: '94px',
         headerAction: (
@@ -178,6 +177,7 @@ export function ProductTable({
       {
         key: 'brand',
         header: 'Marca',
+        bone: 'La Marca',
         width: '106px',
         render: (product) => product.brand,
       },
@@ -185,6 +185,7 @@ export function ProductTable({
         key: 'barcode',
         // "Código de Barras" no entra en un ancho razonable y se recortaba.
         header: 'Código',
+        bone: '7730130002593',
         hideOnMobile: true,
         width: '130px',
         render: (product) => product.barcode,
@@ -193,6 +194,7 @@ export function ProductTable({
         // Si tiene cada foto de la etiqueta (portada, ingredientes, tabla, sellos). Igual que en Validar productos.
         key: 'photos',
         header: 'Fotos',
+        bone: { thumbs: 4 },
         hideOnMobile: true,
         width: '148px',
         render: (product) => <LabelPhotoThumbs photos={product.labelPhotos} />,
@@ -200,6 +202,7 @@ export function ProductTable({
       {
         key: 'category',
         header: 'Categoría',
+        bone: { badge: 'Refrescos' },
         hideOnMobile: true,
         width: '130px',
         headerAction: (
@@ -220,59 +223,29 @@ export function ProductTable({
       {
         key: 'score',
         header: 'Puntaje',
+        bone: { circle: 38 },
+        sortable: true,
+        sortFirst: 'desc',
         hideOnMobile: true,
         align: 'center',
-        width: '102px',
+        width: '112px',
         headerAction: (
           <ColumnFilter
             value={filterScore}
             options={SCORE_OPTIONS}
             onChange={onFilterScoreChange}
-            title="Filtrar puntajes aproximados o desactualizados"
+            title="Filtrar por puntaje"
           />
         ),
-        render: (product) => {
-          // Cargado por IA y sin validar: el puntaje es estimado (con los datos que leyó la IA). Como en la app:
-          // el número con destellos azules arriba a la derecha; sin número todavía, solo los destellos.
-          const byAi = !!product.aiGenerated && !product.inspected;
-          if (byAi && (product.score ?? null) === null && !(Number(product.alcoholGraduation ?? 0) >= 0.5)) {
-            return <span className="badge-score badge-score-ai" title="Producto IA sin validar, todavía sin puntaje"><IoSparkles size={16} /></span>;
-          }
-          // Desde 0,5 % vol, como el backend: una cerveza "sin alcohol" de 0,3 % tiene puntaje.
-          if (Number(product.alcoholGraduation ?? 0) >= 0.5) {
-            // Alcohol no se puntúa (no hay nivel de consumo libre de riesgo, OMS):
-            // color fijo rojo, botella + graduación en vez del número.
-            return (
-              <span className="badge-score" style={{ background: '#D32F2F', gap: 2 }} title={`Contiene alcohol (${product.alcoholGraduation}%)`}>
-                <GiWineBottle size={14} />
-                {String(product.alcoholGraduation).replace('.', ',')}%
-              </span>
-            );
-          }
-          const score = product.score ?? null;
-          const color = getScoreColor(score);
-          if (byAi) {
-            return (
-              <span className="badge-score badge-score-has-ai" style={{ background: color }} title="Puntaje estimado: producto cargado por IA, sin validar">
-                {score}
-                <span className="badge-score-ai-corner" aria-label="puntaje estimado por IA"><IoSparkles size={9} /></span>
-              </span>
-            );
-          }
-          // ≈ = aproximado (le faltan datos a la etiqueta); reloj = calculado con reglas viejas (se recalcula al abrirse).
-          return (
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-              <span className="badge-score" style={{ background: color }} title={product.scoreApproximate ? 'Puntaje aproximado: a la etiqueta le faltan datos' : undefined}>
-                {score !== null ? `${product.scoreApproximate ? '≈' : ''}${score}` : '—'}
-              </span>
-              {product.scoreOutdated && <span title="Calculado con reglas viejas: se recalcula al abrir el producto o con 'Solo desactualizados'"><IoTimeOutline aria-hidden /></span>}
-            </span>
-          );
-        },
+        render: (product) => (
+          <ScoreBadge score={product.score} approximate={product.scoreApproximate} alcohol={product.alcoholGraduation}
+            ai={!!product.aiGenerated && !product.inspected} outdated={product.scoreOutdated} />
+        ),
       },
       {
         key: 'createdAt',
         header: 'Creado',
+        bone: '10/2/2026',
         sortable: true,
         align: 'center',
         hideOnMobile: true,
@@ -286,6 +259,7 @@ export function ProductTable({
       {
         key: 'inspected',
         header: 'Validado',
+        bone: { badge: 'Sin validar' },
         align: 'center',
         width: '114px',
         headerAction: (
@@ -326,6 +300,7 @@ export function ProductTable({
         // Como en Ingredientes: usuario y, debajo, la fecha. Email completo y hora en el tooltip.
         key: 'validatedBy',
         header: 'Validado por',
+        bone: 'nombre',
         align: 'center',
         hideOnMobile: true,
         width: '108px',
@@ -397,6 +372,7 @@ export function ProductTable({
 
   return (
     <DataTable<Product>
+      actionsBone={{ icons: 4 }}
       columns={columns}
       data={products}
       loading={loading}

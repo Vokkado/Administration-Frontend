@@ -6,6 +6,7 @@
  */
 import { useState } from 'react';
 import { apiService } from '../../../services/api.service';
+import { ScoreBadge } from '../../../components/ui/ScoreBadge';
 import { scoreColor } from '../../../constants/scoreColors';
 export interface ScoreV4Result {
   score: number | null;
@@ -194,10 +195,7 @@ export function ScoreV4Panel({ result, productId }: { result: ScoreV4Result | nu
     <div style={box}>
       {title}
       <div style={{ display: 'flex', gap: 12, alignItems: 'center', marginTop: 8 }}>
-        <div style={{ background: l.color, color: '#fff', borderRadius: '50%', width: 52, height: 52, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: 18, flexShrink: 0 }}
-          aria-label={`Puntaje ${result.score}`}>
-          {result.score}
-        </div>
+        <ScoreBadge score={result.score} approximate={approximate} />
         <div style={{ fontSize: 13, lineHeight: 1.5 }}>
           <div><strong style={{ color: l.color }}>{l.label}</strong> · familia <strong>{result.family}</strong>{result.ceilingEscaped ? ' · salió del techo de su familia (producto limpio)' : ''}</div>
           {result.pillars && (
