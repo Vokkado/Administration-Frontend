@@ -1,10 +1,11 @@
-.palta { flex: none; margin: -8px 0; --skin: #22521d; --flesh: #b8c445; --pit: #885b02; }
-[data-theme='dark'] .palta { --skin: #4a8038; --flesh: #dbe57a; --pit: #b5752a; }
-.palta .skin { fill: var(--skin); }
-.palta .flesh { fill: var(--flesh); }
-.palta .pit { fill: var(--pit); }
-.palta g { animation: palta-scan 3.4s linear infinite; }
-@keyframes palta-scan { 0%, 14%, 100% { opacity: 1; } 7% { opacity: 0.4; } }
+.palta { flex: none; margin: -6px 0; }
+.palta-skin { fill: #5b8806; }
+.palta-flesh { fill: #b8c445; }
+.palta-pit { fill: #885b02; }
+.palta-shine { fill: none; stroke: #fff; stroke-opacity: 0.6; stroke-width: 1.7; stroke-linecap: round; }
+.palta pattern { fill: #f4f7d6; }
+.palta-band { animation: palta-scan 3.6s linear infinite; }
+@keyframes palta-scan { 75%, 100% { transform: translateY(80px); } }
 .workflow-tile-text { display: grid; flex: 1; gap: 2px; min-width: 0; }
 .workflow-tile-status { display: flex; align-items: center; gap: 7px; font-size: 13px; line-height: 1.35; color: var(--vk-soft); }
 .workflow-tile-status i { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--vk-dim); }
@@ -19,4 +20,4 @@
   .workflow-tile-status { font-size: 12px; }
   .workflow-tile-status i { display: none; }
 }
-@media (prefers-reduced-motion: reduce) { .workflow-tile-status i.on, .palta g { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .workflow-tile-status i.on, .palta-band { animation: none; } }

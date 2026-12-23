@@ -14,7 +14,7 @@ export interface DashboardTileProps {
   adminOnly?: boolean;
 }
 
-/** Punto amarillo, abajo a la derecha de la tarjeta: esa pantalla solo la ven los administradores. */
+/** Punto gris, abajo a la derecha de la tarjeta: esa pantalla solo la ven los administradores. */
 export function AdminDot() {
   return <span className="admin-dot" title="Solo la ven los administradores"><span className="vk-hidden">Solo administradores</span></span>;
 }

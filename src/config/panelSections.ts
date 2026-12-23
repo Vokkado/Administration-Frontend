@@ -198,7 +198,7 @@ export function visibleSections(roles: string[]): PanelSectionConfig[] {
   })).filter((section) => section.groups.length > 0);
 }
 
-/** Pantallas que ningún otro rol ve: llevan el punto amarillo en el inicio. */
+/** Pantallas que ningún otro rol ve: llevan el punto gris en el inicio. */
 export const isAdminOnly = (roles: string[]) => roles.every((role) => ADMIN_ONLY_ROLES.includes(role));
 
 /** Link al inicio en esa pestaña. */
