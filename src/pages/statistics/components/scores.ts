@@ -20,4 +20,5 @@ export const verdictParts = (v: Verdicts) => [
   { label: VERDICT_NAMES[1], value: v.suitable, color: SCORE_COLORS.high },
   { label: VERDICT_NAMES[2], value: v.caution, color: SCORE_COLORS.medium },
   { label: VERDICT_NAMES[3], value: v.unsuitable, color: SCORE_COLORS.veryLow },
+  ...(v.pending ? [{ label: 'Sin veredicto', value: v.pending, color: SCORE_COLORS.none }] : []),
 ];

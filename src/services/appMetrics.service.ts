@@ -26,7 +26,10 @@ export interface SeriesPoint extends SeriesCounts {
   team?: SeriesCounts & { opened: number };
   adminScans?: number;
 }
-export interface Funnel { signups: number; profiled: number; scanned: number; repeated: number }
+/** answered: miraron un producto y contestaron condiciones, alergias y dietas. Falta si el servidor es anterior. */
+export interface Funnel { signups: number; profiled: number; scanned: number; answered?: number; repeated: number }
+/** Cuántos contestaron, por dónde: con "No tengo", cargando algo o al registrarse. */
+type Answered = Record<'button' | 'section' | 'other', number>;
 
 export interface ActivityReport {
   days: number;
@@ -42,6 +45,8 @@ export interface ActivityReport {
   opens: { value: number | null; noScan: number; since: string | null };
   series: SeriesPoint[];
   funnel: Funnel;
+  /** Falta si el servidor es anterior. opened, back y dismissed son veces; since en null: la app todavía no los avisa. */
+  health?: { sections: Record<'conditions' | 'allergies' | 'diets', Answered>; opened: number; back: number; dismissed: number; since: string | null };
   /** week1 / month1 en null: todavía no pasaron los días para saberlo. */
   cohorts: { month: string; signups: number; scanned: number; week1: number | null; month1: number | null }[];
   /** Solo con socios. */

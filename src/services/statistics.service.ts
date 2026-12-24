@@ -51,7 +51,8 @@ export interface UserDetail {
 }
 
 export type ProductMeasure = 'scans' | 'people' | 'products' | 'toCart' | 'carts';
-export interface Verdicts { recommended: number; suitable: number; caution: number; unsuitable: number }
+/** pending: sin veredicto, porque le faltaba contestar algo. Falta si el servidor es anterior. */
+export interface Verdicts { recommended: number; suitable: number; caution: number; unsuitable: number; pending?: number }
 export interface ScanPoint { lat: number; lng: number; n: number }
 export interface ProductsReport extends StatsReport<ProductMeasure> {
   types: { count: number; top: { name: string; n: number }[] };
