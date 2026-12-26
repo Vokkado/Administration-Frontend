@@ -9,6 +9,7 @@ import {
 } from '../../../services/appMetrics.service';
 import type { ActivityTab } from '../ActivityPage';
 import type { Pending } from './missing';
+import { HealthBones, HealthCard } from './HealthCard';
 import { UsageCard } from './UsageCard';
 
 type Measure = 'active' | 'scans' | 'opened' | 'signups' | 'uploads';
@@ -20,11 +21,9 @@ const MEASURES: { key: Measure; label: string; note?: string; one: string; many:
   { key: 'uploads', label: 'Productos cargados', note: 'Desde la app', one: 'producto cargado', many: 'productos cargados' },
 ];
 const FUNNEL = { title: 'Hasta dónde llegan', note: 'De los que se registraron en estas fechas' };
-const FUNNEL_STEPS = ['Se registraron', 'Completaron el perfil', 'Miraron un producto', 'Volvieron otro día'];
+const FUNNEL_STEPS = ['Se registraron', 'Miraron un producto', 'Contestaron sobre su salud', 'Volvieron otro día'];
 const RETURN = { title: '¿Vuelven?', note: 'Por mes de registro' };
 const RETURN_COLUMNS = ['Miraron un producto', 'Volvieron 1.ª semana', 'Volvieron días 8 a 30'];
-/** Qué no hicieron los que se quedaron en cada paso. */
-const LOST = ['', 'completaron el perfil', 'miraron ningún producto', 'volvieron otro día'];
 
 interface Props {
   filters: PeopleFilters;
@@ -56,6 +55,7 @@ export function SummaryPanel({ filters, version, pending, waiting, reach, errors
             <Cohorts columns={RETURN_COLUMNS} />
           </Card>
         </div>
+        <HealthBones />
       </>
     )}>
       {(data) => (
@@ -71,6 +71,7 @@ export function SummaryPanel({ filters, version, pending, waiting, reach, errors
             <Funnel data={data} />
             <Return data={data} filters={filters} />
           </div>
+          {data.health && <HealthCard health={data.health} scanned={data.funnel.scanned} />}
           <UsageCard filters={filters} version={version} />
           {data.adminScanner && <AdminScanner data={data.adminScanner} />}
         </>
@@ -146,20 +147,20 @@ function Pendings({ pending, waiting, reach, errors = 0, onGo }: Pick<Props, 'pe
 
 function Funnel({ data }: { data: ActivityReport }) {
   const { funnel: f, team } = data;
+  // Contestar no hace falta para volver: los dos se comparan con los que miraron un producto.
   const steps = [
-    { label: FUNNEL_STEPS[0], value: f.signups, team: team?.funnel.signups },
-    { label: FUNNEL_STEPS[1], value: f.profiled, team: team?.funnel.profiled },
-    { label: FUNNEL_STEPS[2], value: f.scanned, team: team?.funnel.scanned },
-    { label: FUNNEL_STEPS[3], value: f.repeated, team: team?.funnel.repeated },
+    { label: FUNNEL_STEPS[0], value: f.signups, team: team?.funnel.signups, of: f.signups, lost: '' },
+    { label: FUNNEL_STEPS[1], value: f.scanned, team: team?.funnel.scanned, of: f.signups, lost: 'miraron ningún producto' },
+    ...(f.answered === undefined ? [] : [{ label: FUNNEL_STEPS[2], value: f.answered, team: team?.funnel.answered, of: f.scanned, lost: 'contestaron sobre su salud' }]),
+    { label: FUNNEL_STEPS[3], value: f.repeated, team: team?.funnel.repeated, of: f.scanned, lost: 'volvieron otro día' },
   ];
-  const drops = steps.map((s, i) => (i ? steps[i - 1].value - s.value : 0));
-  const worst = drops.indexOf(Math.max(...drops));
+  const worst = steps.reduce((a, b) => (b.of - b.value > a.of - a.value ? b : a));
   return (
     <Card {...FUNNEL}>
       {f.signups === 0 ? <Empty title="Nadie se registró en estas fechas">Probá con un período más largo.</Empty> : (
         <>
           <Steps steps={steps} />
-          {drops[worst] > 0 && <p className="vk-drop">El corte más grande: <b>{number(drops[worst])} de {number(steps[worst - 1].value)}</b> no {LOST[worst]}.</p>}
+          {worst.of > worst.value && <p className="vk-drop">El corte más grande: <b>{number(worst.of - worst.value)} de {number(worst.of)}</b> no {worst.lost}.</p>}
         </>
       )}
     </Card>

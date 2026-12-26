@@ -8,7 +8,7 @@ import { PERMISSION_TEXT, PUSH_STATUS, platformName } from './devices';
 
 /** Con menos teléfonos, los porcentajes engañan. */
 const MIN_PHONES = 10;
-const TYPES: Record<string, string> = { PRODUCT_APPROVED: 'Producto validado', BROADCAST: 'Mensaje a todos', FINISH_ONBOARDING: 'Terminá tu registro' };
+const TYPES: Record<string, string> = { PRODUCT_APPROVED: 'Producto validado', BROADCAST: 'Mensaje a todos', FINISH_ONBOARDING: 'Terminá tu registro', COMPLETE_HEALTH: 'Completá tu perfil', FIRST_SCAN: 'Primer escaneo', SIGNUP_CODE: 'Falta poner el código' };
 const REACH = { title: 'A quién le podemos avisar', note: 'De los que usaron la app desde que empiezan estas fechas' };
 const SENT = { title: 'Persona por persona', note: 'Los últimos 200. El nombre aparece si aceptó la Política de Privacidad nueva.' };
 const SIGNUP_STEPS = ['Abrieron la app', 'Vieron la bienvenida', 'Abrieron “Crear cuenta” con mail', 'Pidieron el código', 'Pusieron el código', 'Entraron con mail'];

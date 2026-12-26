@@ -312,6 +312,7 @@ button.vk-square:disabled { opacity: 0.3; cursor: default; }
 .vk-top + * { margin-top: 20px; }
 .vk-grid.three.even { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .vk-after { margin-top: 12px; }
+.vk-under { margin-top: 4px; }
 /* Una segunda parte adentro de la misma tarjeta. */
 .vk-part { margin: 20px 0 10px; font-size: 15px; font-weight: 600; }
 .vk-small-only { display: none; }
